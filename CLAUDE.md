@@ -30,10 +30,30 @@ alimentos** (semáforo verde / amarillo / rojo).
 - Mostrar siempre que la lista es orientativa y no sustituye a un
   profesional.
 
+## Publicación (decidido 2026-12-01)
+
+- **Web instalable (PWA) en GitHub Pages**, repo público
+  `enriqueom3/app-fodmap`, rama `main`, raíz `/`.
+  Dirección: https://enriqueom3.github.io/app-fodmap/
+- Publicar = `git commit` + `git push`; Pages se actualiza solo en ~1 min.
+- Sin compilación ni dependencias: HTML/CSS/JS tal cual. Rutas siempre
+  **relativas** (la web vive en `/app-fodmap/`, no en la raíz del dominio).
+- `sw.js` (modo sin conexión): al añadir archivos, meterlos en `ARCHIVOS`
+  y **subir `VERSION`**; si no, los móviles siguen con la copia vieja.
+- Iconos en `iconos/` (generados con PIL: semáforo sobre fondo crema).
+- Vista previa local: configuración `fodmap` en
+  `13.ARTIFICIAL INTELLIGENCE/.claude/launch.json` (python http.server 8765).
+
 ## Pendiente de decidir
 
-- Formato final (web instalable PWA / Next.js + Vercel, artifact, nativa).
-- Para quién es (uso personal o producto público). Si es público, revisar
-  la licencia de los datos antes de publicar.
+- Para quién es (uso personal o producto público). La lista de datos viene
+  de FODCORNER y el repo es público: revisar su licencia si se va a
+  promocionar o vender.
 - Siguientes funciones posibles: diario de síntomas, guía de
   reintroducción, recetas / lista de la compra.
+
+## Prioridad
+
+- **Pensada sobre todo para el móvil** (lo pidió Enrique): botones de al menos
+  40-48 px, zonas seguras del notch, nada que dependa de pasar el ratón,
+  probar siempre a 375 px de ancho.

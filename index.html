@@ -27,20 +27,30 @@
       --bajo:#6cc98a; --poco:#e7b545; --alto:#ef7d6a; --tile-mix:30%; }
   }
   *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  button,.tile,.chip{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   body{margin:0;background:var(--bg);color:var(--ink);
     font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
   button{font:inherit;color:inherit}
-  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+  .wrap{max-width:760px;margin:0 auto;
+    padding:calc(14px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+            calc(40px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))}
   header h1{font-size:1.65rem;margin:4px 0 2px;letter-spacing:-.015em}
   header p{margin:0;color:var(--muted);font-size:.93rem}
-  .sticky{position:sticky;top:0;background:var(--bg);padding:12px 0 8px;z-index:2}
+  .sticky{position:sticky;top:0;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 8px;
+    margin-top:calc(-1 * env(safe-area-inset-top));z-index:2}
+  .busca{display:flex;gap:8px;align-items:center}
+  .back-icon{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);
+    background:var(--card);font-size:1.35rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .back-icon:active{background:var(--line)}
   .search{width:100%;font:inherit;font-size:1.05rem;padding:13px 16px;border-radius:var(--radius);
     border:1.5px solid var(--line);background:var(--card);color:var(--ink);outline:none}
   .search:focus{border-color:var(--ink)}
   .row{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
   .row::-webkit-scrollbar{display:none}
-  .chip{flex:none;border:1.5px solid var(--line);background:var(--card);
-    padding:7px 12px;border-radius:999px;font-size:.88rem;cursor:pointer;white-space:nowrap}
+  .chip{flex:none;border:1.5px solid var(--line);background:var(--card);min-height:40px;
+    padding:8px 14px;border-radius:999px;font-size:.9rem;cursor:pointer;white-space:nowrap;display:flex;align-items:center}
+  .chip:active{transform:scale(.96)}
   .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;flex:none}
   .d-bajo{background:var(--bajo)} .d-poco{background:var(--poco)} .d-alto{background:var(--alto)}
@@ -52,8 +62,8 @@
   .tile{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);
     background:var(--card);border-radius:var(--radius);padding:0;overflow:hidden;cursor:pointer;
     transition:transform .15s ease, box-shadow .15s ease}
-  .tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.07)}
-  .tile:active{transform:scale(.98)}
+  @media (hover:hover){ .tile:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.07)} }
+  .tile:active{transform:scale(.97)}
   .art{background:color-mix(in srgb, var(--tile) var(--tile-mix), var(--card));aspect-ratio:4/3;
     display:flex;align-items:center;justify-content:center}
   .art img{width:82%;height:auto}
@@ -65,8 +75,7 @@
   .counts b{font-weight:600}
 
   /* Vista de categoría */
-  .back{border:0;background:none;padding:4px 0;color:var(--muted);cursor:pointer;font-size:.95rem}
-  .hero{display:flex;gap:14px;align-items:center;margin:8px 0 4px}
+  .hero{display:flex;gap:14px;align-items:center;margin:4px 0 2px}
   .hero .art{width:112px;flex:none;border-radius:14px}
   .hero h1{font-size:1.45rem;margin:0;letter-spacing:-.01em}
   .hero p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
@@ -101,7 +110,6 @@
   </header>
 
   <div id="cabecera-cat" hidden>
-    <button class="back" id="volver">← Categorías</button>
     <div class="hero">
       <div class="art" id="cat-art"><img alt=""></div>
       <div><h1 id="cat-nombre"></h1><p id="cat-info"></p></div>
@@ -109,7 +117,11 @@
   </div>
 
   <div class="sticky">
-    <input id="q" class="search" type="search" placeholder="Busca: plátano, avena, queso…" autocomplete="off">
+    <div class="busca">
+      <button class="back-icon" id="volver" aria-label="Volver a categorías" hidden>←</button>
+      <input id="q" class="search" type="search" placeholder="Busca: plátano, avena, queso…"
+             autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+    </div>
     <div class="row" id="niveles" aria-label="Nivel" hidden>
       <button class="chip" data-nivel="" aria-pressed="true">Todos</button>
       <button class="chip" data-nivel="bajo" aria-pressed="false"><span class="dot d-bajo"></span>Bajo</button>
@@ -223,6 +235,7 @@
     const c = m && catPorId[m[1]];
     $("cabecera").hidden = !!c;
     $("cabecera-cat").hidden = !c;
+    $("volver").hidden = !c;
     $("niveles").hidden = !c && !state.q;
     $("q").placeholder = c ? `Busca en ${c.nombre.toLowerCase()}…` : "Busca: plátano, avena, queso…";
     if (c) {
@@ -243,6 +256,8 @@
     location.hash = "#/c/" + t.dataset.cat;
   });
   $("volver").addEventListener("click", () => { location.hash = ""; });
+  // En el móvil, "Buscar" en el teclado lo cierra para ver los resultados
+  $("q").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
   $("q").addEventListener("input", e => { state.q = norm(e.target.value.trim()); render(); });
   $("niveles").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return;
