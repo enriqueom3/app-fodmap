@@ -1,17 +1,19 @@
 // Service worker: guarda la app en el móvil para que funcione sin conexión.
 // Estrategia: responde al momento con lo guardado y, en segundo plano, descarga la
 // versión nueva para la próxima vez que se abra.
-// Al añadir archivos nuevos, añádelos a ARCHIVOS y sube VERSION.
-const VERSION = "fodmap-v4";
+// La lista de imágenes sale de los propios datos (categorías y recetas), así que
+// al añadir recetas no hay que tocar este archivo; solo subir VERSION.
+const VERSION = "fodmap-v5";
+const DATOS = ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js"];
+
+self.window = self;
+importScripts(...DATOS);
+
 const ARCHIVOS = [
-  "./", "index.html", "manifest.webmanifest", "datos/alimentos.js", "datos/recetas.js",
+  "./", "index.html", "manifest.webmanifest", ...DATOS,
   "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png", "iconos/favicon-32.png",
-  ...["fruta", "verdura", "cereales", "frutos-secos", "legumbres", "lacteos", "proteinas", "dulces", "condimentos", "bebidas"]
-    .map(id => `img/${id}.svg`),
-  ...["avena-nocturna", "pudin-chia-fresa", "tortilla-espinacas-feta", "tortitas-avena-platano", "risotto-calabaza",
-      "ensalada-nizarda", "pollo-cacciatore", "bolonesa", "frittata-verduras", "gratin-salmon-patata",
-      "crema-calabaza-zanahoria", "tofu-naranja-arroz", "ensalada-patata-judias", "dip-zanahoria-comino",
-      "mousse-chocolate", "arroz-con-leche"].map(id => `img/recetas/${id}.svg`)
+  ...self.ALIMENTOS.categorias.map(c => `img/${c.id}.svg`),
+  ...self.RECETAS.recetas.map(r => `img/recetas/${r.id}.svg`)
 ];
 
 self.addEventListener("install", e => {

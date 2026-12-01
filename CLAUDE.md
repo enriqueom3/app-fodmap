@@ -38,8 +38,9 @@ alimentos** (semáforo verde / amarillo / rojo).
 - Publicar = `git commit` + `git push`; Pages se actualiza solo en ~1 min.
 - Sin compilación ni dependencias: HTML/CSS/JS tal cual. Rutas siempre
   **relativas** (la web vive en `/app-fodmap/`, no en la raíz del dominio).
-- `sw.js` (modo sin conexión): al añadir archivos, meterlos en `ARCHIVOS`
-  y **subir `VERSION`**; si no, los móviles siguen con la copia vieja.
+- `sw.js` (modo sin conexión): **subir `VERSION`** en cada cambio; si no, los
+  móviles siguen con la copia vieja. Archivos nuevos que no sean imágenes de
+  categorías o recetas sí hay que añadirlos a `ARCHIVOS`.
 - Iconos en `iconos/` (generados con PIL: semáforo sobre fondo crema).
 - Vista previa local: configuración `fodmap` en
   `13.ARTIFICIAL INTELLIGENCE/.claude/launch.json` (python http.server 8765).
@@ -53,9 +54,18 @@ alimentos** (semáforo verde / amarillo / rojo).
   EXACTO de `alimentos.js` (o `n:` a mano si no está en la lista). Ninguno
   puede ser rojo; los amarillos llevan `nota` con la ración por persona.
   Si hay que cambiar algo para que sea segura, explicarlo en `adaptada`.
-- Comprobación automática (debe dar «errores 0»): ver el script de node en
-  el historial o rehacerlo: cruza `a:` contra la lista y avisa de rojos y
-  de amarillos sin nota.
+- `datos/recetas-caseras.js`: recetas del día a día (filete con patata, pollo
+  con arroz, tortilla…) montadas solo con alimentos de la lista; `origen:
+  "casera"`, sin enlace externo. Se muestran antes que las de Monash.
+  Enrique pidió expresamente este tipo de platos sencillos: priorizarlos.
+- **Antes de publicar recetas:** `node herramientas/comprobar_recetas.js`
+  (debe dar «errores 0»: ingredientes que existen, ninguno rojo, amarillos
+  con nota, ilustración presente, ids únicos).
+- Ilustraciones de recetas nuevas: añadirlas en
+  `herramientas/ilustraciones_recetas.py` combinando piezas (plato, cuenco,
+  filete, patatas, arroz…) y ejecutar `python herramientas/ilustraciones_recetas.py`.
+- `sw.js` saca la lista de imágenes de los datos: con recetas nuevas solo
+  hay que subir `VERSION`.
 
 ## Pendiente de decidir
 

@@ -181,6 +181,7 @@
 
 <script src="datos/alimentos.js"></script>
 <script src="datos/recetas.js"></script>
+<script src="datos/recetas-caseras.js"></script>
 <script>
 (() => {
   const D = window.ALIMENTOS, R = window.RECETAS;
@@ -335,7 +336,9 @@
       <h2 class="sec">Preparación</h2>
       <ol class="pasos">${r.pasos.map(p => `<li><div>${esc(p)}</div></li>`).join("")}</ol>
       ${r.consejos ? `<div class="callout tip"><b>Consejo</b>${esc(r.consejos)}</div>` : ""}
-      <a class="fuente-receta" href="${r.fuente}" target="_blank" rel="noopener">Receta original: Monash University (en inglés) ↗</a>`;
+      ${r.fuente
+        ? `<a class="fuente-receta" href="${r.fuente}" target="_blank" rel="noopener">Receta original: Monash University (en inglés) ↗</a>`
+        : `<p class="fuente-receta">Receta casera montada solo con alimentos de la lista.</p>`}`;
   }
 
   // ---------- Pintado general ----------
@@ -377,8 +380,9 @@
       $("titulo").textContent = "Recetas bajas en FODMAP";
       $("subtitulo").textContent = "Revisadas ingrediente a ingrediente con la lista de alimentos.";
       $("q").placeholder = "Busca: pollo, arroz, calabaza…";
-      $("pie").innerHTML = `<p>Recetas del recetario de <a href="https://monashfodmap.com/recipe/" target="_blank" rel="noopener">Monash University</a>,
-        traducidas, adaptadas donde hacía falta y revisadas con la lista de alimentos.
+      $("pie").innerHTML = `<p>Recetas caseras montadas con la lista de alimentos y recetas del recetario de
+        <a href="https://monashfodmap.com/recipe/" target="_blank" rel="noopener">Monash University</a>,
+        traducidas y adaptadas donde hacía falta. Todas revisadas ingrediente a ingrediente.
         Respeta las raciones indicadas. No sustituye el consejo de un médico o dietista.</p>`;
       if (rt.rec) {
         const t = tipoPorId[rt.rec.tipo];
