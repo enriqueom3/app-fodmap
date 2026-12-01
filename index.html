@@ -170,6 +170,16 @@
   .b-lac-con{background:var(--alto-bg);color:var(--alto)}
   @media (prefers-color-scheme: dark){ .b-lac-sin{background:#1c2f42;color:#8cbfe8} }
   li.no-apto .name{opacity:.6}
+  .nube-form{display:flex;gap:8px;margin-top:12px}
+  .nube-form input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--bg);color:var(--ink);outline:none}
+  .nube-form input:focus{border-color:var(--ink)}
+  .btn{font:inherit;font-weight:600;font-size:.92rem;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--ink);
+    background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap}
+  .btn.sec{background:none;color:var(--ink);border-color:var(--line)}
+  .nube-botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .nube-estado{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.88rem;color:var(--muted)}
+  .nube-error{margin-top:10px;font-size:.88rem;color:var(--alto)}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;
     background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px 12px 16px;display:flex;align-items:center;gap:14px;
     font-size:.9rem;width:min(92vw,440px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
@@ -299,6 +309,104 @@
   const ETIQ_LAC = { sin: "Sin lactosa", poca: "Muy poca lactosa", con: "Lleva lactosa" };
   const badgeLac = n => lactosa && LAC[n] ? `<span class="badge b-lac-${LAC[n]}">${ETIQ_LAC[LAC[n]]}</span>` : "";
 
+  // ---------- Guardar en GitHub (función de Vercel /api/ajustes → repo privado) ----------
+  const ls = {
+    get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
+  };
+  const K_PASS = "fodmap.clave", K_ACT = "fodmap.actualizado", K_PEND = "fodmap.pendiente", K_ULT = "fodmap.ultimaSync";
+  const nube = { clave: ls.get(K_PASS), error: "", trabajando: false };
+  const datosLocales = () => ({ noMeGusta: [...noMeGusta], lactosa, actualizado: Number(ls.get(K_ACT)) || 0 });
+  function aplicarRemoto(d) {
+    noMeGusta = new Set(d.noMeGusta || []);
+    lactosa = d.lactosa === true;
+    ls.set(CLAVE, JSON.stringify([...noMeGusta]));
+    ls.set(CLAVE_LAC, lactosa ? "1" : "0");
+    ls.set(K_ACT, String(d.actualizado || Date.now()));
+  }
+  async function llamarApi(method, body, clave = nube.clave) {
+    const r = await fetch("api/ajustes", {
+      method, cache: "no-store",
+      headers: { "x-clave": clave || "", ...(body ? { "Content-Type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    let j = {};
+    try { j = await r.json(); } catch {}
+    return { status: r.status, ...j };
+  }
+  const textoError = st => ({
+    401: "Contraseña incorrecta.",
+    503: "Falta poner la clave de GitHub y la contraseña en Vercel.",
+    404: "Guardar en GitHub solo funciona desde la dirección de Vercel de la app.",
+    405: "Guardar en GitHub solo funciona desde la dirección de Vercel de la app."
+  })[st] || "No se ha podido conectar. Se volverá a intentar.";
+  const pintarSiAjustes = () => { if (ruta().tab === "ajustes") render(); };
+  let temporizadorSubida = null;
+  // Llamar tras cualquier cambio de gustos o de lactosa
+  function cambioLocal() {
+    ls.set(K_ACT, String(Date.now()));
+    if (!nube.clave) return;
+    ls.set(K_PEND, "1");
+    clearTimeout(temporizadorSubida);
+    temporizadorSubida = setTimeout(subir, 800);
+  }
+  async function subir() {
+    if (!nube.clave || !navigator.onLine) return;
+    try {
+      const r = await llamarApi("PUT", datosLocales());
+      if (r.status === 200) { ls.set(K_PEND, null); ls.set(K_ULT, String(Date.now())); nube.error = ""; }
+      else nube.error = textoError(r.status);
+    } catch { nube.error = textoError(0); }
+    pintarSiAjustes();
+  }
+  // Al abrir la app o volver a ella: trae lo último de GitHub (o sube lo pendiente si es más nuevo)
+  async function sincronizar() {
+    if (!nube.clave || !navigator.onLine || nube.trabajando) return;
+    nube.trabajando = true;
+    try {
+      const r = await llamarApi("GET");
+      if (r.status !== 200) nube.error = textoError(r.status);
+      else {
+        nube.error = "";
+        const local = datosLocales(), remoto = r.data, pendiente = !!ls.get(K_PEND);
+        if (remoto && (!pendiente || remoto.actualizado > local.actualizado)) {
+          const antes = JSON.stringify([local.noMeGusta.sort(), local.lactosa]);
+          aplicarRemoto(remoto); ls.set(K_PEND, null);
+          if (JSON.stringify([[...noMeGusta].sort(), lactosa]) !== antes) render();
+        } else if (pendiente || !remoto) {
+          nube.trabajando = false; await subir();
+        }
+        ls.set(K_ULT, String(Date.now()));
+      }
+    } catch { nube.error = textoError(0); }
+    nube.trabajando = false;
+    pintarSiAjustes();
+  }
+  async function conectar(clave) {
+    nube.error = ""; nube.trabajando = true; pintarSiAjustes();
+    try {
+      const r = await llamarApi("GET", null, clave);
+      nube.trabajando = false;
+      if (r.status !== 200) { nube.error = textoError(r.status); pintarSiAjustes(); return; }
+      nube.clave = clave; ls.set(K_PASS, clave);
+      // La primera vez manda lo que ya hay en GitHub; si está vacío, se sube lo de este móvil
+      if (r.data) { aplicarRemoto(r.data); ls.set(K_ULT, String(Date.now())); }
+      else { ls.set(K_ACT, String(Date.now())); await subir(); }
+      render();
+      avisar(r.data ? "Conectado: ajustes traídos de GitHub" : "Conectado: ajustes guardados en GitHub", null);
+    } catch { nube.trabajando = false; nube.error = textoError(0); pintarSiAjustes(); }
+  }
+  function desconectar() {
+    nube.clave = null; nube.error = "";
+    [K_PASS, K_PEND, K_ULT].forEach(k => ls.set(k, null));
+    render();
+    avisar("Este dispositivo ya no guarda en GitHub", null);
+  }
+  const haceCuanto = t => {
+    const m = Math.round((Date.now() - t) / 60000);
+    return m < 1 ? "hace un momento" : m < 60 ? `hace ${m} min` : new Date(t).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  };
+
   // ---------- Rehacer recetas sin lo que no te gusta (reglas en datos/sustituciones.js) ----------
   const SU = window.SUSTITUCIONES;
   const esOpcional = i => /opcional/i.test(i.t);
@@ -426,6 +534,28 @@
           <p>Se cambian por su versión sin lactosa o se quitan de las recetas: ${nombres("con")}.</p></div>` : ""}
       </div>
 
+      <h2 class="sec">Guardar en GitHub</h2>
+      <div class="ajuste">
+        ${nube.clave ? `
+          <b>Conectado</b>
+          <div class="sub" style="color:var(--muted);font-size:.86rem">Lo que no te gusta y el modo sin lactosa se guardan en tu repositorio privado de GitHub y se ven igual en todos tus dispositivos.</div>
+          <div class="nube-estado"><span class="dot ${ls.get(K_PEND) ? "d-poco" : "d-bajo"}"></span>${
+            nube.trabajando ? "Sincronizando…" : ls.get(K_PEND) ? "Hay cambios pendientes de subir" : ls.get(K_ULT) ? "Al día · " + haceCuanto(Number(ls.get(K_ULT))) : "Conectado"}</div>
+          ${nube.error ? `<div class="nube-error">${esc(nube.error)}</div>` : ""}
+          <div class="nube-botones">
+            <button class="btn sec" id="nube-sync">Sincronizar ahora</button>
+            <button class="btn sec" id="nube-salir">Desconectar este dispositivo</button>
+          </div>`
+        : `
+          <b>Ver tus ajustes en todos tus dispositivos</b>
+          <div class="sub" style="color:var(--muted);font-size:.86rem">Escribe la contraseña de la app (la que pusiste en Vercel). Se pide una vez en cada dispositivo.</div>
+          <form class="nube-form" id="nube-form">
+            <input type="password" id="nube-clave" placeholder="Contraseña" autocomplete="current-password" required>
+            <button class="btn" type="submit" ${nube.trabajando ? "disabled" : ""}>${nube.trabajando ? "…" : "Conectar"}</button>
+          </form>
+          ${nube.error ? `<div class="nube-error">${esc(nube.error)}</div>` : ""}`}
+      </div>
+
       <h2 class="sec">Lo que no te gusta<small>${lista.length}</small></h2>
       ${lista.length
         ? `<p class="sec-desc">No salen en las listas ni en la búsqueda. Las recetas que los llevan se rehacen con otro alimento o sin él; solo se ocultan si son la base del plato. Toca el ojo para recuperarlos.</p>
@@ -523,7 +653,7 @@
 
     if (ajustes) {
       $("titulo").textContent = "Ajustes";
-      $("subtitulo").textContent = "Se guardan solo en este móvil.";
+      $("subtitulo").textContent = nube.clave ? "Se guardan en este dispositivo y en tu GitHub privado." : "Se guardan solo en este dispositivo.";
       $("pie").innerHTML = `<p>Datos de lactosa orientativos: tabla de quesos de Lactofree/Arla y J Transl Med 2020. La tolerancia de cada persona varía; ante la duda, consulta a tu médico o dietista.</p>`;
       $("vista").innerHTML = vistaAjustes();
     } else if (rt.tab === "alimentos") {
@@ -572,11 +702,25 @@
     if (e.target.id !== "lactosa") return;
     lactosa = e.target.checked;
     try { localStorage.setItem(CLAVE_LAC, lactosa ? "1" : "0"); } catch {}
+    cambioLocal();
     render();
     avisar(lactosa ? "Modo sin lactosa activado: recetas y lista ajustadas" : "Modo sin lactosa desactivado", () => {
-      lactosa = !lactosa; try { localStorage.setItem(CLAVE_LAC, lactosa ? "1" : "0"); } catch {} render();
+      lactosa = !lactosa; try { localStorage.setItem(CLAVE_LAC, lactosa ? "1" : "0"); } catch {} cambioLocal(); render();
     });
   });
+
+  $("vista").addEventListener("submit", e => {
+    if (e.target.id !== "nube-form") return;
+    e.preventDefault();
+    const clave = $("nube-clave").value;
+    if (clave) conectar(clave);
+  });
+  $("vista").addEventListener("click", e => {
+    if (e.target.id === "nube-sync") sincronizar();
+    if (e.target.id === "nube-salir") desconectar();
+  });
+  window.addEventListener("online", sincronizar);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sincronizar(); });
 
   $("tipos").innerHTML = `<button class="chip" data-v="" aria-pressed="true">Todas</button>` +
     R.tipos.map(t => `<button class="chip" data-v="${t.id}" aria-pressed="false">${esc(t.nombre)}</button>`).join("");
@@ -599,6 +743,7 @@
   let ultimo = null, temporizador = null;
   function avisar(texto, deshacer) {
     ultimo = deshacer;
+    $("toast-deshacer").hidden = !deshacer;
     $("toast-txt").textContent = texto;
     $("toast").hidden = false;
     clearTimeout(temporizador);
@@ -610,7 +755,7 @@
     if (!o && !m) return;
     e.stopPropagation();
     const nombre = (o || m).dataset[o ? "ocultar" : "mostrar"];
-    const cambiar = ocultar => { ocultar ? noMeGusta.add(nombre) : noMeGusta.delete(nombre); guardarGustos(); render(); };
+    const cambiar = ocultar => { ocultar ? noMeGusta.add(nombre) : noMeGusta.delete(nombre); guardarGustos(); cambioLocal(); render(); };
     cambiar(!!o);
     avisar(o ? `Ocultado: ${nombre}` : `Vuelve a salir: ${nombre}`, () => cambiar(!o));
   }, true);
@@ -634,6 +779,7 @@
   });
 
   render();
+  sincronizar();
 
   // Funcionar sin conexión (solo en http/https, no al abrir el archivo con doble clic)
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

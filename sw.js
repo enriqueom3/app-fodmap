@@ -3,7 +3,7 @@
 // versión nueva para la próxima vez que se abra.
 // La lista de imágenes sale de los propios datos (categorías y recetas), así que
 // al añadir recetas no hay que tocar este archivo; solo subir VERSION.
-const VERSION = "fodmap-v8";
+const VERSION = "fodmap-v9";
 const DATOS = ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js", "datos/sustituciones.js"];
 
 self.window = self;
@@ -30,7 +30,8 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  const u = new URL(req.url);
+  if (req.method !== "GET" || u.origin !== location.origin || u.pathname.includes("/api/")) return;
   e.respondWith(caches.open(VERSION).then(async cache => {
     const guardado = await cache.match(req, { ignoreSearch: true });
     const red = fetch(req).then(res => {
