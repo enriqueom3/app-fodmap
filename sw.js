@@ -3,8 +3,8 @@
 // versión nueva para la próxima vez que se abra.
 // La lista de imágenes sale de los propios datos (categorías y recetas), así que
 // al añadir recetas no hay que tocar este archivo; solo subir VERSION.
-const VERSION = "fodmap-v6";
-const DATOS = ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js"];
+const VERSION = "fodmap-v7";
+const DATOS = ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js", "datos/sustituciones.js"];
 
 self.window = self;
 importScripts(...DATOS);

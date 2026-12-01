@@ -142,7 +142,12 @@
     border-radius:12px;padding:10px 14px;margin:14px 0 4px;color:var(--muted);font-size:.88rem}
   .aviso a,.link{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
   .ocultos-link{margin-top:8px;font-size:.88rem;color:var(--muted)}
-  .ing li.no-gusta > div{text-decoration:line-through;text-decoration-color:var(--alto);opacity:.65}
+  .ing li.no-gusta > div > div:first-child{text-decoration:line-through;text-decoration-color:var(--alto);opacity:.65}
+  .ing li.cambiado{border-color:color-mix(in srgb, var(--bajo) 45%, var(--line))}
+  .ing .nuevo{font-weight:600}
+  .adapt-tag{display:inline-block;margin-top:6px;font-size:.74rem;font-weight:600;color:var(--bajo);background:var(--bajo-bg);
+    padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .ing .adapt-tag{margin:0 0 0 auto}
   .ing .no-gusta-tag{margin-left:auto;font-size:.74rem;font-weight:600;color:var(--alto);white-space:nowrap}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;
     background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px 12px 16px;display:flex;align-items:center;gap:14px;
@@ -202,6 +207,7 @@
 <script src="datos/alimentos.js"></script>
 <script src="datos/recetas.js"></script>
 <script src="datos/recetas-caseras.js"></script>
+<script src="datos/sustituciones.js"></script>
 <script>
 (() => {
   const D = window.ALIMENTOS, R = window.RECETAS;
@@ -255,10 +261,30 @@
   const guardarGustos = () => { try { localStorage.setItem(CLAVE, JSON.stringify([...noMeGusta])); } catch {} };
   const ICO_OCULTAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5.5 0 9 5.5 9 7 0 .7-.8 2.2-2.2 3.6M6.3 6.6C4.1 8 3 10.9 3 12c0 1.5 3.5 7 9 7 1.7 0 3.2-.5 4.5-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
   const ICO_MOSTRAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c0-1.5 3.5-7 9-7s9 5.5 9 7-3.5 7-9 7-9-5.5-9-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
-  // Una receta se oculta si lleva un alimento que no te gusta y no es opcional
-  const ingNoGusta = i => i.a && noMeGusta.has(i.a);
+  // ---------- Rehacer recetas sin lo que no te gusta (reglas en datos/sustituciones.js) ----------
+  const SU = window.SUSTITUCIONES;
   const esOpcional = i => /opcional/i.test(i.t);
-  const recetaOculta = r => r.ingredientes.some(i => ingNoGusta(i) && !esOpcional(i));
+  const corto = n => SU.nombreCorto[n] || n.replace(/\s*\(.*\)\s*$/, "");
+  const cacheAdapt = new Map();
+  // Devuelve { oculta, motivo, cambios: [{ i, por }] }  (por = alimento sustituto, o null si se quita)
+  function adaptar(r) {
+    const clave = r.id + "|" + [...noMeGusta].join("|");
+    if (cacheAdapt.has(clave)) return cacheAdapt.get(clave);
+    const e = SU.recetas[r.id] || {};
+    const fijos = new Set(e.f || []), principales = new Set(e.p || []);
+    const res = { oculta: false, motivo: "", cambios: [] };
+    for (const i of r.ingredientes) {
+      if (!i.a || !noMeGusta.has(i.a)) continue;
+      if (fijos.has(i.a)) { res.oculta = true; res.motivo = corto(i.a); break; }
+      const opciones = (e.cambios && e.cambios[i.a]) || SU.sustitutos[i.a] || [];
+      const por = opciones.find(o => !noMeGusta.has(o)) || null;
+      if (!por && principales.has(i.a) && !esOpcional(i)) { res.oculta = true; res.motivo = corto(i.a); break; }
+      res.cambios.push({ i, por });
+    }
+    cacheAdapt.set(clave, res);
+    return res;
+  }
+  const recetaOculta = r => adaptar(r).oculta;
 
   // ---------- Rutas ----------
   // #/            alimentos (inicio)      #/c/<id>   una categoría
@@ -344,7 +370,7 @@
     const lista = [...noMeGusta].sort((a, b) => a.localeCompare(b, "es"))
       .map(n => items.find(it => it.nombre === n)).filter(Boolean);
     if (!lista.length) return `<div class="empty">No has ocultado nada.<br>En cualquier lista de alimentos, toca el ojo tachado de lo que no te guste.</div>`;
-    return `<p class="sec-desc" style="margin-top:12px">No salen en las listas ni en la búsqueda, y las recetas que los llevan se ocultan (salvo si son opcionales). Toca el ojo para recuperarlos.</p>
+    return `<p class="sec-desc" style="margin-top:12px">No salen en las listas ni en la búsqueda. Las recetas que los llevan se rehacen con otro alimento o sin él; solo se ocultan si son la base del plato. Toca el ojo para recuperarlos.</p>
       <ul>${lista.map(it => filaAlimento(it, true)).join("")}</ul>`;
   }
 
@@ -354,13 +380,14 @@
     const candidatas = R.recetas.filter(r => (!state.tipo || r.tipo === state.tipo) && palabras.every(p => r.q.includes(p)));
     const res = candidatas.filter(r => !recetaOculta(r));
     const nOc = candidatas.length - res.length;
-    const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque lleva${nOc === 1 ? "" : "n"} algo que no te gusta.`);
+    const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque su base es algo que no te gusta.`);
     if (!res.length) return `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>` + aviso;
     const tarjeta = r => `<button class="tile" data-ir="#/r/${r.id}" style="--tile:${tipoPorId[r.tipo].color}">
         <div class="art"><img src="img/recetas/${r.id}.svg" alt=""></div>
         <div class="tile-body">
           <div class="tile-name">${esc(r.nombre)}</div>
           <div class="tile-meta">${r.raciones} ración${r.raciones === 1 ? "" : "es"} · ${esc(r.tiempo)}</div>
+          ${adaptar(r).cambios.length ? `<div class="adapt-tag">✎ Adaptada a tus gustos</div>` : ""}
         </div>
       </button>`;
     // Sin filtros: agrupadas por tipo. Con filtro o búsqueda: rejilla única.
@@ -374,17 +401,36 @@
   }
 
   function vistaReceta(r) {
+    const ad = adaptar(r);
+    const cambioDe = new Map(ad.cambios.map(c => [c.i, c]));
+    const punto = n => n ? `<span class="dot d-${n}" title="${ETIQ[n]}"></span>` : `<span class="dot" style="background:var(--line)"></span>`;
     const ings = r.ingredientes.map(i => {
-      const n = nivelIng(i), mal = ingNoGusta(i);
-      return `<li${mal ? ' class="no-gusta"' : ""}>
-        ${n ? `<span class="dot d-${n}" title="${ETIQ[n]}"></span>` : `<span class="dot" style="background:var(--line)"></span>`}
+      const n = nivelIng(i), c = cambioDe.get(i);
+      if (c && c.por) return `<li class="cambiado">
+        ${punto("bajo")}
+        <div><div class="nuevo">${esc(corto(c.por).replace(/^./, m => m.toUpperCase()))}</div>
+          <div class="note"><s>${esc(i.t)}</s> · cambiado porque no te gusta</div></div>
+        <span class="adapt-tag">Cambiado</span>
+      </li>`;
+      if (c) return `<li class="no-gusta">
+        ${punto(n)}
+        <div><div>${esc(i.t)}</div><div class="note">No hace falta: quítalo</div></div>
+        <span class="no-gusta-tag">Sin esto</span>
+      </li>`;
+      return `<li>
+        ${punto(n)}
         <div><div>${esc(i.t)}</div>${i.nota ? `<div class="note">${esc(i.nota)}</div>` : ""}</div>
-        ${mal ? `<span class="no-gusta-tag">${esOpcional(i) ? "No te gusta: quítalo" : "No te gusta"}</span>`
-              : n === "poco" ? `<span class="badge b-poco">Poca cantidad</span>` : ""}
+        ${n === "poco" ? `<span class="badge b-poco">Poca cantidad</span>` : ""}
       </li>`;
     }).join("");
+    const resumen = ad.cambios.map(c => c.por
+      ? `${esc(corto(c.por))} en lugar de ${esc(corto(c.i.a).toLowerCase())}`
+      : `sin ${esc(corto(c.i.a).toLowerCase())}`).join(" · ");
     return `
       <div class="ok">✓ Cada ingrediente revisado con la lista de alimentos</div>
+      ${ad.oculta ? `<div class="callout"><b>No te va a gustar</b>Lleva ${esc(ad.motivo.toLowerCase())}, que es la base del plato y has marcado que no te gusta.</div>` : ""}
+      ${ad.cambios.length && !ad.oculta ? `<div class="callout tip"><b>Adaptada a tus gustos</b>${resumen.replace(/^./, m => m.toUpperCase())}.
+        ${ad.cambios.some(c => c.por) ? "En los pasos, usa lo nuevo donde se nombre lo antiguo." : "Sáltate en los pasos lo que ya no lleva."}</div>` : ""}
       ${r.adaptada ? `<div class="callout"><b>Adaptada</b>${esc(r.adaptada)}</div>` : ""}
       <h2 class="sec">Ingredientes<small>${r.raciones} ración${r.raciones === 1 ? "" : "es"}</small></h2>
       <ul class="ing">${ings}</ul>

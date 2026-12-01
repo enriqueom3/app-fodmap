@@ -1,11 +1,12 @@
 // Comprueba todas las recetas contra la lista de alimentos.
 // Uso (desde la carpeta del proyecto):  node herramientas/comprobar_recetas.js
 // Falla si: un ingrediente apunta a un alimento que no existe, un ingrediente es rojo,
-// un amarillo no lleva nota de ración, falta la ilustración o hay ids repetidos.
+// un amarillo no lleva nota de ración, falta la ilustración, hay ids repetidos,
+// o la tabla de sustituciones (datos/sustituciones.js) apunta a algo que no existe o no es verde.
 const fs = require("fs"), path = require("path");
 const raiz = path.join(__dirname, "..");
 global.window = {};
-for (const f of ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js"])
+for (const f of ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js", "datos/sustituciones.js"])
   eval(fs.readFileSync(path.join(raiz, f), "utf8"));
 
 const niv = {};
@@ -26,5 +27,27 @@ for (const r of window.RECETAS.recetas) {
     if (!s.has("bajo") && s.has("poco") && !i.nota) { console.log("amarillo sin nota de ración:", r.id, "→", i.a); avisos++; }
   }
 }
+// ---------- Sustituciones ----------
+const S = window.SUSTITUCIONES, recPorId = Object.fromEntries(window.RECETAS.recetas.map(r => [r.id, r]));
+const esBajo = n => niv[n] && niv[n].has("bajo");
+const revisarSust = (donde, lista) => lista.forEach(n => {
+  if (!niv[n]) { console.log("SUSTITUTO NO EXISTE:", donde, "→", n); errores++; }
+  else if (!esBajo(n)) { console.log("SUSTITUTO NO VERDE:", donde, "→", n); errores++; }
+});
+for (const [k, lista] of Object.entries(S.sustitutos)) {
+  if (!niv[k]) { console.log("ALIMENTO DE SUSTITUTOS NO EXISTE:", k); errores++; }
+  revisarSust(k, lista);
+}
+for (const [id, e] of Object.entries(S.recetas)) {
+  const r = recPorId[id];
+  if (!r) { console.log("RECETA EN SUSTITUCIONES NO EXISTE:", id); errores++; continue; }
+  const usados = new Set(r.ingredientes.map(i => i.a).filter(Boolean));
+  for (const n of [...(e.f || []), ...(e.p || []), ...Object.keys(e.cambios || {})])
+    if (!usados.has(n)) { console.log("NO ESTÁ EN LA RECETA:", id, "→", n); errores++; }
+  for (const [k, lista] of Object.entries(e.cambios || {})) revisarSust(id + "/" + k, lista);
+}
+for (const r of window.RECETAS.recetas) if (!S.recetas[r.id]) { console.log("receta sin esenciales definidos:", r.id); avisos++; }
+for (const k of Object.keys(S.nombreCorto)) if (!niv[k]) { console.log("NOMBRE CORTO DE ALIMENTO QUE NO EXISTE:", k); errores++; }
+
 console.log(`${window.RECETAS.recetas.length} recetas`, porTipo, `| errores ${errores} | avisos ${avisos}`);
 process.exit(errores ? 1 : 0);

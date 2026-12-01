@@ -73,10 +73,12 @@ alimentos** (semáforo verde / amarillo / rojo).
   Se guarda en el propio móvil (`localStorage`, clave `fodmap.noMeGusta`,
   lista de nombres exactos de `alimentos.js`). No hay cuentas ni servidor.
 - Pantalla `#/ocultos` para recuperarlos; aviso con «Deshacer».
-- Recetas: se ocultan si llevan un alimento que no gusta, salvo que el
-  ingrediente diga «opcional» en su texto (entonces sale tachado con
-  «No te gusta: quítalo»). Por eso conviene marcar «(opcional)» en el
-  texto de los ingredientes que lo sean.
+- Recetas: se **rehacen** sin lo que no gusta, con las reglas de
+  `datos/sustituciones.js`: fijo (base del plato) → se oculta; si hay
+  sustituto verde que guste → se cambia; si no, principal → se oculta y
+  secundario → se quita. La ficha explica qué ha cambiado.
+- **Cada receta nueva necesita su entrada en `sustituciones.js`** (f/p y, si
+  hace falta, cambios propios); el comprobador avisa si falta.
 - Ojo: lo oculto en Safari y en la app instalada en iPhone no se comparte.
 
 ## Pendiente de decidir
