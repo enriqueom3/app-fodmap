@@ -1,0 +1,85 @@
+// Lista de alimentos FODMAP — semáforo de 3 niveles.
+// Fuente: lista de FODCORNER (actualizada oct. 2026), que a su vez cita Monash University.
+// https://fodcorner.com/es-mc/blogs/gesundheit/liste-fodmap-intestin-irritable-pour-le-regime-fodmap
+// Niveles: "bajo" = verde (apto en raciones normales), "poco" = amarillo (solo pequeñas cantidades),
+//          "alto" = rojo (mejor evitar en la fase de eliminación).
+// Algunos alimentos aparecen en dos niveles: depende de la ración o de la variante.
+
+window.ALIMENTOS = {
+  fuente: {
+    nombre: "FODCORNER — Lista FODMAP (basada en Monash University)",
+    url: "https://fodcorner.com/es-mc/blogs/gesundheit/liste-fodmap-intestin-irritable-pour-le-regime-fodmap",
+    consultado: "2026-12-01"
+  },
+  notas: {
+    "Tomate": "El límite está más o menos en medio tomate.",
+    "Plátano (maduro)": "Un tercio de plátano maduro suele tolerarse; uno entero es demasiado.",
+    "Uvas": "Solo en cantidades muy pequeñas.",
+    "Sandía": "Solo en cantidades muy pequeñas.",
+    "Cereza": "Solo en cantidades muy pequeñas.",
+    "Kétchup (una cucharada)": "Una cucharada está bien.",
+    "Avena y copos de avena (hasta unos 50 g)": "Hasta unos 50 g por ración."
+  },
+  categorias: [
+    {
+      id: "fruta", nombre: "Fruta", emoji: "🍓", tipos: "Fructosa, sorbitol",
+      bajo: ["Arándanos", "Arándanos rojos (frescos)", "Carambola", "Clementina", "Fruta de la pasión", "Guayaba (madura)", "Higo chumbo", "Kiwi", "Kumquat", "Lima", "Limones", "Mandarina", "Melón cantalupo", "Melón honeydew", "Naranja", "Néctar de arándano rojo (aprox. 25 % de zumo)", "Papaya", "Piña (fresca)", "Pitahaya", "Plátano (poco maduro)", "Plátano baby (también maduro)", "Ruibarbo", "Zumo de lima", "Zumo de limón"],
+      poco: ["Aguacate", "Albaricoque", "Arándanos rojos (deshidratados)", "Caqui", "Chips de plátano", "Frambuesa", "Fresa", "Granada", "Lichi", "Mango", "Melocotón amarillo", "Moras", "Nectarina", "Piña (en lata)", "Pomelo", "Zumo de naranja (recién exprimido)"],
+      alto: ["Albaricoque", "Bayas de goji (deshidratadas)", "Cereza", "Ciruela", "Ciruela damascena", "Concentrado de zumo de frutas", "Dátiles", "Fruta deshidratada en general", "Higos frescos", "Higos secos", "Manzana", "Moras", "Papaya (deshidratada)", "Pasas", "Pasas sultanas", "Pera", "Pera nashi", "Piña (deshidratada)", "Plátano (maduro)", "Rambután", "Sandía", "Uvas"]
+    },
+    {
+      id: "verdura", nombre: "Verduras y hortalizas", emoji: "🥦", tipos: "Fructanos (cebolla, ajo), manitol (setas)",
+      bajo: ["Acelgas", "Alga nori (hojas)", "Apio nabo", "Berenjena", "Brócoli (ramilletes)", "Brotes de alfalfa", "Brotes de bambú", "Brotes de judía mungo", "Brotes de soja (normalmente de judía mungo)", "Calabaza (Hokkaido, kabocha)", "Calabaza espagueti", "Calabaza patisson", "Cebolleta (solo la parte verde)", "Champiñones en conserva (escurridos)", "Chirivía", "Col blanca", "Col china", "Col rizada (kale)", "Coliflor", "Colinabo", "Edamame", "Endibia", "Espinacas", "Judías verdes", "Lechugas y hojas de ensalada", "Lombarda", "Maíz en grano (en lata)", "Mazorquitas de maíz (en conserva)", "Pepinos", "Pimiento verde", "Plátano macho", "Puerro (solo la parte verde)", "Rabanito", "Rábano blanco (daikon)", "Radicchio (achicoria roja)", "Remolacha encurtida", "Rúcula", "Seta de ostra", "Tirabeques", "Tomate en conserva (entero o troceado)", "Zanahorias"],
+      poco: ["Apio en rama", "Brócoli (tallos)", "Calabacín", "Calabaza violín (butternut)", "Col blanca", "Col de Milán", "Coles de Bruselas", "Corazones de alcachofa en conserva (en salmuera)", "Hinojo", "Maíz dulce (fresco, también en mazorca)", "Nabo sueco", "Okra", "Pak choi", "Pimientos rojos, naranjas y amarillos", "Tomate", "Tomates cherry", "Tomates secos"],
+      alto: ["Ajo", "Alcachofa", "Boletus", "Cebollas", "Chalotas", "Champiñón (fresco)", "Chucrut (col blanca)", "Corazones de alcachofa en aceite", "Espárragos", "Guisantes", "Puerro (parte blanca)", "Raíz de achicoria", "Remolacha", "Salsifí negro", "Seta shiitake", "Setas y champiñones frescos (la mayoría)"]
+    },
+    {
+      id: "cereales", nombre: "Cereales, pan y patatas", emoji: "🍞", tipos: "Fructanos (trigo, centeno, cebada)",
+      bajo: ["Almidón de tapioca", "Almidón de trigo", "Arroz", "Avena y copos de avena (hasta unos 50 g)", "Castañas", "Copos de arroz y tortitas de arroz", "Copos de maíz (sin malta de cebada) y tortitas de maíz", "Fécula de patata", "Harina de arroz", "Harina de maíz", "Harina de mijo", "Harina de teff", "Harina de trigo sarraceno", "Maicena (almidón de maíz)", "Maíz", "Mijo y copos de mijo", "Palomitas de maíz", "Pan de masa madre 100 % espelta", "Pan de masa madre de trigo (fermentación larga)", "Pasta de arroz", "Pasta de maíz", "Pasta de trigo sarraceno (100 % trigo sarraceno)", "Patatas", "Patatas fritas de bolsa (solo con sal)", "Polenta", "Quinoa y copos de quinoa", "Sorgo", "Teff", "Tortillas de maíz", "Trigo sarraceno"],
+      poco: ["Amaranto (inflado)", "Arroz inflado", "Boniato (batata)", "Bulgur", "Cebada", "Centeno", "Cuscús (de trigo)", "Escaña menor (einkorn)", "Espelta", "Farro (escaña mayor)", "Grünkern (espelta verde)", "Harinas y pastas de soja, altramuz, guisante, etc.", "Mandioca", "Pan de maíz", "Pan de masa madre de avena", "Pan sin gluten (sin inulina, harina de soja o de guisantes)", "Pasta de espelta", "Salvado de avena", "Salvado de trigo", "Sémola de trigo", "Trigo", "Trigo duro precocido (p. ej. Ebly)", "Trigo khorasan (kamut)"],
+      alto: ["Biscotes de trigo", "Bulgur (trigo duro)", "Cebada (entera)", "Centeno (entero)", "Copos de cebada", "Copos de espelta", "Crackers de trigo", "Cuscús (trigo duro)", "Germen de trigo", "Harina de amaranto", "Harina de cebada", "Harina de centeno", "Harina de escaña menor", "Harina de espelta", "Harina de farro", "Harina de trigo", "Pan crujiente de centeno", "Pan de centeno", "Pan de masa madre de centeno", "Pan de trigo", "Pasta de trigo", "Salvado de trigo", "Trigo (entero)"]
+    },
+    {
+      id: "frutos-secos", nombre: "Frutos secos, semillas, aceites y grasas", emoji: "🥜", tipos: "",
+      bajo: ["Aceitunas", "Cacahuetes", "Chufas", "Leche de coco light (en lata)", "Nueces", "Nueces de Brasil", "Nueces de macadamia", "Nueces pecanas", "Pipas de calabaza", "Salsa de soja", "Semillas de amapola", "Semillas de cáñamo (peladas)", "Semillas de chía", "Semillas de sésamo", "Tahini (pasta de sésamo)", "Aceite aromatizado con ajo o cebolla (sin trozos)", "Aceite y grasa de coco", "Crema de cacahuete", "Ghee", "Mantequilla", "Mantequilla clarificada", "Margarina", "Todos los aceites vegetales"],
+      poco: ["Almendra molida", "Almendras", "Avellanas", "Coco (fresco)", "Coco rallado", "Crema de almendras", "Leche de coco (en lata)", "Piñones", "Pipas de girasol", "Semillas de lino (linaza)"],
+      alto: ["Anacardos", "Harina de coco", "Pistachos"]
+    },
+    {
+      id: "legumbres", nombre: "Legumbres, soja y tofu", emoji: "🫘", tipos: "GOS (galactooligosacáridos)",
+      bajo: ["Bebida de proteína de soja (revisa la etiqueta)", "Edamame", "Tempeh", "Tofu firme"],
+      poco: ["Alubias blancas en conserva (enjuagadas)", "Alubias negras en conserva (enjuagadas)", "Alubias rojas en conserva (enjuagadas)", "Garbanzos en conserva (enjuagados)", "Lentejas en conserva (enjuagadas)"],
+      alto: ["Alubias con tomate (baked beans)", "Alubias rojas tipo kidney (secas, cocidas en casa)", "Alubias rojas, negras o blancas (secas, cocidas en casa)", "Bebida de soja de habas enteras (la mayoría de las marcas)", "Falafel", "Garbanzos (secos, cocidos en casa)", "Guisantes", "Habas de soja", "Harina de soja", "Judías azuki", "Judías de Lima", "Lentejas (secas, cocidas en casa)", "Soja texturizada (TVP)", "Tofu de seda (suave, cremoso)"]
+    },
+    {
+      id: "lacteos", nombre: "Leche, lácteos y alternativas vegetales", emoji: "🧀", tipos: "Lactosa",
+      bajo: ["Bebida de almendra", "Bebida de arroz", "Bebida de coco (sin azúcar)", "Bebida de proteína de soja (revisa la etiqueta)", "Ghee", "Mantequilla", "Mantequilla clarificada", "Mozzarella", "Productos sin lactosa (p. ej. leche, yogur, quark)", "Queso blando (p. ej. camembert)", "Queso curado (p. ej. parmesano, Gruyère)", "Queso feta", "Queso fresco de cabra", "Queso semicurado (p. ej. Appenzeller, Gouda, Tilsiter)", "Yogur de coco"],
+      poco: ["Bebida de avena", "Bebida de cáñamo", "Halloumi", "Leche de coco (en lata)", "Mascarpone", "Nata", "Quark (queso fresco batido)", "Quesos frescos (p. ej. queso cottage, Philadelphia)", "Requesón o ricotta (queso de suero)"],
+      alto: ["Bebida de soja de habas enteras (la mayoría de las marcas)", "Kéfir (leche de vaca)", "Lactosa", "Leche", "Leche condensada", "Leche en polvo", "Quark (queso fresco batido)", "Suero de leche", "Suero de leche en polvo", "Suero de mantequilla", "Yogur", "Yogur de soja"]
+    },
+    {
+      id: "proteinas", nombre: "Huevos, pescado y carne", emoji: "🥚", tipos: "",
+      bajo: ["Beicon", "Cecina (carne seca)", "Gambas", "Huevos", "Jamón cocido", "Jamón curado", "Mejillones", "Sardinas en aceite (en conserva)", "Todo tipo de carne", "Todo tipo de pescado"],
+      poco: [],
+      alto: ["Embutidos con cebolla, ajo o trigo (p. ej. chorizo)", "Pescado empanado o marinado (p. ej. palitos de pescado)", "Sustitutos de la carne con cebolla, ajo o legumbres (p. ej. hamburguesas vegetales)"]
+    },
+    {
+      id: "dulces", nombre: "Azúcares y edulcorantes", emoji: "🍯", tipos: "Fructosa, polioles (sorbitol, manitol, xilitol, maltitol, isomalt)",
+      bajo: ["Azúcar blanco, moreno y de caña", "Azúcar cande", "Azúcar de palma", "Azúcar glas", "Cacao en polvo", "Chocolate negro", "Dextrosa (glucosa)", "Edulcorantes artificiales (p. ej. aspartamo, sacarina, ciclamato, acesulfamo)", "Eritritol E968", "Estevia (sin aditivos como la inulina)", "Glicerol E422", "Mermelada (fresa, frambuesa)", "Sirope de arce", "Sirope de arroz"],
+      poco: ["Chocolate blanco", "Chocolate con leche"],
+      alto: ["Azúcar de abedul (xilitol)", "Azúcar y sirope de flor de coco", "Fructosa (azúcar de la fruta)", "Harina de algarroba", "Inulina y oligofructosa (FOS)", "Isomalt E953", "Jarabe de fructosa", "Jarabe de glucosa y fructosa (isoglucosa)", "Maltitol E965", "Manitol E421", "Melaza", "Miel", "Polidextrosa", "Sirope de agave", "Sirope de manzana", "Sirope de pera", "Sorbitol E420", "Xilitol E967"]
+    },
+    {
+      id: "condimentos", nombre: "Hierbas, especias y condimentos", emoji: "🌿", tipos: "Fructanos (ajo, cebolla)",
+      bajo: ["Aceitunas", "Alcaparras (en vinagre)", "Cebolleta (parte verde)", "Concentrado de tomate", "Guindilla", "Hierba limón (citronela)", "Jalapeños (encurtidos)", "Jengibre", "Mayonesa", "Miso", "Mostaza", "Pepinillo en vinagre", "Rábano picante", "Salsa de ostras", "Salsa de pescado", "Salsa de soja", "Salsa Worcestershire", "Todas las especias puras (excepto ajo y cebolla en polvo)", "Todas las hierbas aromáticas (frescas y secas)", "Vinagre de manzana", "Wasabi en polvo"],
+      poco: ["Kétchup (una cucharada)", "Tomate seco", "Vinagre balsámico"],
+      alto: ["Ajo", "Caldo de verduras (con ajo o cebolla)", "Cebolla", "Cebolleta (parte blanca)", "Chalota", "Mezclas de especias y adobos (con ajo, chalota, cebolla o setas secas)", "Pasta de wasabi"]
+    },
+    {
+      id: "bebidas", nombre: "Bebidas y alcohol", emoji: "☕", tipos: "Fructanos (manzanilla, hinojo, oolong, chai largo)",
+      bajo: ["Agua (del grifo o mineral)", "Café con leche sin lactosa", "Café solo", "Café soluble (solo)", "Cerveza", "Ginebra", "Infusión de hierbas (p. ej. menta)", "Té blanco", "Té chai (infusión corta)", "Té de rooibos", "Té matcha", "Té negro (infusión corta)", "Té verde", "Vino (tinto y blanco)", "Vino espumoso", "Vodka", "Whisky", "Zumo de tomate"],
+      poco: ["Agua de coco", "Kombucha", "Té negro (infusión larga)"],
+      alto: ["Café con leche de vaca (p. ej. capuchino)", "Café de cereales", "Infusión de hinojo", "Infusión de manzanilla", "Ron", "Sidra", "Té chai (infusión larga)", "Té oolong", "Vino dulce (de postre)", "Zumo de manzana, pera, mango y multifrutas"]
+    }
+  ]
+};
