@@ -171,15 +171,6 @@
   @media (prefers-color-scheme: dark){ .b-lac-sin{background:#1c2f42;color:#8cbfe8} }
   li.no-apto .name{opacity:.6}
   .nube-form{display:flex;gap:8px;margin-top:12px}
-  .velo{position:fixed;inset:0;z-index:10;background:rgba(20,18,15,.45);display:flex;align-items:flex-end;justify-content:center;
-    padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-  @media (min-width:600px){ .velo{align-items:center} }
-  .velo-caja{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;width:min(100%,420px);box-shadow:0 12px 40px rgba(0,0,0,.25)}
-  .velo-caja h2{margin:0 0 4px;font-size:1.2rem}
-  .velo-caja p{margin:0;color:var(--muted);font-size:.9rem}
-  .velo-caja .nube-form{flex-direction:column}
-  .velo-caja .btn{width:100%}
-  .velo-caja .omitir{margin-top:6px;width:100%;min-height:44px;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer}
   .nube-form input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);
     background:var(--bg);color:var(--ink);outline:none}
   .nube-form input:focus{border-color:var(--ink)}
@@ -229,19 +220,6 @@
   <main id="vista"></main>
 
   <footer id="pie"></footer>
-</div>
-
-<div class="velo" id="velo" hidden>
-  <div class="velo-caja" role="dialog" aria-modal="true" aria-labelledby="velo-titulo">
-    <h2 id="velo-titulo">Conecta tu GitHub</h2>
-    <p>Escribe la contraseña de la app para guardar lo que no te gusta y el modo sin lactosa, y verlo igual en todos tus dispositivos. Solo se pide una vez.</p>
-    <form class="nube-form" id="velo-form">
-      <input type="password" id="velo-clave" placeholder="Contraseña" autocomplete="current-password" required>
-      <button class="btn" type="submit" id="velo-boton">Conectar</button>
-    </form>
-    <div class="nube-error" id="velo-error" hidden></div>
-    <button class="omitir" id="velo-omitir">Ahora no</button>
-  </div>
 </div>
 
 <div class="toast" id="toast" role="status" hidden><span id="toast-txt"></span><button id="toast-deshacer">Deshacer</button></div>
@@ -409,43 +387,15 @@
     try {
       const r = await llamarApi("GET", null, clave);
       nube.trabajando = false;
-      if (r.status !== 200) { nube.error = textoError(r.status); pintarSiAjustes(); return false; }
+      if (r.status !== 200) { nube.error = textoError(r.status); pintarSiAjustes(); return; }
       nube.clave = clave; ls.set(K_PASS, clave);
       // La primera vez manda lo que ya hay en GitHub; si está vacío, se sube lo de este móvil
       if (r.data) { aplicarRemoto(r.data); ls.set(K_ULT, String(Date.now())); }
       else { ls.set(K_ACT, String(Date.now())); await subir(); }
       render();
       avisar(r.data ? "Conectado: ajustes traídos de GitHub" : "Conectado: ajustes guardados en GitHub", null);
-      return true;
-    } catch { nube.trabajando = false; nube.error = textoError(0); pintarSiAjustes(); return false; }
+    } catch { nube.trabajando = false; nube.error = textoError(0); pintarSiAjustes(); }
   }
-
-  // Al abrir: si el servidor de Vercel está disponible y este dispositivo no está conectado, pide la contraseña
-  const K_OMITIDA = "fodmap.nubeOmitida";
-  async function pedirClaveAlAbrir() {
-    if (nube.clave || ls.get(K_OMITIDA) || !navigator.onLine) return;
-    try {
-      const r = await fetch("api/ajustes", { cache: "no-store" });
-      if (r.status !== 401) return; // 404 = GitHub Pages (sin servidor); 503 = sin configurar
-    } catch { return; }
-    $("velo").hidden = false;
-    setTimeout(() => $("velo-clave").focus(), 50);
-  }
-  $("velo-form").addEventListener("submit", async e => {
-    e.preventDefault();
-    const clave = $("velo-clave").value;
-    if (!clave) return;
-    $("velo-boton").disabled = true; $("velo-boton").textContent = "Conectando…"; $("velo-error").hidden = true;
-    const ok = await conectar(clave);
-    $("velo-boton").disabled = false; $("velo-boton").textContent = "Conectar";
-    if (ok) { $("velo").hidden = true; $("velo-clave").value = ""; }
-    else { $("velo-error").textContent = nube.error || "No se ha podido conectar."; $("velo-error").hidden = false; }
-  });
-  $("velo-omitir").addEventListener("click", () => {
-    ls.set(K_OMITIDA, "1");
-    $("velo").hidden = true;
-    avisar("Puedes conectarlo cuando quieras en Ajustes", null);
-  });
   function desconectar() {
     nube.clave = null; nube.error = "";
     [K_PASS, K_PEND, K_ULT].forEach(k => ls.set(k, null));
@@ -830,7 +780,6 @@
 
   render();
   sincronizar();
-  pedirClaveAlAbrir();
 
   // Funcionar sin conexión (solo en http/https, no al abrir el archivo con doble clic)
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
