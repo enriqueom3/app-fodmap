@@ -171,6 +171,18 @@
   @media (prefers-color-scheme: dark){ .b-lac-sin{background:#1c2f42;color:#8cbfe8} }
   li.no-apto .name{opacity:.6}
   .nube-form{display:flex;gap:8px;margin-top:12px}
+  details.grupo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:8px;overflow:hidden}
+  details.grupo summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px;cursor:pointer;
+    -webkit-user-select:none;user-select:none}
+  details.grupo summary::-webkit-details-marker{display:none}
+  details.grupo summary img{width:40px;flex:none}
+  details.grupo summary .g-nombre{font-weight:600;flex:1}
+  details.grupo summary .g-num{color:var(--muted);font-size:.85rem;background:var(--bg);border-radius:99px;padding:2px 9px}
+  details.grupo summary::after{content:"";width:9px;height:9px;flex:none;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+    transform:rotate(45deg);margin:-4px 4px 0;transition:transform .2s}
+  details.grupo[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+  details.grupo ul{padding:0 10px 10px;gap:6px}
+  details.grupo li{background:var(--bg)}
   .nube-form input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);
     background:var(--bg);color:var(--ink);outline:none}
   .nube-form input:focus{border-color:var(--ink)}
@@ -288,6 +300,7 @@
   };
 
   const state = { q: "", nivel: "", tipo: "" };
+  const gruposAbiertos = new Set(); // desplegables abiertos en Ajustes → Lo que no te gusta
 
   // ---------- No me gusta (se guarda en este móvil) ----------
   const CLAVE = "fodmap.noMeGusta";
@@ -560,7 +573,14 @@
       <h2 class="sec">Lo que no te gusta<small>${lista.length}</small></h2>
       ${lista.length
         ? `<p class="sec-desc">No salen en las listas ni en la búsqueda. Las recetas que los llevan se rehacen con otro alimento o sin él; solo se ocultan si son la base del plato. Toca el ojo para recuperarlos.</p>
-           <ul>${lista.map(it => filaAlimento(it, true)).join("")}</ul>`
+           ${D.categorias.map(c => {
+             const del = lista.filter(it => it.cat === c);
+             if (!del.length) return "";
+             return `<details class="grupo" data-grupo="${c.id}" ${gruposAbiertos.has(c.id) ? "open" : ""}>
+               <summary><img src="${img(c)}" alt=""><span class="g-nombre">${esc(c.nombre)}</span><span class="g-num">${del.length}</span></summary>
+               <ul>${del.map(it => filaAlimento(it, false)).join("")}</ul>
+             </details>`;
+           }).join("")}`
         : `<div class="aviso">${ICO_OCULTAR.replace("<svg", '<svg width="18" height="18"')}<span>Aún no has marcado nada. En la pestaña Alimentos, toca el ojo tachado de lo que no te guste.</span></div>`}`;
   }
 
@@ -699,6 +719,10 @@
   }
 
   // ---------- Eventos ----------
+  $("vista").addEventListener("toggle", e => {
+    const d = e.target.closest && e.target.closest("details.grupo");
+    if (d) d.open ? gruposAbiertos.add(d.dataset.grupo) : gruposAbiertos.delete(d.dataset.grupo);
+  }, true);
   $("vista").addEventListener("change", e => {
     if (e.target.id !== "lactosa") return;
     lactosa = e.target.checked;
