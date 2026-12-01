@@ -13,7 +13,7 @@ alimentos** (semáforo verde / amarillo / rojo).
 - `index.html` — inicio con rejilla de categorías (ilustración + barra
   verde/amarillo/rojo), vista de cada categoría (`#/c/<id>`) con sus
   alimentos separados por nivel, y buscador global o dentro de la categoría.
-- `img/<id>.svg` — ilustraciones propias de cada categoría (dibujadas a
+- `img/<id>.svg` y `img/recetas/<id>.svg` — ilustraciones propias de cada categoría y receta (dibujadas a
   mano en SVG, sin derechos de terceros). Se pueden cambiar por fotos
   manteniendo el nombre del archivo.
 - Antes era solo el buscador. Se abre con doble clic (sin

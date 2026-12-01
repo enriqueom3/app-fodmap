@@ -2,12 +2,16 @@
 // Estrategia: responde al momento con lo guardado y, en segundo plano, descarga la
 // versión nueva para la próxima vez que se abra.
 // Al añadir archivos nuevos, añádelos a ARCHIVOS y sube VERSION.
-const VERSION = "fodmap-v3";
+const VERSION = "fodmap-v4";
 const ARCHIVOS = [
   "./", "index.html", "manifest.webmanifest", "datos/alimentos.js", "datos/recetas.js",
   "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png", "iconos/favicon-32.png",
   ...["fruta", "verdura", "cereales", "frutos-secos", "legumbres", "lacteos", "proteinas", "dulces", "condimentos", "bebidas"]
-    .map(id => `img/${id}.svg`)
+    .map(id => `img/${id}.svg`),
+  ...["avena-nocturna", "pudin-chia-fresa", "tortilla-espinacas-feta", "tortitas-avena-platano", "risotto-calabaza",
+      "ensalada-nizarda", "pollo-cacciatore", "bolonesa", "frittata-verduras", "gratin-salmon-patata",
+      "crema-calabaza-zanahoria", "tofu-naranja-arroz", "ensalada-patata-judias", "dip-zanahoria-comino",
+      "mousse-chocolate", "arroz-con-leche"].map(id => `img/recetas/${id}.svg`)
 ];
 
 self.addEventListener("install", e => {

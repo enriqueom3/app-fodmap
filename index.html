@@ -114,8 +114,6 @@
   .tab-ico{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:99px;transition:background .15s}
 
   /* Recetas */
-  .emoji-art{font-size:3.4rem;line-height:1}
-  .hero .emoji-art{font-size:3rem}
   .tile-meta{color:var(--muted);font-size:.8rem;margin-top:4px}
   .sticky-title{flex:1;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ok{display:inline-flex;align-items:center;gap:6px;background:var(--bajo-bg);color:var(--bajo);
@@ -304,7 +302,7 @@
     const res = R.recetas.filter(r => (!state.tipo || r.tipo === state.tipo) && palabras.every(p => r.q.includes(p)));
     if (!res.length) return `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>`;
     const tarjeta = r => `<button class="tile" data-ir="#/r/${r.id}" style="--tile:${tipoPorId[r.tipo].color}">
-        <div class="art"><span class="emoji-art" aria-hidden="true">${r.emoji}</span></div>
+        <div class="art"><img src="img/recetas/${r.id}.svg" alt=""></div>
         <div class="tile-body">
           <div class="tile-name">${esc(r.nombre)}</div>
           <div class="tile-meta">${r.raciones} ración${r.raciones === 1 ? "" : "es"} · ${esc(r.tiempo)}</div>
@@ -385,7 +383,7 @@
       if (rt.rec) {
         const t = tipoPorId[rt.rec.tipo];
         $("det-art").style.setProperty("--tile", t.color);
-        $("det-art").innerHTML = `<span class="emoji-art" aria-hidden="true">${rt.rec.emoji}</span>`;
+        $("det-art").innerHTML = `<img src="img/recetas/${rt.rec.id}.svg" alt="">`;
         $("det-nombre").textContent = rt.rec.nombre;
         $("det-info").textContent = `${t.nombre} · ${rt.rec.raciones} ración${rt.rec.raciones === 1 ? "" : "es"} · ${rt.rec.tiempo}`;
         $("sticky-title").textContent = rt.rec.nombre;

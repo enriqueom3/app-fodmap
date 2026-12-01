@@ -1,6 +1,7 @@
 // Recetas bajas en FODMAP.
 // Origen: recetario de Monash University (https://monashfodmap.com/recipe/), en inglés.
 // Los pasos están reescritos con nuestras palabras; cantidades en métrico.
+// Ilustración de cada receta: img/recetas/<id>.svg (el campo emoji ya no se usa).
 // Cada ingrediente se ha comprobado contra datos/alimentos.js:
 //   a: "Nombre exacto en la lista"  → la app muestra su color del semáforo
 //   n: "bajo" | "poco"              → nivel puesto a mano si no está en la lista
