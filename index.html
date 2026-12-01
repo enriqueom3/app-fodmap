@@ -149,6 +149,27 @@
     padding:3px 8px;border-radius:999px;white-space:nowrap}
   .ing .adapt-tag{margin:0 0 0 auto}
   .ing .no-gusta-tag{margin-left:auto;font-size:.74rem;font-weight:600;color:var(--alto);white-space:nowrap}
+  /* Ajustes */
+  .ajuste{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-top:10px}
+  .ajuste-fila{display:flex;align-items:center;gap:14px;cursor:pointer}
+  .ajuste-fila b{display:block;font-size:1rem}
+  .ajuste-fila span.sub{color:var(--muted);font-size:.86rem}
+  .switch{flex:none;margin-left:auto;position:relative;width:52px;height:32px}
+  .switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+  .switch i{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .2s}
+  .switch i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+  .switch input:checked + i{background:var(--bajo)}
+  .switch input:checked + i::after{transform:translateX(20px)}
+  .switch input:focus-visible + i{outline:2px solid var(--ink);outline-offset:2px}
+  .lac-grupo{margin-top:12px;font-size:.88rem}
+  .lac-grupo b{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .lac-grupo p{margin:0;color:var(--muted)}
+  .b-lac-sin{background:#dcebf7;color:#2c6aa0}
+  .b-lac-poca{background:var(--poco-bg);color:var(--poco)}
+  .b-lac-con{background:var(--alto-bg);color:var(--alto)}
+  @media (prefers-color-scheme: dark){ .b-lac-sin{background:#1c2f42;color:#8cbfe8} }
+  li.no-apto .name{opacity:.6}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;
     background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px 12px 16px;display:flex;align-items:center;gap:14px;
     font-size:.9rem;width:min(92vw,440px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
@@ -202,6 +223,10 @@
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17"/><path d="M5 11v4a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-4"/><path d="M2 11h1.5M20.5 11H22"/><path d="M9 7.5c0-1 .8-1.2.8-2.2S9 4 9 3M12.5 7.5c0-1 .8-1.2.8-2.2s-.8-1.3-.8-2.3"/></svg></span>
     Recetas
   </button>
+  <button class="tab" data-tab="ajustes">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span>
+    Ajustes
+  </button>
 </nav>
 
 <script src="datos/alimentos.js"></script>
@@ -233,7 +258,7 @@
   const nivelesDe = {}; // nombre → niveles en que aparece (para las recetas)
   for (const c of D.categorias) for (const n of NIVELES) for (const nombre of c[n]) {
     const k = c.id + "|" + nombre;
-    if (!mapa.has(k)) mapa.set(k, { nombre, cat: c, niveles: [], q: norm(nombre) });
+    if (!mapa.has(k)) mapa.set(k, { nombre, cat: c, niveles: [], q: norm(nombre + " " + (D.alias[nombre] || "")) });
     mapa.get(k).niveles.push(n);
     (nivelesDe[nombre] = nivelesDe[nombre] || new Set()).add(n);
   }
@@ -261,6 +286,19 @@
   const guardarGustos = () => { try { localStorage.setItem(CLAVE, JSON.stringify([...noMeGusta])); } catch {} };
   const ICO_OCULTAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5.5 0 9 5.5 9 7 0 .7-.8 2.2-2.2 3.6M6.3 6.6C4.1 8 3 10.9 3 12c0 1.5 3.5 7 9 7 1.7 0 3.2-.5 4.5-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
   const ICO_MOSTRAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c0-1.5 3.5-7 9-7s9 5.5 9 7-3.5 7-9 7-9-5.5-9-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  // ---------- Intolerancia a la lactosa (se guarda en este móvil) ----------
+  const CLAVE_LAC = "fodmap.lactosa";
+  let lactosa = false;
+  try { lactosa = localStorage.getItem(CLAVE_LAC) === "1"; } catch {}
+  const LAC = {};
+  for (const [nivelLac, lista] of Object.entries(D.lactosa)) for (const n of lista) LAC[n] = nivelLac;
+  const conLactosa = n => lactosa && LAC[n] === "con";
+  // Lo que no puede ir en una receta: lo que no te gusta y, si eres intolerante, lo que lleva lactosa
+  const excluido = n => noMeGusta.has(n) || conLactosa(n);
+  const motivoDe = n => noMeGusta.has(n) ? "no te gusta" : "lleva lactosa";
+  const ETIQ_LAC = { sin: "Sin lactosa", poca: "Muy poca lactosa", con: "Lleva lactosa" };
+  const badgeLac = n => lactosa && LAC[n] ? `<span class="badge b-lac-${LAC[n]}">${ETIQ_LAC[LAC[n]]}</span>` : "";
+
   // ---------- Rehacer recetas sin lo que no te gusta (reglas en datos/sustituciones.js) ----------
   const SU = window.SUSTITUCIONES;
   const esOpcional = i => /opcional/i.test(i.t);
@@ -268,18 +306,19 @@
   const cacheAdapt = new Map();
   // Devuelve { oculta, motivo, cambios: [{ i, por }] }  (por = alimento sustituto, o null si se quita)
   function adaptar(r) {
-    const clave = r.id + "|" + [...noMeGusta].join("|");
+    const clave = r.id + "|" + lactosa + "|" + [...noMeGusta].join("|");
     if (cacheAdapt.has(clave)) return cacheAdapt.get(clave);
     const e = SU.recetas[r.id] || {};
     const fijos = new Set(e.f || []), principales = new Set(e.p || []);
     const res = { oculta: false, motivo: "", cambios: [] };
     for (const i of r.ingredientes) {
-      if (!i.a || !noMeGusta.has(i.a)) continue;
-      if (fijos.has(i.a)) { res.oculta = true; res.motivo = corto(i.a); break; }
+      if (!i.a || !excluido(i.a)) continue;
+      const motivo = motivoDe(i.a);
+      if (fijos.has(i.a)) { Object.assign(res, { oculta: true, motivo: corto(i.a), porque: motivo }); break; }
       const opciones = (e.cambios && e.cambios[i.a]) || SU.sustitutos[i.a] || [];
-      const por = opciones.find(o => !noMeGusta.has(o)) || null;
-      if (!por && principales.has(i.a) && !esOpcional(i)) { res.oculta = true; res.motivo = corto(i.a); break; }
-      res.cambios.push({ i, por });
+      const por = opciones.find(o => !excluido(o)) || null;
+      if (!por && principales.has(i.a) && !esOpcional(i)) { Object.assign(res, { oculta: true, motivo: corto(i.a), porque: motivo }); break; }
+      res.cambios.push({ i, por, motivo });
     }
     cacheAdapt.set(clave, res);
     return res;
@@ -295,7 +334,7 @@
     if ((m = h.match(/^#\/c\/([\w-]+)/)) && catPorId[m[1]]) return { tab: "alimentos", cat: catPorId[m[1]] };
     if ((m = h.match(/^#\/r\/([\w-]+)/)) && recPorId[m[1]]) return { tab: "recetas", rec: recPorId[m[1]] };
     if (h.startsWith("#/recetas")) return { tab: "recetas" };
-    if (h.startsWith("#/ocultos")) return { tab: "alimentos", ocultos: true };
+    if (h.startsWith("#/ajustes") || h.startsWith("#/ocultos")) return { tab: "ajustes" };
     return { tab: "alimentos" };
   }
 
@@ -305,14 +344,14 @@
     const doble = it.niveles.length > 1 ? `<div class="note">Aparece en varios niveles: depende de la ración o la variante.</div>` : "";
     const tipos = it.cat.tipos && it.niveles.some(n => n !== "bajo") ? esc(it.cat.tipos) : "";
     const meta = [conCategoria ? esc(it.cat.nombre) : "", tipos].filter(Boolean).join(" · ");
-    return `<li>
+    return `<li${conLactosa(it.nombre) ? ' class="no-apto"' : ""}>
       ${conCategoria ? `<img src="${img(it.cat)}" alt="">` : ""}
       <div>
         <div class="name">${esc(it.nombre)}</div>
         ${meta ? `<div class="meta">${meta}</div>` : ""}
         ${nota ? `<div class="note">${esc(nota)}</div>` : ""}${doble}
       </div>
-      <div class="badges">${NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("")}</div>
+      <div class="badges">${NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("")}${badgeLac(it.nombre)}</div>
       ${noMeGusta.has(it.nombre)
         ? `<button class="gusto mostrar" data-mostrar="${esc(it.nombre)}" aria-label="Volver a mostrar ${esc(it.nombre)}">${ICO_MOSTRAR}</button>`
         : `<button class="gusto" data-ocultar="${esc(it.nombre)}" aria-label="No me gusta: ocultar ${esc(it.nombre)}">${ICO_OCULTAR}</button>`}
@@ -348,7 +387,7 @@
   }
 
   function avisoOcultos(n, texto) {
-    return n ? `<div class="aviso">${ICO_OCULTAR.replace("<svg", '<svg width="18" height="18"')}<span>${texto} <a href="#/ocultos">Ver ocultos</a></span></div>` : "";
+    return n ? `<div class="aviso">${ICO_OCULTAR.replace("<svg", '<svg width="18" height="18"')}<span>${texto} <a href="#/ajustes">Ver en Ajustes</a></span></div>` : "";
   }
 
   function vistaCategoria(c) {
@@ -366,12 +405,32 @@
     }).join("") + aviso;
   }
 
-  function vistaOcultos() {
+  function vistaAjustes() {
     const lista = [...noMeGusta].sort((a, b) => a.localeCompare(b, "es"))
       .map(n => items.find(it => it.nombre === n)).filter(Boolean);
-    if (!lista.length) return `<div class="empty">No has ocultado nada.<br>En cualquier lista de alimentos, toca el ojo tachado de lo que no te guste.</div>`;
-    return `<p class="sec-desc" style="margin-top:12px">No salen en las listas ni en la búsqueda. Las recetas que los llevan se rehacen con otro alimento o sin él; solo se ocultan si son la base del plato. Toca el ojo para recuperarlos.</p>
-      <ul>${lista.map(it => filaAlimento(it, true)).join("")}</ul>`;
+    const nombres = nivel => D.lactosa[nivel].map(n => esc(corto(n))).join(", ");
+    return `
+      <h2 class="sec">Intolerancias</h2>
+      <div class="ajuste">
+        <label class="ajuste-fila">
+          <span><b>Soy intolerante a la lactosa</b>
+            <span class="sub">Las recetas cambian o quitan lo que lleva lactosa y la lista de alimentos te dice qué lleva y qué no.</span></span>
+          <span class="switch"><input type="checkbox" id="lactosa" ${lactosa ? "checked" : ""}><i></i></span>
+        </label>
+        ${lactosa ? `
+        <div class="lac-grupo"><b><span class="badge b-lac-sin">Sin lactosa</span></b>
+          <p>Sin lactosa de forma natural (menos de 0,1 g por 100 g): ${nombres("sin")}.</p></div>
+        <div class="lac-grupo"><b><span class="badge b-lac-poca">Muy poca lactosa</span></b>
+          <p>Entre 0 y 3 g por 100 g; la mayoría de intolerantes los toma sin problema en raciones normales: ${nombres("poca")}.</p></div>
+        <div class="lac-grupo"><b><span class="badge b-lac-con">Lleva lactosa</span></b>
+          <p>Se cambian por su versión sin lactosa o se quitan de las recetas: ${nombres("con")}.</p></div>` : ""}
+      </div>
+
+      <h2 class="sec">Lo que no te gusta<small>${lista.length}</small></h2>
+      ${lista.length
+        ? `<p class="sec-desc">No salen en las listas ni en la búsqueda. Las recetas que los llevan se rehacen con otro alimento o sin él; solo se ocultan si son la base del plato. Toca el ojo para recuperarlos.</p>
+           <ul>${lista.map(it => filaAlimento(it, true)).join("")}</ul>`
+        : `<div class="aviso">${ICO_OCULTAR.replace("<svg", '<svg width="18" height="18"')}<span>Aún no has marcado nada. En la pestaña Alimentos, toca el ojo tachado de lo que no te guste.</span></div>`}`;
   }
 
   // ---------- Recetas ----------
@@ -380,14 +439,14 @@
     const candidatas = R.recetas.filter(r => (!state.tipo || r.tipo === state.tipo) && palabras.every(p => r.q.includes(p)));
     const res = candidatas.filter(r => !recetaOculta(r));
     const nOc = candidatas.length - res.length;
-    const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque su base es algo que no te gusta.`);
+    const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque su base no te gusta${lactosa ? " o lleva lactosa" : ""}.`);
     if (!res.length) return `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>` + aviso;
     const tarjeta = r => `<button class="tile" data-ir="#/r/${r.id}" style="--tile:${tipoPorId[r.tipo].color}">
         <div class="art"><img src="img/recetas/${r.id}.svg" alt=""></div>
         <div class="tile-body">
           <div class="tile-name">${esc(r.nombre)}</div>
           <div class="tile-meta">${r.raciones} ración${r.raciones === 1 ? "" : "es"} · ${esc(r.tiempo)}</div>
-          ${adaptar(r).cambios.length ? `<div class="adapt-tag">✎ Adaptada a tus gustos</div>` : ""}
+          ${adaptar(r).cambios.length ? `<div class="adapt-tag">✎ ${adaptar(r).cambios.every(c => c.motivo === "lleva lactosa") ? "Adaptada sin lactosa" : "Adaptada para ti"}</div>` : ""}
         </div>
       </button>`;
     // Sin filtros: agrupadas por tipo. Con filtro o búsqueda: rejilla única.
@@ -409,18 +468,18 @@
       if (c && c.por) return `<li class="cambiado">
         ${punto("bajo")}
         <div><div class="nuevo">${esc(corto(c.por).replace(/^./, m => m.toUpperCase()))}</div>
-          <div class="note"><s>${esc(i.t)}</s> · cambiado porque no te gusta</div></div>
+          <div class="note"><s>${esc(i.t)}</s> · cambiado porque ${c.motivo}</div></div>
         <span class="adapt-tag">Cambiado</span>
       </li>`;
       if (c) return `<li class="no-gusta">
         ${punto(n)}
-        <div><div>${esc(i.t)}</div><div class="note">No hace falta: quítalo</div></div>
+        <div><div>${esc(i.t)}</div><div class="note">${c.motivo === "lleva lactosa" ? "Lleva lactosa" : "No te gusta"}: no hace falta, quítalo</div></div>
         <span class="no-gusta-tag">Sin esto</span>
       </li>`;
       return `<li>
         ${punto(n)}
         <div><div>${esc(i.t)}</div>${i.nota ? `<div class="note">${esc(i.nota)}</div>` : ""}</div>
-        ${n === "poco" ? `<span class="badge b-poco">Poca cantidad</span>` : ""}
+        ${n === "poco" ? `<span class="badge b-poco">Poca cantidad</span>` : lactosa && i.a && LAC[i.a] === "poca" ? `<span class="badge b-lac-poca">Muy poca lactosa</span>` : ""}
       </li>`;
     }).join("");
     const resumen = ad.cambios.map(c => c.por
@@ -428,8 +487,8 @@
       : `sin ${esc(corto(c.i.a).toLowerCase())}`).join(" · ");
     return `
       <div class="ok">✓ Cada ingrediente revisado con la lista de alimentos</div>
-      ${ad.oculta ? `<div class="callout"><b>No te va a gustar</b>Lleva ${esc(ad.motivo.toLowerCase())}, que es la base del plato y has marcado que no te gusta.</div>` : ""}
-      ${ad.cambios.length && !ad.oculta ? `<div class="callout tip"><b>Adaptada a tus gustos</b>${resumen.replace(/^./, m => m.toUpperCase())}.
+      ${ad.oculta ? `<div class="callout"><b>${ad.porque === "lleva lactosa" ? "No apta sin lactosa" : "No te va a gustar"}</b>Su base es ${esc(ad.motivo.toLowerCase())}, ${ad.porque === "lleva lactosa" ? "que lleva lactosa" : "que has marcado que no te gusta"}.</div>` : ""}
+      ${ad.cambios.length && !ad.oculta ? `<div class="callout tip"><b>Adaptada para ti</b>${resumen.replace(/^./, m => m.toUpperCase())}.
         ${ad.cambios.some(c => c.por) ? "En los pasos, usa lo nuevo donde se nombre lo antiguo." : "Sáltate en los pasos lo que ya no lleva."}</div>` : ""}
       ${r.adaptada ? `<div class="callout"><b>Adaptada</b>${esc(r.adaptada)}</div>` : ""}
       <h2 class="sec">Ingredientes<small>${r.raciones} ración${r.raciones === 1 ? "" : "es"}</small></h2>
@@ -451,24 +510,25 @@
     });
 
     $("cabecera").hidden = !!det;
-    $("ocultos-link").hidden = !(rt.tab === "alimentos" && !rt.ocultos && noMeGusta.size);
-    $("ocultos-link").innerHTML = `${noMeGusta.size} alimento${noMeGusta.size === 1 ? "" : "s"} oculto${noMeGusta.size === 1 ? "" : "s"} · <a class="link" href="#/ocultos">Ver</a>`;
+    $("ocultos-link").hidden = !(rt.tab === "alimentos" && !det && noMeGusta.size);
+    $("ocultos-link").innerHTML = `${noMeGusta.size} alimento${noMeGusta.size === 1 ? "" : "s"} oculto${noMeGusta.size === 1 ? "" : "s"} · <a class="link" href="#/ajustes">Ver en Ajustes</a>`;
     $("cabecera-det").hidden = !det;
-    $("volver").hidden = !det && !rt.ocultos;
-    $("q").hidden = !!rt.rec || !!rt.ocultos;
-    $("sticky-title").hidden = !rt.rec && !rt.ocultos;
-    $("niveles").hidden = !(rt.tab === "alimentos" && !rt.ocultos && (rt.cat || state.q));
+    const ajustes = rt.tab === "ajustes";
+    $("volver").hidden = !det;
+    $("q").hidden = !!rt.rec || ajustes;
+    $("sticky-title").hidden = !rt.rec;
+    $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
+    document.querySelector(".sticky").hidden = ajustes;
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
 
-    if (rt.ocultos) {
-      $("titulo").textContent = "Lo que no te gusta";
-      $("subtitulo").textContent = "Alimentos que has ocultado en este móvil.";
-      $("sticky-title").textContent = "Lo que no te gusta";
-      $("pie").innerHTML = "";
-      $("vista").innerHTML = vistaOcultos();
+    if (ajustes) {
+      $("titulo").textContent = "Ajustes";
+      $("subtitulo").textContent = "Se guardan solo en este móvil.";
+      $("pie").innerHTML = `<p>Datos de lactosa orientativos: tabla de quesos de Lactofree/Arla y J Transl Med 2020. La tolerancia de cada persona varía; ante la duda, consulta a tu médico o dietista.</p>`;
+      $("vista").innerHTML = vistaAjustes();
     } else if (rt.tab === "alimentos") {
       $("titulo").textContent = "¿Es bajo en FODMAP?";
-      $("subtitulo").textContent = "Elige una categoría o busca un alimento. Toca el ojo tachado para ocultar lo que no te gusta.";
+      $("subtitulo").textContent = "Elige una categoría o busca un alimento. Toca el ojo tachado para ocultar lo que no te gusta." + (lactosa ? " Modo sin lactosa activado." : "");
       $("q").placeholder = rt.cat ? `Busca en ${rt.cat.nombre.toLowerCase()}…` : "Busca: plátano, avena, queso…";
       $("pie").innerHTML = `<p><span class="dot d-bajo"></span>Bajo: apto en raciones normales ·
         <span class="dot d-poco"></span>Poca cantidad: solo raciones pequeñas ·
@@ -508,6 +568,16 @@
   }
 
   // ---------- Eventos ----------
+  $("vista").addEventListener("change", e => {
+    if (e.target.id !== "lactosa") return;
+    lactosa = e.target.checked;
+    try { localStorage.setItem(CLAVE_LAC, lactosa ? "1" : "0"); } catch {}
+    render();
+    avisar(lactosa ? "Modo sin lactosa activado: recetas y lista ajustadas" : "Modo sin lactosa desactivado", () => {
+      lactosa = !lactosa; try { localStorage.setItem(CLAVE_LAC, lactosa ? "1" : "0"); } catch {} render();
+    });
+  });
+
   $("tipos").innerHTML = `<button class="chip" data-v="" aria-pressed="true">Todas</button>` +
     R.tipos.map(t => `<button class="chip" data-v="${t.id}" aria-pressed="false">${esc(t.nombre)}</button>`).join("");
 
@@ -549,7 +619,7 @@
   });
   document.querySelector(".tabbar").addEventListener("click", e => {
     const t = e.target.closest(".tab"); if (!t) return;
-    const destino = t.dataset.tab === "recetas" ? "#/recetas" : "#/";
+    const destino = { recetas: "#/recetas", ajustes: "#/ajustes" }[t.dataset.tab] || "#/";
     if (location.hash === destino || (destino === "#/" && !location.hash)) window.scrollTo({ top: 0, behavior: "smooth" });
     else location.hash = destino;
   });

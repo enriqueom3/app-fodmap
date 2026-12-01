@@ -11,7 +11,34 @@ window.ALIMENTOS = {
     url: "https://fodcorner.com/es-mc/blogs/gesundheit/liste-fodmap-intestin-irritable-pour-le-regime-fodmap",
     consultado: "2026-12-01"
   },
+  // Lactosa (para quien marca «intolerante a la lactosa» en Ajustes). Es independiente del semáforo FODMAP.
+  //   sin  = sin lactosa de forma natural (< 0,1 g/100 g) o producto sin lactosa
+  //   poca = muy poca (0-3 g/100 g): la mayoría de intolerantes lo tolera en raciones normales
+  //   con  = lleva lactosa: las recetas lo cambian o lo quitan
+  // Fuentes: tabla de quesos de Lactofree/Arla (arlafoods.co.uk), J Transl Med 2020 (doi 10.1186/s12967-020-02429-2).
+  lactosa: {
+    sin: ["Queso curado (p. ej. parmesano, Gruyère)", "Ghee", "Mantequilla clarificada",
+          "Productos sin lactosa (p. ej. leche, yogur, quark)", "Café con leche sin lactosa"],
+    poca: ["Queso semicurado (p. ej. Appenzeller, Gouda, Tilsiter)", "Queso blando (p. ej. camembert)", "Mozzarella",
+           "Queso feta", "Halloumi", "Mantequilla"],
+    con: ["Leche", "Yogur", "Kéfir (leche de vaca)", "Nata", "Quark (queso fresco batido)",
+          "Quesos frescos (p. ej. queso cottage, Philadelphia)", "Requesón o ricotta (queso de suero)", "Mascarpone",
+          "Queso fresco de cabra", "Leche condensada", "Leche en polvo", "Suero de leche", "Suero de leche en polvo",
+          "Suero de mantequilla", "Lactosa", "Chocolate con leche", "Chocolate blanco", "Café con leche de vaca (p. ej. capuchino)"]
+  },
+  // Palabras extra para que la búsqueda encuentre estos alimentos (p. ej. "carne" → pollo, ternera…)
+  alias: {
+    "Pollo": "carne ave pechuga muslo contramuslo", "Pavo": "carne ave pechuga", "Ternera": "carne vaca filete",
+    "Cerdo": "carne lomo solomillo chuleta", "Cordero": "carne chuleta", "Conejo": "carne",
+    "Pescado blanco (merluza, bacalao, dorada, lubina)": "pescado", "Pescado azul (salmón, atún, sardina, caballa)": "pescado anchoa",
+    "Calamar, sepia y pulpo": "pescado marisco calamares", "Gambas": "marisco langostinos", "Mejillones": "marisco"
+  },
   notas: {
+    "Pollo": "Toda la carne y el pescado frescos son bajos en FODMAP si no van rebozados, marinados ni embutidos.",
+    "Ternera": "Toda la carne y el pescado frescos son bajos en FODMAP si no van rebozados, marinados ni embutidos.",
+    "Cerdo": "Toda la carne y el pescado frescos son bajos en FODMAP si no van rebozados, marinados ni embutidos.",
+    "Pescado blanco (merluza, bacalao, dorada, lubina)": "Bajo en FODMAP siempre que no vaya rebozado ni marinado.",
+    "Pescado azul (salmón, atún, sardina, caballa)": "Bajo en FODMAP siempre que no vaya rebozado ni marinado. En conserva, mejor al natural o en aceite.",
     "Tomate": "El límite está más o menos en medio tomate.",
     "Plátano (maduro)": "Un tercio de plátano maduro suele tolerarse; uno entero es demasiado.",
     "Uvas": "Solo en cantidades muy pequeñas.",
@@ -59,7 +86,7 @@ window.ALIMENTOS = {
     },
     {
       id: "proteinas", nombre: "Huevos, pescado y carne", emoji: "🥚", tipos: "",
-      bajo: ["Beicon", "Cecina (carne seca)", "Gambas", "Huevos", "Jamón cocido", "Jamón curado", "Mejillones", "Sardinas en aceite (en conserva)", "Todo tipo de carne", "Todo tipo de pescado"],
+      bajo: ["Beicon", "Cecina (carne seca)", "Gambas", "Huevos", "Jamón cocido", "Jamón curado", "Mejillones", "Sardinas en aceite (en conserva)", "Pollo", "Pavo", "Ternera", "Cerdo", "Cordero", "Conejo", "Pescado blanco (merluza, bacalao, dorada, lubina)", "Pescado azul (salmón, atún, sardina, caballa)", "Calamar, sepia y pulpo"],
       poco: [],
       alto: ["Embutidos con cebolla, ajo o trigo (p. ej. chorizo)", "Pescado empanado o marinado (p. ej. palitos de pescado)", "Sustitutos de la carne con cebolla, ajo o legumbres (p. ej. hamburguesas vegetales)"]
     },

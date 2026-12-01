@@ -4,7 +4,7 @@
 // Ilustración: img/recetas/<id>.svg (generadas con herramientas/ilustraciones_recetas.py).
 
 (() => {
-  const CARNE = "Todo tipo de carne", PESCADO = "Todo tipo de pescado", ACEITE = "Todos los aceites vegetales",
+  const POLLO = "Pollo", TERNERA = "Ternera", CERDO = "Cerdo", BLANCO = "Pescado blanco (merluza, bacalao, dorada, lubina)", AZUL = "Pescado azul (salmón, atún, sardina, caballa)", CALAMAR = "Calamar, sepia y pulpo", ACEITE = "Todos los aceites vegetales",
     AJO = "Aceite aromatizado con ajo o cebolla (sin trozos)", HIERBAS = "Todas las hierbas aromáticas (frescas y secas)",
     ESPECIAS = "Todas las especias puras (excepto ajo y cebolla en polvo)", SIN_LACTOSA = "Productos sin lactosa (p. ej. leche, yogur, quark)",
     CALDO = { t: "Caldo casero sin ajo ni cebolla o agua", n: "bajo", nota: "El caldo de brik suele llevar ajo o cebolla (alto)" };
@@ -16,7 +16,7 @@
       id: "filete-ternera-patata", tipo: "plato", nombre: "Filete de ternera con patata asada",
       raciones: 2, tiempo: "45 min",
       ingredientes: [
-        { t: "Filetes de ternera, 2 (unos 150 g cada uno)", a: CARNE },
+        { t: "Filetes de ternera, 2 (unos 150 g cada uno)", a: TERNERA },
         { t: "Patatas medianas, 3", a: "Patatas" },
         { t: "Aceite de oliva, 3 cucharadas", a: ACEITE },
         { t: "Romero y tomillo", a: HIERBAS },
@@ -37,7 +37,7 @@
       id: "pollo-plancha-arroz", tipo: "plato", nombre: "Pechuga de pollo a la plancha con arroz",
       raciones: 2, tiempo: "25 min",
       ingredientes: [
-        { t: "Pechuga de pollo en filetes, 300 g", a: CARNE },
+        { t: "Pechuga de pollo en filetes, 300 g", a: POLLO },
         { t: "Arroz, 150 g en crudo", a: "Arroz" },
         { t: "Aceite de oliva, 2 cucharadas", a: ACEITE },
         { t: "Zumo de ½ limón", a: "Limones" },
@@ -57,7 +57,7 @@
       id: "salmon-horno-patatas", tipo: "plato", nombre: "Salmón al horno con patatas y judías verdes",
       raciones: 2, tiempo: "40 min",
       ingredientes: [
-        { t: "Lomos de salmón, 2", a: PESCADO },
+        { t: "Lomos de salmón, 2", a: AZUL },
         { t: "Patatas, 2 medianas", a: "Patatas" },
         { t: "Judías verdes, 200 g", a: "Judías verdes" },
         { t: "Limón, 1", a: "Limones" },
@@ -75,7 +75,7 @@
       id: "merluza-plancha-ensalada", tipo: "plato", nombre: "Merluza a la plancha con ensalada",
       raciones: 2, tiempo: "15 min",
       ingredientes: [
-        { t: "Lomos de merluza, 2", a: PESCADO },
+        { t: "Lomos de merluza, 2", a: BLANCO },
         { t: "Lechuga, ½", a: "Lechugas y hojas de ensalada" },
         { t: "Pepino, ½", a: "Pepinos" },
         { t: "Zanahoria rallada, 1", a: "Zanahorias" },
@@ -112,7 +112,7 @@
       id: "lomo-pimientos", tipo: "plato", nombre: "Lomo de cerdo a la plancha con pimientos verdes",
       raciones: 2, tiempo: "20 min",
       ingredientes: [
-        { t: "Filetes de lomo de cerdo, 4", a: CARNE },
+        { t: "Filetes de lomo de cerdo, 4", a: CERDO },
         { t: "Pimientos verdes (italianos o de Padrón), 200 g", a: "Pimiento verde" },
         { t: "Patatas, 2 (opcional)", a: "Patatas" },
         { t: "Aceite de oliva", a: ACEITE },
@@ -128,7 +128,7 @@
       id: "pollo-horno-patatas", tipo: "plato", nombre: "Pollo al horno con patatas y zanahorias",
       raciones: 4, tiempo: "1 h 10 min",
       ingredientes: [
-        { t: "Muslos o contramuslos de pollo, 8", a: CARNE },
+        { t: "Muslos o contramuslos de pollo, 8", a: POLLO },
         { t: "Patatas, 4", a: "Patatas" },
         { t: "Zanahorias, 3", a: "Zanahorias" },
         { t: "Limón, 1", a: "Limones" },
@@ -147,7 +147,7 @@
       id: "arroz-con-pollo", tipo: "plato", nombre: "Arroz con pollo y verduras",
       raciones: 4, tiempo: "50 min",
       ingredientes: [
-        { t: "Pollo troceado, 600 g", a: CARNE },
+        { t: "Pollo troceado, 600 g", a: POLLO },
         { t: "Arroz redondo, 300 g", a: "Arroz" },
         { t: "Pimiento verde, 1", a: "Pimiento verde" },
         { t: "Judías verdes planas, 150 g", a: "Judías verdes" },
@@ -225,7 +225,8 @@
       id: "albondigas-tomate", tipo: "plato", nombre: "Albóndigas en salsa de tomate",
       raciones: 4, tiempo: "50 min",
       ingredientes: [
-        { t: "Carne picada de ternera y cerdo, 500 g", a: CARNE, nota: "Carne picada pura: los preparados para hamburguesa pueden llevar cebolla" },
+        { t: "Carne picada de ternera, 250 g", a: TERNERA, nota: "Carne picada pura: los preparados para hamburguesa pueden llevar cebolla" },
+        { t: "Carne picada de cerdo, 250 g", a: CERDO },
         { t: "Huevo, 1", a: "Huevos" },
         { t: "Copos de avena finos, 40 g", a: "Avena y copos de avena (hasta unos 50 g)" },
         { t: "Perejil picado", a: HIERBAS },
@@ -248,7 +249,7 @@
       id: "pollo-curry-coco", tipo: "plato", nombre: "Pollo al curry suave con coco y arroz",
       raciones: 4, tiempo: "35 min",
       ingredientes: [
-        { t: "Pechuga o contramuslo de pollo en dados, 600 g", a: CARNE },
+        { t: "Pechuga o contramuslo de pollo en dados, 600 g", a: POLLO },
         { t: "Leche de coco light, 200 ml", a: "Leche de coco light (en lata)", nota: "La light es baja; la normal, solo en poca cantidad" },
         { t: "Tomate troceado en conserva, 200 g", a: "Tomate en conserva (entero o troceado)" },
         { t: "Cúrcuma, comino, cilantro molido y jengibre, 1 cucharadita de cada", a: ESPECIAS, nota: "No uses curry en polvo de mezcla: suele llevar ajo o cebolla" },
@@ -269,7 +270,7 @@
       id: "sopa-pollo-fideos", tipo: "plato", nombre: "Sopa de pollo con fideos de arroz",
       raciones: 4, tiempo: "1 h 30 min",
       ingredientes: [
-        { t: "Carcasa y muslo de pollo, 1 de cada", a: CARNE },
+        { t: "Carcasa y muslo de pollo, 1 de cada", a: POLLO },
         { t: "Zanahorias, 2", a: "Zanahorias" },
         { t: "Chirivía, 1", a: "Chirivía" },
         { t: "Apio nabo, un trozo", a: "Apio nabo" },
@@ -311,7 +312,7 @@
       ingredientes: [
         { t: "Macarrones de arroz o maíz, 160 g", a: "Pasta de arroz", nota: "La pasta de trigo es alta" },
         { t: "Tomate triturado en conserva, 250 g", a: "Tomate en conserva (entero o troceado)" },
-        { t: "Atún en aceite, 2 latas", a: PESCADO },
+        { t: "Atún en aceite, 2 latas", a: AZUL },
         { t: "Aceitunas negras, un puñado", a: "Aceitunas" },
         { t: "Orégano", a: HIERBAS },
         { t: "Aceite con ajo, 1 cucharada", a: AJO },
@@ -350,7 +351,7 @@
       id: "dorada-horno", tipo: "plato", nombre: "Dorada al horno con patatas panaderas",
       raciones: 2, tiempo: "50 min",
       ingredientes: [
-        { t: "Dorada limpia, 1 grande", a: PESCADO },
+        { t: "Dorada limpia, 1 grande", a: BLANCO },
         { t: "Patatas, 3", a: "Patatas" },
         { t: "Pimiento verde, 1", a: "Pimiento verde" },
         { t: "Limón, 1", a: "Limones" },
@@ -406,7 +407,7 @@
       raciones: 2, tiempo: "25 min",
       ingredientes: [
         { t: "Quinoa, 120 g en crudo", a: "Quinoa y copos de quinoa" },
-        { t: "Pechuga de pollo a la plancha, 200 g", a: CARNE },
+        { t: "Pechuga de pollo a la plancha, 200 g", a: POLLO },
         { t: "Pepino, ½", a: "Pepinos" },
         { t: "Tomates cherry, 6", a: "Tomates cherry", nota: "3 por ración: cantidad pequeña" },
         { t: "Aceitunas, un puñado", a: "Aceitunas" },
@@ -426,7 +427,7 @@
       id: "hamburguesa-casera", tipo: "plato", nombre: "Hamburguesa casera con patatas",
       raciones: 2, tiempo: "30 min",
       ingredientes: [
-        { t: "Carne picada de ternera pura, 300 g", a: CARNE, nota: "Que sea carne pura: las burger preparadas suelen llevar cebolla" },
+        { t: "Carne picada de ternera pura, 300 g", a: TERNERA, nota: "Que sea carne pura: las burger preparadas suelen llevar cebolla" },
         { t: "Pan de masa madre de espelta o sin gluten, 2 piezas", a: "Pan de masa madre 100 % espelta" },
         { t: "Queso semicurado, 2 lonchas", a: "Queso semicurado (p. ej. Appenzeller, Gouda, Tilsiter)" },
         { t: "Lechuga", a: "Lechugas y hojas de ensalada" },
@@ -447,7 +448,7 @@
       id: "brochetas-pollo", tipo: "plato", nombre: "Brochetas de pollo y verduras",
       raciones: 2, tiempo: "30 min",
       ingredientes: [
-        { t: "Pechuga de pollo en dados, 300 g", a: CARNE },
+        { t: "Pechuga de pollo en dados, 300 g", a: POLLO },
         { t: "Pimiento verde, 1", a: "Pimiento verde" },
         { t: "Berenjena pequeña, 1", a: "Berenjena" },
         { t: "Tomates cherry, 6", a: "Tomates cherry", nota: "3 por ración: cantidad pequeña" },
@@ -466,7 +467,7 @@
       id: "calamares-plancha", tipo: "plato", nombre: "Calamares a la plancha con patata cocida",
       raciones: 2, tiempo: "25 min",
       ingredientes: [
-        { t: "Calamares limpios, 400 g", a: PESCADO, nota: "Marisco sin rebozar: bajo en FODMAP" },
+        { t: "Calamares limpios, 400 g", a: CALAMAR, nota: "Marisco sin rebozar: bajo en FODMAP" },
         { t: "Patatas, 2", a: "Patatas" },
         { t: "Aceite con ajo, 2 cucharadas", a: AJO },
         { t: "Perejil picado", a: HIERBAS },

@@ -72,7 +72,7 @@ alimentos** (semáforo verde / amarillo / rojo).
 - Botón de ojo tachado en cada alimento → se oculta de listas y búsqueda.
   Se guarda en el propio móvil (`localStorage`, clave `fodmap.noMeGusta`,
   lista de nombres exactos de `alimentos.js`). No hay cuentas ni servidor.
-- Pantalla `#/ocultos` para recuperarlos; aviso con «Deshacer».
+- Se ven y recuperan en la pestaña **Ajustes** (`#/ajustes`); aviso con «Deshacer».
 - Recetas: se **rehacen** sin lo que no gusta, con las reglas de
   `datos/sustituciones.js`: fijo (base del plato) → se oculta; si hay
   sustituto verde que guste → se cambia; si no, principal → se oculta y
@@ -80,6 +80,20 @@ alimentos** (semáforo verde / amarillo / rojo).
 - **Cada receta nueva necesita su entrada en `sustituciones.js`** (f/p y, si
   hace falta, cambios propios); el comprobador avisa si falta.
 - Ojo: lo oculto en Safari y en la app instalada en iPhone no se comparte.
+
+## Ajustes, lactosa y tipos de carne (2026-12-01)
+
+- Tercera pestaña **Ajustes**: interruptor «Soy intolerante a la lactosa»
+  (`localStorage` `fodmap.lactosa` = "1") y la lista de lo que no gusta.
+- `alimentos.js` → `lactosa: { sin, poca, con }`. Con el modo activado:
+  lo de «con» se trata como excluido en las recetas (se cambia o se quita
+  con las mismas reglas que «no me gusta»); «poca» se permite con aviso;
+  los quesos «sin» llevan la etiqueta «Sin lactosa». Fuentes: Lactofree/Arla
+  y J Transl Med 2020. Es independiente del semáforo FODMAP.
+- La carne y el pescado ya no son «Todo tipo de…»: Pollo, Pavo, Ternera,
+  Cerdo, Cordero, Conejo, Pescado blanco, Pescado azul, Calamar/sepia/pulpo.
+  Se sustituyen entre sí (ternera → cerdo, pollo → pavo, blanco ↔ azul).
+  `alias` en `alimentos.js` hace que buscar «carne» o «pescado» los encuentre.
 
 ## Pendiente de decidir
 

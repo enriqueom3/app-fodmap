@@ -139,8 +139,8 @@ window.RECETAS = {
         { t: "Lechuga, 1 taza", a: "Lechugas y hojas de ensalada" },
         { t: "Tomates cherry, 3", a: "Tomates cherry", nota: "3 unidades: cantidad pequeña" },
         { t: "Aceitunas sin hueso, 20 g", a: "Aceitunas" },
-        { t: "Anchoa en aceite, 1 filete", a: "Todo tipo de pescado" },
-        { t: "Atún en aceite, 1 lata (95 g)", a: "Todo tipo de pescado" },
+        { t: "Anchoa en aceite, 1 filete", a: "Pescado azul (salmón, atún, sardina, caballa)" },
+        { t: "Atún en aceite, 1 lata (95 g)", a: "Pescado azul (salmón, atún, sardina, caballa)" },
         { t: "Mostaza, ½ cucharadita", a: "Mostaza" },
         { t: "Vinagre de arroz o de manzana, 1 cucharada", a: "Vinagre de manzana" },
         { t: "Huevo cocido, 1", a: "Huevos" }
@@ -170,7 +170,7 @@ window.RECETAS = {
         { t: "Azúcar, 1 cucharadita", a: "Azúcar blanco, moreno y de caña" },
         { t: "Setas de ostra en tiras, 150 g", a: "Seta de ostra", nota: "Otras setas frescas son altas" },
         { t: "Aceitunas sin hueso, 90 g", a: "Aceitunas" },
-        { t: "Contramuslos de pollo sin piel, 1 kg", a: "Todo tipo de carne" },
+        { t: "Contramuslos de pollo sin piel, 1 kg", a: "Pollo" },
         { t: "Albahaca o perejil, un puñado", a: "Todas las hierbas aromáticas (frescas y secas)" },
         { t: "Sal y pimienta" }
       ],
@@ -188,7 +188,7 @@ window.RECETAS = {
       raciones: 6, tiempo: "45 min",
       fuente: "https://monashfodmap.com/recipe/spaghetti-bolognaise-sauce/",
       ingredientes: [
-        { t: "Carne picada de ternera, 500 g", a: "Todo tipo de carne" },
+        { t: "Carne picada de ternera, 500 g", a: "Ternera" },
         { t: "Beicon en daditos, 150 g", a: "Beicon" },
         { t: "Zanahoria en daditos, 1 grande", a: "Zanahorias" },
         { t: "Parte verde de puerro o cebolleta, 50 g", a: "Puerro (solo la parte verde)" },
@@ -242,7 +242,7 @@ window.RECETAS = {
       fuente: "https://monashfodmap.com/recipe/easy-salmon-and-potato-gratin/",
       ingredientes: [
         { t: "Patatas peladas, 200 g", a: "Patatas" },
-        { t: "Salmón en conserva escurrido, 90 g", a: "Todo tipo de pescado" },
+        { t: "Salmón en conserva escurrido, 90 g", a: "Pescado azul (salmón, atún, sardina, caballa)" },
         { t: "Maíz en crema (lata), 2 cucharadas", a: "Maíz dulce (fresco, también en mazorca)", nota: "1 cucharada por ración: cantidad pequeña" },
         { t: "Mayonesa, 2 cucharadas", a: "Mayonesa", nota: "Mayonesa normal: la japonesa puede llevar ajo" },
         { t: "Bebida de almendra, 1 cucharada", a: "Bebida de almendra" },

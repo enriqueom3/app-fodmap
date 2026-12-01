@@ -47,6 +47,10 @@ for (const [id, e] of Object.entries(S.recetas)) {
   for (const [k, lista] of Object.entries(e.cambios || {})) revisarSust(id + "/" + k, lista);
 }
 for (const r of window.RECETAS.recetas) if (!S.recetas[r.id]) { console.log("receta sin esenciales definidos:", r.id); avisos++; }
+for (const [nivel, lista] of Object.entries(window.ALIMENTOS.lactosa)) for (const n of lista)
+  if (!niv[n]) { console.log("LACTOSA: ALIMENTO NO EXISTE:", nivel, "→", n); errores++; }
+for (const k of Object.keys(window.ALIMENTOS.alias)) if (!niv[k]) { console.log("ALIAS DE ALIMENTO QUE NO EXISTE:", k); errores++; }
+for (const k of Object.keys(window.ALIMENTOS.notas)) if (!niv[k]) { console.log("NOTA DE ALIMENTO QUE NO EXISTE:", k); errores++; }
 for (const k of Object.keys(S.nombreCorto)) if (!niv[k]) { console.log("NOMBRE CORTO DE ALIMENTO QUE NO EXISTE:", k); errores++; }
 
 console.log(`${window.RECETAS.recetas.length} recetas`, porTipo, `| errores ${errores} | avisos ${avisos}`);
