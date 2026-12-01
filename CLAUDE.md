@@ -95,6 +95,22 @@ alimentos** (semáforo verde / amarillo / rojo).
   Se sustituyen entre sí (ternera → cerdo, pollo → pavo, blanco ↔ azul).
   `alias` en `alimentos.js` hace que buscar «carne» o «pescado» los encuentre.
 
+## Guardar en GitHub vía Vercel (2026-12-01)
+
+- Igual que hacía la app de la maleta antes de su «versión pública»: la app
+  está también en **Vercel** (proyecto `app-fodmap`, cuenta
+  enriqueom3-nulliusinverba) y `api/ajustes.js` lee/escribe `ajustes.json`
+  en el repo **privado** `enriqueom3/app-fodmap-datos`.
+- Variables en Vercel (las pone Enrique, nunca Claude): `GITHUB_TOKEN`
+  (fine-grained, solo ese repo, Contents read/write) y `APP_CLAVE`
+  (contraseña). Sin ellas la función responde 503.
+- En la app: Ajustes → «Guardar en GitHub», contraseña una vez por
+  dispositivo (se guarda en `localStorage` `fodmap.clave`). Cada cambio se
+  sube a los 0,8 s; al abrir o volver a la app se trae lo último (gana lo
+  más reciente por `actualizado`).
+- GitHub Pages sigue publicando, pero ahí no hay `/api`: la sincronización
+  solo funciona desde la dirección de Vercel.
+
 ## Pendiente de decidir
 
 - Para quién es (uso personal o producto público). La lista de datos viene
