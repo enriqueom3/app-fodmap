@@ -44,13 +44,26 @@ alimentos** (semáforo verde / amarillo / rojo).
 - Vista previa local: configuración `fodmap` en
   `13.ARTIFICIAL INTELLIGENCE/.claude/launch.json` (python http.server 8765).
 
+## Recetas (2026-12-01)
+
+- Pestaña «Recetas» en la barra inferior (rutas `#/recetas` y `#/r/<id>`).
+- `datos/recetas.js`: 16 recetas del recetario de Monash University
+  (https://monashfodmap.com/recipe/), con pasos reescritos en castellano.
+- **Regla al añadir recetas:** cada ingrediente lleva `a:` con el nombre
+  EXACTO de `alimentos.js` (o `n:` a mano si no está en la lista). Ninguno
+  puede ser rojo; los amarillos llevan `nota` con la ración por persona.
+  Si hay que cambiar algo para que sea segura, explicarlo en `adaptada`.
+- Comprobación automática (debe dar «errores 0»): ver el script de node en
+  el historial o rehacerlo: cruza `a:` contra la lista y avisa de rojos y
+  de amarillos sin nota.
+
 ## Pendiente de decidir
 
 - Para quién es (uso personal o producto público). La lista de datos viene
   de FODCORNER y el repo es público: revisar su licencia si se va a
   promocionar o vender.
 - Siguientes funciones posibles: diario de síntomas, guía de
-  reintroducción, recetas / lista de la compra.
+  reintroducción, lista de la compra.
 
 ## Prioridad
 

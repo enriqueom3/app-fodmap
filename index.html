@@ -100,51 +100,92 @@
   .empty{text-align:center;color:var(--muted);padding:40px 0}
   footer{margin-top:30px;color:var(--muted);font-size:.8rem}
   footer a{color:inherit}
+
+  /* Barra de pestañas inferior */
+  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;
+    background:color-mix(in srgb, var(--card) 92%, transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding:6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left))}
+  .tab{flex:1;max-width:220px;min-height:54px;border:0;background:none;cursor:pointer;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.76rem;font-weight:600;border-radius:14px}
+  .tab svg{width:26px;height:26px}
+  .tab[aria-current="page"]{color:var(--ink)}
+  .tab[aria-current="page"] .tab-ico{background:var(--line)}
+  .tab-ico{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:99px;transition:background .15s}
+
+  /* Recetas */
+  .emoji-art{font-size:3.4rem;line-height:1}
+  .hero .emoji-art{font-size:3rem}
+  .tile-meta{color:var(--muted);font-size:.8rem;margin-top:4px}
+  .sticky-title{flex:1;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ok{display:inline-flex;align-items:center;gap:6px;background:var(--bajo-bg);color:var(--bajo);
+    font-weight:600;font-size:.84rem;padding:6px 12px;border-radius:999px;margin:10px 0 2px}
+  .callout{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--poco);
+    border-radius:12px;padding:10px 14px;font-size:.9rem;margin-top:12px}
+  .callout.tip{border-left-color:var(--bajo)}
+  .callout b{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+  .ing li{padding:10px 14px;align-items:center}
+  .ing .dot{width:12px;height:12px;margin:0}
+  .ing .note{color:var(--muted);margin-top:2px;font-size:.83rem}
+  .ing .badge{margin-left:auto}
+  ol.pasos{list-style:none;margin:0;padding:0;counter-reset:p;display:grid;gap:12px}
+  ol.pasos li{counter-increment:p;background:none;border:0;padding:0;display:flex;gap:12px;align-items:flex-start;border-radius:0}
+  ol.pasos li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);
+    font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .fuente-receta{display:block;margin-top:18px;color:var(--muted);font-size:.85rem}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header id="cabecera">
-    <h1>¿Es bajo en FODMAP?</h1>
-    <p>Elige una categoría o busca un alimento.</p>
+    <h1 id="titulo"></h1>
+    <p id="subtitulo"></p>
   </header>
 
-  <div id="cabecera-cat" hidden>
+  <div id="cabecera-det" hidden>
     <div class="hero">
-      <div class="art" id="cat-art"><img alt=""></div>
-      <div><h1 id="cat-nombre"></h1><p id="cat-info"></p></div>
+      <div class="art" id="det-art"></div>
+      <div><h1 id="det-nombre"></h1><p id="det-info"></p></div>
     </div>
   </div>
 
   <div class="sticky">
     <div class="busca">
-      <button class="back-icon" id="volver" aria-label="Volver a categorías" hidden>←</button>
-      <input id="q" class="search" type="search" placeholder="Busca: plátano, avena, queso…"
+      <button class="back-icon" id="volver" aria-label="Volver" hidden>←</button>
+      <span class="sticky-title" id="sticky-title" hidden></span>
+      <input id="q" class="search" type="search"
              autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
     </div>
     <div class="row" id="niveles" aria-label="Nivel" hidden>
-      <button class="chip" data-nivel="" aria-pressed="true">Todos</button>
-      <button class="chip" data-nivel="bajo" aria-pressed="false"><span class="dot d-bajo"></span>Bajo</button>
-      <button class="chip" data-nivel="poco" aria-pressed="false"><span class="dot d-poco"></span>Poca cantidad</button>
-      <button class="chip" data-nivel="alto" aria-pressed="false"><span class="dot d-alto"></span>Alto</button>
+      <button class="chip" data-v="" aria-pressed="true">Todos</button>
+      <button class="chip" data-v="bajo" aria-pressed="false"><span class="dot d-bajo"></span>Bajo</button>
+      <button class="chip" data-v="poco" aria-pressed="false"><span class="dot d-poco"></span>Poca cantidad</button>
+      <button class="chip" data-v="alto" aria-pressed="false"><span class="dot d-alto"></span>Alto</button>
     </div>
+    <div class="row" id="tipos" aria-label="Tipo de receta" hidden></div>
   </div>
 
   <main id="vista"></main>
 
-  <footer>
-    <p><span class="dot d-bajo"></span>Bajo: apto en raciones normales ·
-       <span class="dot d-poco"></span>Poca cantidad: solo raciones pequeñas ·
-       <span class="dot d-alto"></span>Alto: mejor evitar en la fase de eliminación.</p>
-    <p>Lista orientativa: la ración manda. No sustituye el consejo de un médico o dietista.
-       Datos: <a id="fuente" target="_blank" rel="noopener"></a>.</p>
-  </footer>
+  <footer id="pie"></footer>
 </div>
 
+<nav class="tabbar" aria-label="Secciones">
+  <button class="tab" data-tab="alimentos">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1.5-1.6-4.6-1.9-6.3 0-2 2.3-1.5 6.6.6 9.6 1.4 2 3 3.4 4.4 2.9.6-.2.9-.4 1.3-.4s.7.2 1.3.4c1.4.5 3-.9 4.4-2.9 2.1-3 2.6-7.3.6-9.6-1.7-1.9-4.8-1.6-6.3 0Z"/><path d="M12 7c0-1.8.8-3.3 2.5-4"/></svg></span>
+    Alimentos
+  </button>
+  <button class="tab" data-tab="recetas">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17"/><path d="M5 11v4a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-4"/><path d="M2 11h1.5M20.5 11H22"/><path d="M9 7.5c0-1 .8-1.2.8-2.2S9 4 9 3M12.5 7.5c0-1 .8-1.2.8-2.2s-.8-1.3-.8-2.3"/></svg></span>
+    Recetas
+  </button>
+</nav>
+
 <script src="datos/alimentos.js"></script>
+<script src="datos/recetas.js"></script>
 <script>
 (() => {
-  const D = window.ALIMENTOS;
+  const D = window.ALIMENTOS, R = window.RECETAS;
   const NIVELES = ["bajo", "poco", "alto"];
   const ETIQ = { bajo: "Bajo", poco: "Poca cantidad", alto: "Alto" };
   const DESC = {
@@ -158,22 +199,49 @@
     condimentos:"#e1f0dc", bebidas:"#e9ddd0" };
   const img = c => `img/${c.id}.svg`;
   const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   const $ = id => document.getElementById(id);
 
+  // ---------- Datos de alimentos ----------
   // Un registro por (nombre, categoría), con todos los niveles en que aparece.
   const mapa = new Map();
+  const nivelesDe = {}; // nombre → niveles en que aparece (para las recetas)
   for (const c of D.categorias) for (const n of NIVELES) for (const nombre of c[n]) {
     const k = c.id + "|" + nombre;
     if (!mapa.has(k)) mapa.set(k, { nombre, cat: c, niveles: [], q: norm(nombre) });
     mapa.get(k).niveles.push(n);
+    (nivelesDe[nombre] = nivelesDe[nombre] || new Set()).add(n);
   }
   const items = [...mapa.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   const catPorId = Object.fromEntries(D.categorias.map(c => [c.id, c]));
 
-  const state = { q: "", nivel: "" };
+  // ---------- Datos de recetas ----------
+  const tipoPorId = Object.fromEntries(R.tipos.map(t => [t.id, t]));
+  const recPorId = Object.fromEntries(R.recetas.map(r => [r.id, r]));
+  for (const r of R.recetas) r.q = norm(r.nombre + " " + r.ingredientes.map(i => i.t).join(" "));
+  // Nivel de un ingrediente: el mejor nivel en que aparece en la lista (la nota explica la ración)
+  const nivelIng = i => {
+    if (i.n) return i.n;
+    if (!i.a || !nivelesDe[i.a]) return "";
+    const s = nivelesDe[i.a];
+    return s.has("bajo") ? "bajo" : s.has("poco") ? "poco" : "alto";
+  };
 
-  // ---------- Pintado ----------
+  const state = { q: "", nivel: "", tipo: "" };
+
+  // ---------- Rutas ----------
+  // #/            alimentos (inicio)      #/c/<id>   una categoría
+  // #/recetas     lista de recetas        #/r/<id>   una receta
+  function ruta() {
+    const h = location.hash;
+    let m;
+    if ((m = h.match(/^#\/c\/([\w-]+)/)) && catPorId[m[1]]) return { tab: "alimentos", cat: catPorId[m[1]] };
+    if ((m = h.match(/^#\/r\/([\w-]+)/)) && recPorId[m[1]]) return { tab: "recetas", rec: recPorId[m[1]] };
+    if (h.startsWith("#/recetas")) return { tab: "recetas" };
+    return { tab: "alimentos" };
+  }
+
+  // ---------- Alimentos ----------
   function filaAlimento(it, conCategoria) {
     const nota = D.notas[it.nombre];
     const doble = it.niveles.length > 1 ? `<div class="note">Aparece en varios niveles: depende de la ración o la variante.</div>` : "";
@@ -190,10 +258,10 @@
     </li>`;
   }
 
-  function vistaInicio() {
+  function vistaCategorias() {
     return `<div class="grid">${D.categorias.map(c => {
       const n = NIVELES.map(k => c[k].length), total = n[0] + n[1] + n[2];
-      return `<button class="tile" data-cat="${c.id}" style="--tile:${TONO[c.id]}">
+      return `<button class="tile" data-ir="#/c/${c.id}" style="--tile:${TONO[c.id]}">
         <div class="art"><img src="${img(c)}" alt=""></div>
         <div class="tile-body">
           <div class="tile-name">${esc(c.nombre)}</div>
@@ -204,7 +272,7 @@
     }).join("")}</div>`;
   }
 
-  function filtrar(lista) {
+  function filtrarAlimentos(lista) {
     const palabras = state.q.split(/\s+/).filter(Boolean);
     let res = lista.filter(it => (!state.nivel || it.niveles.includes(state.nivel)) && palabras.every(p => it.q.includes(p)));
     if (palabras.length) res.sort((a, b) => (b.q.startsWith(palabras[0]) - a.q.startsWith(palabras[0])) || a.nombre.localeCompare(b.nombre, "es"));
@@ -212,7 +280,7 @@
   }
 
   function vistaResultados(lista, conCategoria) {
-    const res = filtrar(lista);
+    const res = filtrarAlimentos(lista);
     return `<div class="count">${res.length} alimento${res.length === 1 ? "" : "s"}</div>` +
       (res.length ? `<ul>${res.map(it => filaAlimento(it, conCategoria)).join("")}</ul>`
                   : `<div class="empty">No está en la lista. Prueba con otra palabra.</div>`);
@@ -230,49 +298,141 @@
     }).join("");
   }
 
+  // ---------- Recetas ----------
+  function vistaRecetas() {
+    const palabras = state.q.split(/\s+/).filter(Boolean);
+    const res = R.recetas.filter(r => (!state.tipo || r.tipo === state.tipo) && palabras.every(p => r.q.includes(p)));
+    if (!res.length) return `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>`;
+    const tarjeta = r => `<button class="tile" data-ir="#/r/${r.id}" style="--tile:${tipoPorId[r.tipo].color}">
+        <div class="art"><span class="emoji-art" aria-hidden="true">${r.emoji}</span></div>
+        <div class="tile-body">
+          <div class="tile-name">${esc(r.nombre)}</div>
+          <div class="tile-meta">${r.raciones} ración${r.raciones === 1 ? "" : "es"} · ${esc(r.tiempo)}</div>
+        </div>
+      </button>`;
+    // Sin filtros: agrupadas por tipo. Con filtro o búsqueda: rejilla única.
+    if (!state.tipo && !palabras.length) {
+      return R.tipos.map(t => {
+        const del = res.filter(r => r.tipo === t.id);
+        return del.length ? `<h2 class="sec">${esc(t.nombre)}<small>${del.length}</small></h2><div class="grid">${del.map(tarjeta).join("")}</div>` : "";
+      }).join("");
+    }
+    return `<div class="count">${res.length} receta${res.length === 1 ? "" : "s"}</div><div class="grid">${res.map(tarjeta).join("")}</div>`;
+  }
+
+  function vistaReceta(r) {
+    const ings = r.ingredientes.map(i => {
+      const n = nivelIng(i);
+      return `<li>
+        ${n ? `<span class="dot d-${n}" title="${ETIQ[n]}"></span>` : `<span class="dot" style="background:var(--line)"></span>`}
+        <div><div>${esc(i.t)}</div>${i.nota ? `<div class="note">${esc(i.nota)}</div>` : ""}</div>
+        ${n === "poco" ? `<span class="badge b-poco">Poca cantidad</span>` : ""}
+      </li>`;
+    }).join("");
+    return `
+      <div class="ok">✓ Cada ingrediente revisado con la lista de alimentos</div>
+      ${r.adaptada ? `<div class="callout"><b>Adaptada</b>${esc(r.adaptada)}</div>` : ""}
+      <h2 class="sec">Ingredientes<small>${r.raciones} ración${r.raciones === 1 ? "" : "es"}</small></h2>
+      <ul class="ing">${ings}</ul>
+      <h2 class="sec">Preparación</h2>
+      <ol class="pasos">${r.pasos.map(p => `<li><div>${esc(p)}</div></li>`).join("")}</ol>
+      ${r.consejos ? `<div class="callout tip"><b>Consejo</b>${esc(r.consejos)}</div>` : ""}
+      <a class="fuente-receta" href="${r.fuente}" target="_blank" rel="noopener">Receta original: Monash University (en inglés) ↗</a>`;
+  }
+
+  // ---------- Pintado general ----------
   function render() {
-    const m = location.hash.match(/^#\/c\/([\w-]+)/);
-    const c = m && catPorId[m[1]];
-    $("cabecera").hidden = !!c;
-    $("cabecera-cat").hidden = !c;
-    $("volver").hidden = !c;
-    $("niveles").hidden = !c && !state.q;
-    $("q").placeholder = c ? `Busca en ${c.nombre.toLowerCase()}…` : "Busca: plátano, avena, queso…";
-    if (c) {
-      $("cat-art").style.setProperty("--tile", TONO[c.id]);
-      $("cat-art").querySelector("img").src = img(c);
-      $("cat-nombre").textContent = c.nombre;
-      const n = NIVELES.map(k => c[k].length);
-      $("cat-info").textContent = `${n[0]} bajos · ${n[1]} con moderación · ${n[2]} altos` + (c.tipos ? ` — ${c.tipos}` : "");
-      $("vista").innerHTML = vistaCategoria(c);
+    const rt = ruta();
+    const det = rt.cat || rt.rec;
+    document.querySelectorAll(".tab").forEach(t => {
+      if (t.dataset.tab === rt.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+    });
+
+    $("cabecera").hidden = !!det;
+    $("cabecera-det").hidden = !det;
+    $("volver").hidden = !det;
+    $("q").hidden = !!rt.rec;
+    $("sticky-title").hidden = !rt.rec;
+    $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
+    $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
+
+    if (rt.tab === "alimentos") {
+      $("titulo").textContent = "¿Es bajo en FODMAP?";
+      $("subtitulo").textContent = "Elige una categoría o busca un alimento.";
+      $("q").placeholder = rt.cat ? `Busca en ${rt.cat.nombre.toLowerCase()}…` : "Busca: plátano, avena, queso…";
+      $("pie").innerHTML = `<p><span class="dot d-bajo"></span>Bajo: apto en raciones normales ·
+        <span class="dot d-poco"></span>Poca cantidad: solo raciones pequeñas ·
+        <span class="dot d-alto"></span>Alto: mejor evitar en la fase de eliminación.</p>
+        <p>Lista orientativa: la ración manda. No sustituye el consejo de un médico o dietista.
+        Datos: <a href="${D.fuente.url}" target="_blank" rel="noopener">${esc(D.fuente.nombre)}</a>.</p>`;
+      if (rt.cat) {
+        $("det-art").style.setProperty("--tile", TONO[rt.cat.id]);
+        $("det-art").innerHTML = `<img src="${img(rt.cat)}" alt="">`;
+        $("det-nombre").textContent = rt.cat.nombre;
+        const n = NIVELES.map(k => rt.cat[k].length);
+        $("det-info").textContent = `${n[0]} bajos · ${n[1]} con moderación · ${n[2]} altos` + (rt.cat.tipos ? ` — ${rt.cat.tipos}` : "");
+        $("vista").innerHTML = vistaCategoria(rt.cat);
+      } else {
+        $("vista").innerHTML = state.q ? vistaResultados(items, true) : vistaCategorias();
+      }
     } else {
-      $("vista").innerHTML = state.q ? vistaResultados(items, true) : vistaInicio();
+      $("titulo").textContent = "Recetas bajas en FODMAP";
+      $("subtitulo").textContent = "Revisadas ingrediente a ingrediente con la lista de alimentos.";
+      $("q").placeholder = "Busca: pollo, arroz, calabaza…";
+      $("pie").innerHTML = `<p>Recetas del recetario de <a href="https://monashfodmap.com/recipe/" target="_blank" rel="noopener">Monash University</a>,
+        traducidas, adaptadas donde hacía falta y revisadas con la lista de alimentos.
+        Respeta las raciones indicadas. No sustituye el consejo de un médico o dietista.</p>`;
+      if (rt.rec) {
+        const t = tipoPorId[rt.rec.tipo];
+        $("det-art").style.setProperty("--tile", t.color);
+        $("det-art").innerHTML = `<span class="emoji-art" aria-hidden="true">${rt.rec.emoji}</span>`;
+        $("det-nombre").textContent = rt.rec.nombre;
+        $("det-info").textContent = `${t.nombre} · ${rt.rec.raciones} ración${rt.rec.raciones === 1 ? "" : "es"} · ${rt.rec.tiempo}`;
+        $("sticky-title").textContent = rt.rec.nombre;
+        $("vista").innerHTML = vistaReceta(rt.rec);
+      } else {
+        $("vista").innerHTML = vistaRecetas();
+      }
     }
   }
 
   // ---------- Eventos ----------
+  $("tipos").innerHTML = `<button class="chip" data-v="" aria-pressed="true">Todas</button>` +
+    R.tipos.map(t => `<button class="chip" data-v="${t.id}" aria-pressed="false">${esc(t.nombre)}</button>`).join("");
+
+  function filtroChips(rowId, clave) {
+    $(rowId).addEventListener("click", e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      state[clave] = b.dataset.v;
+      $(rowId).querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+      render();
+    });
+  }
+  filtroChips("niveles", "nivel");
+  filtroChips("tipos", "tipo");
+
   $("vista").addEventListener("click", e => {
-    const t = e.target.closest(".tile"); if (!t) return;
-    location.hash = "#/c/" + t.dataset.cat;
+    const t = e.target.closest("[data-ir]"); if (t) location.hash = t.dataset.ir;
   });
-  $("volver").addEventListener("click", () => { location.hash = ""; });
+  $("volver").addEventListener("click", () => {
+    location.hash = ruta().tab === "recetas" ? "#/recetas" : "#/";
+  });
+  document.querySelector(".tabbar").addEventListener("click", e => {
+    const t = e.target.closest(".tab"); if (!t) return;
+    const destino = t.dataset.tab === "recetas" ? "#/recetas" : "#/";
+    if (location.hash === destino || (destino === "#/" && !location.hash)) window.scrollTo({ top: 0, behavior: "smooth" });
+    else location.hash = destino;
+  });
   // En el móvil, "Buscar" en el teclado lo cierra para ver los resultados
   $("q").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
   $("q").addEventListener("input", e => { state.q = norm(e.target.value.trim()); render(); });
-  $("niveles").addEventListener("click", e => {
-    const b = e.target.closest(".chip"); if (!b) return;
-    state.nivel = b.dataset.nivel;
-    $("niveles").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b));
-    render();
-  });
   window.addEventListener("hashchange", () => {
-    // Al cambiar de pantalla se limpia la búsqueda y el filtro
-    state.q = ""; state.nivel = ""; $("q").value = "";
-    $("niveles").querySelectorAll(".chip").forEach((x, i) => x.setAttribute("aria-pressed", i === 0));
+    // Al cambiar de pantalla se limpia la búsqueda y los filtros
+    state.q = ""; state.nivel = ""; state.tipo = ""; $("q").value = "";
+    document.querySelectorAll(".sticky .row").forEach(r => r.querySelectorAll(".chip").forEach((x, i) => x.setAttribute("aria-pressed", i === 0)));
     window.scrollTo(0, 0); render();
   });
 
-  $("fuente").href = D.fuente.url; $("fuente").textContent = D.fuente.nombre;
   render();
 
   // Funcionar sin conexión (solo en http/https, no al abrir el archivo con doble clic)

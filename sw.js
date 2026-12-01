@@ -2,9 +2,9 @@
 // Estrategia: responde al momento con lo guardado y, en segundo plano, descarga la
 // versión nueva para la próxima vez que se abra.
 // Al añadir archivos nuevos, añádelos a ARCHIVOS y sube VERSION.
-const VERSION = "fodmap-v2";
+const VERSION = "fodmap-v3";
 const ARCHIVOS = [
-  "./", "index.html", "manifest.webmanifest", "datos/alimentos.js",
+  "./", "index.html", "manifest.webmanifest", "datos/alimentos.js", "datos/recetas.js",
   "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png", "iconos/favicon-32.png",
   ...["fruta", "verdura", "cereales", "frutos-secos", "legumbres", "lacteos", "proteinas", "dulces", "condimentos", "bebidas"]
     .map(id => `img/${id}.svg`)
