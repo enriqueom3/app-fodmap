@@ -104,6 +104,8 @@ alimentos** (semáforo verde / amarillo / rojo).
 - Variables en Vercel (las pone Enrique, nunca Claude): `GITHUB_TOKEN`
   (fine-grained, solo ese repo, Contents read/write) y `APP_CLAVE`
   (contraseña). Sin ellas la función responde 503.
+- Sincroniza solo, sin botón: sube cada cambio a los 0,8 s (reintenta cada
+  15 s si falla) y trae cambios al abrir, al volver a la app y cada 20 s.
 - En la app: Ajustes → «Guardar en GitHub», contraseña una vez por
   dispositivo (se guarda en `localStorage` `fodmap.clave`). Cada cambio se
   sube a los 0,8 s; al abrir o volver a la app se trae lo último (gana lo

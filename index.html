@@ -357,6 +357,8 @@
       if (r.status === 200) { ls.set(K_PEND, null); ls.set(K_ULT, String(Date.now())); nube.error = ""; }
       else nube.error = textoError(r.status);
     } catch { nube.error = textoError(0); }
+    // Si no se pudo subir, se reintenta sola en 15 s (además de al recuperar conexión)
+    if (ls.get(K_PEND)) { clearTimeout(temporizadorSubida); temporizadorSubida = setTimeout(subir, 15000); }
     pintarSiAjustes();
   }
   // Al abrir la app o volver a ella: trae lo último de GitHub (o sube lo pendiente si es más nuevo)
@@ -538,12 +540,11 @@
       <div class="ajuste">
         ${nube.clave ? `
           <b>Conectado</b>
-          <div class="sub" style="color:var(--muted);font-size:.86rem">Lo que no te gusta y el modo sin lactosa se guardan en tu repositorio privado de GitHub y se ven igual en todos tus dispositivos.</div>
+          <div class="sub" style="color:var(--muted);font-size:.86rem">Se sincroniza solo: cada cambio se guarda al momento en tu repositorio privado de GitHub y los cambios de tus otros dispositivos llegan solos.</div>
           <div class="nube-estado"><span class="dot ${ls.get(K_PEND) ? "d-poco" : "d-bajo"}"></span>${
             nube.trabajando ? "Sincronizando…" : ls.get(K_PEND) ? "Hay cambios pendientes de subir" : ls.get(K_ULT) ? "Al día · " + haceCuanto(Number(ls.get(K_ULT))) : "Conectado"}</div>
           ${nube.error ? `<div class="nube-error">${esc(nube.error)}</div>` : ""}
           <div class="nube-botones">
-            <button class="btn sec" id="nube-sync">Sincronizar ahora</button>
             <button class="btn sec" id="nube-salir">Desconectar este dispositivo</button>
           </div>`
         : `
@@ -716,10 +717,11 @@
     if (clave) conectar(clave);
   });
   $("vista").addEventListener("click", e => {
-    if (e.target.id === "nube-sync") sincronizar();
     if (e.target.id === "nube-salir") desconectar();
   });
   window.addEventListener("online", sincronizar);
+  window.addEventListener("focus", sincronizar);
+  setInterval(() => { if (document.visibilityState === "visible") sincronizar(); }, 20000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sincronizar(); });
 
   $("tipos").innerHTML = `<button class="chip" data-v="" aria-pressed="true">Todas</button>` +
