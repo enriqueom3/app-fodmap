@@ -67,6 +67,18 @@ alimentos** (semáforo verde / amarillo / rojo).
 - `sw.js` saca la lista de imágenes de los datos: con recetas nuevas solo
   hay que subir `VERSION`.
 
+## Lo que no te gusta (2026-12-01)
+
+- Botón de ojo tachado en cada alimento → se oculta de listas y búsqueda.
+  Se guarda en el propio móvil (`localStorage`, clave `fodmap.noMeGusta`,
+  lista de nombres exactos de `alimentos.js`). No hay cuentas ni servidor.
+- Pantalla `#/ocultos` para recuperarlos; aviso con «Deshacer».
+- Recetas: se ocultan si llevan un alimento que no gusta, salvo que el
+  ingrediente diga «opcional» en su texto (entonces sale tachado con
+  «No te gusta: quítalo»). Por eso conviene marcar «(opcional)» en el
+  texto de los ingredientes que lo sean.
+- Ojo: lo oculto en Safari y en la app instalada en iPhone no se comparte.
+
 ## Pendiente de decidir
 
 - Para quién es (uso personal o producto público). La lista de datos viene

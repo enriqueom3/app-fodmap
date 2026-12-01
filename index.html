@@ -131,6 +131,23 @@
   ol.pasos li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);
     font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;margin-top:1px}
   .fuente-receta{display:block;margin-top:18px;color:var(--muted);font-size:.85rem}
+
+  /* No me gusta */
+  .gusto{flex:none;width:40px;height:40px;margin:-6px -8px -6px 0;border:0;background:none;border-radius:50%;
+    color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .gusto svg{width:21px;height:21px}
+  .gusto:active{background:var(--line)}
+  .gusto.mostrar{color:var(--bajo)}
+  .aviso{display:flex;align-items:center;gap:10px;background:var(--card);border:1px dashed var(--line);
+    border-radius:12px;padding:10px 14px;margin:14px 0 4px;color:var(--muted);font-size:.88rem}
+  .aviso a,.link{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
+  .ocultos-link{margin-top:8px;font-size:.88rem;color:var(--muted)}
+  .ing li.no-gusta > div{text-decoration:line-through;text-decoration-color:var(--alto);opacity:.65}
+  .ing .no-gusta-tag{margin-left:auto;font-size:.74rem;font-weight:600;color:var(--alto);white-space:nowrap}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;
+    background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px 12px 16px;display:flex;align-items:center;gap:14px;
+    font-size:.9rem;width:min(92vw,440px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .toast button{margin-left:auto;background:none;border:0;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;min-height:36px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -138,6 +155,7 @@
   <header id="cabecera">
     <h1 id="titulo"></h1>
     <p id="subtitulo"></p>
+    <p class="ocultos-link" id="ocultos-link" hidden></p>
   </header>
 
   <div id="cabecera-det" hidden>
@@ -167,6 +185,8 @@
 
   <footer id="pie"></footer>
 </div>
+
+<div class="toast" id="toast" role="status" hidden><span id="toast-txt"></span><button id="toast-deshacer">Deshacer</button></div>
 
 <nav class="tabbar" aria-label="Secciones">
   <button class="tab" data-tab="alimentos">
@@ -228,6 +248,18 @@
 
   const state = { q: "", nivel: "", tipo: "" };
 
+  // ---------- No me gusta (se guarda en este móvil) ----------
+  const CLAVE = "fodmap.noMeGusta";
+  let noMeGusta;
+  try { noMeGusta = new Set(JSON.parse(localStorage.getItem(CLAVE) || "[]")); } catch { noMeGusta = new Set(); }
+  const guardarGustos = () => { try { localStorage.setItem(CLAVE, JSON.stringify([...noMeGusta])); } catch {} };
+  const ICO_OCULTAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5.5 0 9 5.5 9 7 0 .7-.8 2.2-2.2 3.6M6.3 6.6C4.1 8 3 10.9 3 12c0 1.5 3.5 7 9 7 1.7 0 3.2-.5 4.5-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
+  const ICO_MOSTRAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c0-1.5 3.5-7 9-7s9 5.5 9 7-3.5 7-9 7-9-5.5-9-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  // Una receta se oculta si lleva un alimento que no te gusta y no es opcional
+  const ingNoGusta = i => i.a && noMeGusta.has(i.a);
+  const esOpcional = i => /opcional/i.test(i.t);
+  const recetaOculta = r => r.ingredientes.some(i => ingNoGusta(i) && !esOpcional(i));
+
   // ---------- Rutas ----------
   // #/            alimentos (inicio)      #/c/<id>   una categoría
   // #/recetas     lista de recetas        #/r/<id>   una receta
@@ -237,6 +269,7 @@
     if ((m = h.match(/^#\/c\/([\w-]+)/)) && catPorId[m[1]]) return { tab: "alimentos", cat: catPorId[m[1]] };
     if ((m = h.match(/^#\/r\/([\w-]+)/)) && recPorId[m[1]]) return { tab: "recetas", rec: recPorId[m[1]] };
     if (h.startsWith("#/recetas")) return { tab: "recetas" };
+    if (h.startsWith("#/ocultos")) return { tab: "alimentos", ocultos: true };
     return { tab: "alimentos" };
   }
 
@@ -254,6 +287,9 @@
         ${nota ? `<div class="note">${esc(nota)}</div>` : ""}${doble}
       </div>
       <div class="badges">${NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("")}</div>
+      ${noMeGusta.has(it.nombre)
+        ? `<button class="gusto mostrar" data-mostrar="${esc(it.nombre)}" aria-label="Volver a mostrar ${esc(it.nombre)}">${ICO_MOSTRAR}</button>`
+        : `<button class="gusto" data-ocultar="${esc(it.nombre)}" aria-label="No me gusta: ocultar ${esc(it.nombre)}">${ICO_OCULTAR}</button>`}
     </li>`;
   }
 
@@ -273,7 +309,7 @@
 
   function filtrarAlimentos(lista) {
     const palabras = state.q.split(/\s+/).filter(Boolean);
-    let res = lista.filter(it => (!state.nivel || it.niveles.includes(state.nivel)) && palabras.every(p => it.q.includes(p)));
+    let res = lista.filter(it => !noMeGusta.has(it.nombre) && (!state.nivel || it.niveles.includes(state.nivel)) && palabras.every(p => it.q.includes(p)));
     if (palabras.length) res.sort((a, b) => (b.q.startsWith(palabras[0]) - a.q.startsWith(palabras[0])) || a.nombre.localeCompare(b.nombre, "es"));
     return res;
   }
@@ -285,23 +321,41 @@
                   : `<div class="empty">No está en la lista. Prueba con otra palabra.</div>`);
   }
 
+  function avisoOcultos(n, texto) {
+    return n ? `<div class="aviso">${ICO_OCULTAR.replace("<svg", '<svg width="18" height="18"')}<span>${texto} <a href="#/ocultos">Ver ocultos</a></span></div>` : "";
+  }
+
   function vistaCategoria(c) {
-    const deCat = items.filter(it => it.cat === c);
-    if (state.q) return vistaResultados(deCat, false);
+    const todos = items.filter(it => it.cat === c);
+    const deCat = todos.filter(it => !noMeGusta.has(it.nombre));
+    const ocultos = todos.length - deCat.length;
+    const aviso = avisoOcultos(ocultos, `${ocultos} alimento${ocultos === 1 ? "" : "s"} oculto${ocultos === 1 ? "" : "s"} porque no te gusta${ocultos === 1 ? "" : "n"}.`);
+    if (state.q) return vistaResultados(deCat, false) + aviso;
     return NIVELES.filter(n => !state.nivel || n === state.nivel).map(n => {
       const lista = deCat.filter(it => it.niveles.includes(n));
       if (!lista.length) return "";
       return `<h2 class="sec"><span class="dot d-${n}"></span>${ETIQ[n]}<small>${lista.length}</small></h2>
         <p class="sec-desc">${DESC[n]}</p>
         <ul>${lista.map(it => filaAlimento(it, false)).join("")}</ul>`;
-    }).join("");
+    }).join("") + aviso;
+  }
+
+  function vistaOcultos() {
+    const lista = [...noMeGusta].sort((a, b) => a.localeCompare(b, "es"))
+      .map(n => items.find(it => it.nombre === n)).filter(Boolean);
+    if (!lista.length) return `<div class="empty">No has ocultado nada.<br>En cualquier lista de alimentos, toca el ojo tachado de lo que no te guste.</div>`;
+    return `<p class="sec-desc" style="margin-top:12px">No salen en las listas ni en la búsqueda, y las recetas que los llevan se ocultan (salvo si son opcionales). Toca el ojo para recuperarlos.</p>
+      <ul>${lista.map(it => filaAlimento(it, true)).join("")}</ul>`;
   }
 
   // ---------- Recetas ----------
   function vistaRecetas() {
     const palabras = state.q.split(/\s+/).filter(Boolean);
-    const res = R.recetas.filter(r => (!state.tipo || r.tipo === state.tipo) && palabras.every(p => r.q.includes(p)));
-    if (!res.length) return `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>`;
+    const candidatas = R.recetas.filter(r => (!state.tipo || r.tipo === state.tipo) && palabras.every(p => r.q.includes(p)));
+    const res = candidatas.filter(r => !recetaOculta(r));
+    const nOc = candidatas.length - res.length;
+    const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque lleva${nOc === 1 ? "" : "n"} algo que no te gusta.`);
+    if (!res.length) return `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>` + aviso;
     const tarjeta = r => `<button class="tile" data-ir="#/r/${r.id}" style="--tile:${tipoPorId[r.tipo].color}">
         <div class="art"><img src="img/recetas/${r.id}.svg" alt=""></div>
         <div class="tile-body">
@@ -314,18 +368,19 @@
       return R.tipos.map(t => {
         const del = res.filter(r => r.tipo === t.id);
         return del.length ? `<h2 class="sec">${esc(t.nombre)}<small>${del.length}</small></h2><div class="grid">${del.map(tarjeta).join("")}</div>` : "";
-      }).join("");
+      }).join("") + aviso;
     }
-    return `<div class="count">${res.length} receta${res.length === 1 ? "" : "s"}</div><div class="grid">${res.map(tarjeta).join("")}</div>`;
+    return `<div class="count">${res.length} receta${res.length === 1 ? "" : "s"}</div><div class="grid">${res.map(tarjeta).join("")}</div>` + aviso;
   }
 
   function vistaReceta(r) {
     const ings = r.ingredientes.map(i => {
-      const n = nivelIng(i);
-      return `<li>
+      const n = nivelIng(i), mal = ingNoGusta(i);
+      return `<li${mal ? ' class="no-gusta"' : ""}>
         ${n ? `<span class="dot d-${n}" title="${ETIQ[n]}"></span>` : `<span class="dot" style="background:var(--line)"></span>`}
         <div><div>${esc(i.t)}</div>${i.nota ? `<div class="note">${esc(i.nota)}</div>` : ""}</div>
-        ${n === "poco" ? `<span class="badge b-poco">Poca cantidad</span>` : ""}
+        ${mal ? `<span class="no-gusta-tag">${esOpcional(i) ? "No te gusta: quítalo" : "No te gusta"}</span>`
+              : n === "poco" ? `<span class="badge b-poco">Poca cantidad</span>` : ""}
       </li>`;
     }).join("");
     return `
@@ -350,16 +405,24 @@
     });
 
     $("cabecera").hidden = !!det;
+    $("ocultos-link").hidden = !(rt.tab === "alimentos" && !rt.ocultos && noMeGusta.size);
+    $("ocultos-link").innerHTML = `${noMeGusta.size} alimento${noMeGusta.size === 1 ? "" : "s"} oculto${noMeGusta.size === 1 ? "" : "s"} · <a class="link" href="#/ocultos">Ver</a>`;
     $("cabecera-det").hidden = !det;
-    $("volver").hidden = !det;
-    $("q").hidden = !!rt.rec;
-    $("sticky-title").hidden = !rt.rec;
-    $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
+    $("volver").hidden = !det && !rt.ocultos;
+    $("q").hidden = !!rt.rec || !!rt.ocultos;
+    $("sticky-title").hidden = !rt.rec && !rt.ocultos;
+    $("niveles").hidden = !(rt.tab === "alimentos" && !rt.ocultos && (rt.cat || state.q));
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
 
-    if (rt.tab === "alimentos") {
+    if (rt.ocultos) {
+      $("titulo").textContent = "Lo que no te gusta";
+      $("subtitulo").textContent = "Alimentos que has ocultado en este móvil.";
+      $("sticky-title").textContent = "Lo que no te gusta";
+      $("pie").innerHTML = "";
+      $("vista").innerHTML = vistaOcultos();
+    } else if (rt.tab === "alimentos") {
       $("titulo").textContent = "¿Es bajo en FODMAP?";
-      $("subtitulo").textContent = "Elige una categoría o busca un alimento.";
+      $("subtitulo").textContent = "Elige una categoría o busca un alimento. Toca el ojo tachado para ocultar lo que no te gusta.";
       $("q").placeholder = rt.cat ? `Busca en ${rt.cat.nombre.toLowerCase()}…` : "Busca: plátano, avena, queso…";
       $("pie").innerHTML = `<p><span class="dot d-bajo"></span>Bajo: apto en raciones normales ·
         <span class="dot d-poco"></span>Poca cantidad: solo raciones pequeñas ·
@@ -416,6 +479,25 @@
   $("vista").addEventListener("click", e => {
     const t = e.target.closest("[data-ir]"); if (t) location.hash = t.dataset.ir;
   });
+  // Ocultar / mostrar un alimento, con aviso para deshacer
+  let ultimo = null, temporizador = null;
+  function avisar(texto, deshacer) {
+    ultimo = deshacer;
+    $("toast-txt").textContent = texto;
+    $("toast").hidden = false;
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => { $("toast").hidden = true; }, 4500);
+  }
+  $("toast-deshacer").addEventListener("click", () => { if (ultimo) ultimo(); $("toast").hidden = true; });
+  $("vista").addEventListener("click", e => {
+    const o = e.target.closest("[data-ocultar]"), m = e.target.closest("[data-mostrar]");
+    if (!o && !m) return;
+    e.stopPropagation();
+    const nombre = (o || m).dataset[o ? "ocultar" : "mostrar"];
+    const cambiar = ocultar => { ocultar ? noMeGusta.add(nombre) : noMeGusta.delete(nombre); guardarGustos(); render(); };
+    cambiar(!!o);
+    avisar(o ? `Ocultado: ${nombre}` : `Vuelve a salir: ${nombre}`, () => cambiar(!o));
+  }, true);
   $("volver").addEventListener("click", () => {
     location.hash = ruta().tab === "recetas" ? "#/recetas" : "#/";
   });
