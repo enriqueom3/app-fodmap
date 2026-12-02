@@ -136,8 +136,9 @@ alimentos** (semáforo verde / amarillo / rojo).
   `{borrado:true}`) y `api/diario.js` → `diario.json` del repo privado; el
   servidor junta por id (gana el `mod` mayor), así no se pisan dispositivos.
 - **Alimentos que no están en la lista** se apuntan igual («propios») y salen
-  como «pendiente de clasificar». La **revisión semanal** (tarea programada de
-  Claude) lee `diario.json`, clasifica los pendientes y los mete en
+  como «pendiente de clasificar». La **revisión semanal** (rutina de Claude en la
+  nube, lunes 08:00 UTC, funciona con el ordenador apagado; se gestiona en
+  https://claude.ai/code/routines/trig_01835G4n2Ro3rfr99jMeCAoB) lee `diario.json`, clasifica los pendientes y los mete en
   `datos/alimentos.js` (si son alimentos) y/o en `datos/equivalencias.js`
   (texto escrito → nombre(s) exactos; `[]` = revisado sin datos). Después:
   comprobador, subir `VERSION` de `sw.js`, commit y push.
