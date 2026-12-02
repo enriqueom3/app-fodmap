@@ -170,10 +170,29 @@ alimentos** (semáforo verde / amarillo / rojo).
   culpable («síntomas solo cuando lleva gluten»).
 - **Informe semanal**: la misma rutina analiza la semana anterior y escribe
   `informe.json` (y una copia en `informes/AAAA-MM-DD.json`) en el repo
-  PRIVADO; es lo único que escribe allí. `api/informe.js` lo lee y el Diario
-  lo muestra arriba. Formato: `{ semana: {desde, hasta}, creado, resumen,
+  PRIVADO; es lo único que escribe allí. `api/informe.js` lo lee y se muestra
+  en la pestaña **Informe** (el Diario solo avisa en una línea si hay uno nuevo). Formato: `{ semana: {desde, hasta}, creado, resumen,
   cifras: [{n, v}], patrones: [{titulo, detalle, confianza: baja|media|alta}],
   sugerencias: [texto], aviso }`. Nunca va al repo público.
+
+## Pestaña Informe, estrés y formulario limpio (2026-12-02)
+
+- Segunda pestaña **Informe** (`#/informe`): arriba el informe semanal de Claude;
+  debajo, con período 4 semanas / 3 meses / Todo: cifras (días con síntomas,
+  episodios, % de comidas con síntomas después), calendario por días (color =
+  peor síntoma; punto = mucho estrés; tocar un día lleva al diario), barras de
+  días con síntomas por semana, qué síntomas, estrés y síntomas (desde 5 días
+  marcados), deposiciones (Bristol), casa o fuera, y «Lo que parece sentarte
+  mal» / «Para vigilar» / «Te sienta bien» con TODO el historial (`veredicto`).
+- **Estrés del día**: fila plegable bajo la fecha en el Diario; nivel 1-5 (nada,
+  poco, algo, bastante, mucho) y nota opcional. Se guarda como apunte
+  `{ tipo: "estres", id: "estres-AAAA-MM-DD", t: mediodía, estres, nota }`
+  (uno por día; quitar = borrado). La rutina semanal también lo analiza.
+- Formulario de comida más limpio (lo pidió Enrique: «que no se haga bola»):
+  Momento (con «🎤 Dictar» pequeño) y Qué has comido a la vista; Dónde,
+  ¿Te sentó mal? y Nota en secciones plegables con su resumen. «Repetir una
+  comida anterior» solo sale si aún no hay nada añadido. Dictar es el cuarto
+  botón del Diario.
 
 ## Pendiente de decidir
 

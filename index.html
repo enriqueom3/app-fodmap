@@ -212,7 +212,7 @@
   .dia.hoy{border-color:var(--line)}
   .dia:disabled{opacity:.35}
   .m-comida{background:var(--bajo)} .m-sint{background:var(--alto)} .m-heces{background:var(--poco)}
-  .acciones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+  .acciones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 6px}
   .accion{border:1.5px solid var(--line);background:var(--card);border-radius:var(--radius);min-height:64px;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:650;font-size:.92rem}
   .accion span{font-size:1.25rem;line-height:1}
@@ -315,6 +315,71 @@
   .inf-cifras b{color:var(--ink)}
   .inf-lista li{background:var(--bg)}
   .aviso-pend b{color:var(--ink)}
+  .aviso-pend summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
+  .tab{min-width:0}
+  @media (max-width:400px){ .tab-ico{width:48px} .tab{font-size:.72rem} }
+  .accion{font-size:.86rem;min-height:62px}
+  .aviso-inf{width:100%;font:inherit;text-align:left;cursor:pointer;border-style:solid;color:var(--ink);justify-content:space-between}
+  .chev-d{font-size:1.3rem;color:var(--muted)}
+  /* Secciones plegables (formulario y estrés del día) */
+  .pliegues{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .pliegues .pliegue + .pliegue{border-top:1px solid var(--line)}
+  .pliegue.estres{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 8px;overflow:hidden}
+  .pl-fila{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;color:inherit;text-align:left;
+    padding:10px 14px;min-height:52px;cursor:pointer}
+  .pl-ico{flex:none;width:22px;text-align:center}
+  .pl-tit{flex:none;font-weight:650}
+  .pl-val{flex:1;min-width:0;text-align:right;color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-val b{color:var(--ink)}
+  .opc{color:var(--muted);font-weight:500}
+  .chev{flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 2px;transition:transform .2s}
+  .abierto > .pl-fila .chev{transform:rotate(-135deg);margin-top:4px}
+  .pl-cuerpo{padding:2px 14px 14px}
+  .seg-5{display:flex}
+  .seg-5 button{flex:1;padding:0 2px;font-size:.8rem;min-height:44px}
+  .lbl-fila{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mini{border:1px solid var(--line);background:var(--card);border-radius:999px;font:inherit;font-size:.82rem;font-weight:600;padding:4px 12px;min-height:34px;cursor:pointer}
+  /* Informe */
+  .cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .cifras > div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px}
+  .cifras b{display:block;font-size:1.45rem;line-height:1.2;font-variant-numeric:tabular-nums}
+  .cifras span{display:block;color:var(--muted);font-size:.76rem;line-height:1.3;margin-top:2px}
+  .graf h3{margin:0;font-size:1rem}
+  .graf-sub{margin:2px 0 12px;color:var(--muted);font-size:.83rem}
+  .cal{display:grid;gap:4px}
+  .cal-fila{display:grid;grid-template-columns:44px repeat(7,1fr);gap:4px;align-items:center}
+  .cal-cab span{text-align:center;font-size:.7rem;font-weight:600;color:var(--muted)}
+  .cal-sem{font-size:.7rem;color:var(--muted);white-space:nowrap}
+  .cal-dia{position:relative;aspect-ratio:1;min-height:34px;border-radius:8px;border:1px solid transparent;font:inherit;font-size:.74rem;
+    font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer;padding:0}
+  .c-0{background:var(--bajo-bg)} .c-1{background:var(--poco-bg)} .c-2{background:var(--poco);color:var(--card)}
+  .c-3{background:var(--alto);color:var(--card)} .c-vacio{background:none;border:1px dashed var(--line);color:var(--muted)}
+  .c-fut{visibility:hidden}
+  .cal-estres{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1.5px var(--card)}
+  .cal-ley{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:.76rem;color:var(--muted)}
+  .cal-ley span{display:flex;align-items:center;gap:5px}
+  .cal-ley i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .cal-estres-ley{border-radius:50%!important;width:7px!important;height:7px!important;background:var(--ink)}
+  .barras{display:flex;align-items:flex-end;gap:2px;height:150px}
+  .barra{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;height:100%}
+  .b-val{font-size:.72rem;color:var(--muted);height:16px;font-variant-numeric:tabular-nums}
+  .b-col{flex:1;width:100%;max-width:34px;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+  .b-col i{display:block;width:100%;background:var(--alto);border-radius:4px 4px 0 0;min-height:0}
+  .b-eti{font-size:.66rem;color:var(--muted);height:18px;padding-top:3px;white-space:nowrap}
+  .hb{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr auto;gap:10px;align-items:center;min-height:30px}
+  .hb-n{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hb-col{height:10px;background:var(--bg);border-radius:4px;overflow:hidden}
+  .hb-col i{display:block;height:100%;background:var(--alto);border-radius:0 4px 4px 0}
+  .hb-col i.i-estres{background:var(--ink)}
+  .hb-v{font-size:.8rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pila{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden}
+  .pila i{display:block}
+  .pila i.g-estr,.pila-ley i.g-estr{background:var(--poco)} .pila i.g-normal,.pila-ley i.g-normal{background:var(--bajo)}
+  .pila i.g-diarr,.pila-ley i.g-diarr{background:var(--alto)}
+  .pila-ley{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:.8rem;color:var(--muted)}
+  .pila-ley span{display:flex;align-items:center;gap:5px}
+  .pila-ley b{color:var(--ink)}
+  .pila-ley i{width:10px;height:10px;border-radius:3px;display:inline-block}
 </style>
 </head>
 <body>
@@ -359,6 +424,10 @@
   <button class="tab" data-tab="diario">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span>
     Diario
+  </button>
+  <button class="tab" data-tab="informe">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V7M17 16v-6"/></svg></span>
+    Informe
   </button>
   <button class="tab" data-tab="alimentos">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1.5-1.6-4.6-1.9-6.3 0-2 2.3-1.5 6.6.6 9.6 1.4 2 3 3.4 4.4 2.9.6-.2.9-.4 1.3-.4s.7.2 1.3.4c1.4.5 3-.9 4.4-2.9 2.1-3 2.6-7.3.6-9.6-1.7-1.9-4.8-1.6-6.3 0Z"/><path d="M12 7c0-1.8.8-3.3 2.5-4"/></svg></span>
@@ -432,7 +501,7 @@
     return s.has("bajo") ? "bajo" : s.has("poco") ? "poco" : "alto";
   };
 
-  const state = { q: "", nivel: "", tipo: "" };
+  const state = { q: "", nivel: "", tipo: "", periodo: 28, estresAbierto: false, estresNota: null };
   const gruposAbiertos = new Set(); // desplegables abiertos en Ajustes → Lo que no te gusta
 
   // ---------- No me gusta (se guarda en este móvil) ----------
@@ -558,8 +627,10 @@
       if (nuevo !== ls.get(K_INF)) { ls.set(K_INF, nuevo); repintar(); }
     } catch {}
   }
-  function informeHtml() {
-    let inf; try { inf = JSON.parse(ls.get(K_INF) || "null"); } catch {}
+  const leerInforme = () => { try { return JSON.parse(ls.get(K_INF) || "null"); } catch { return null; } };
+  const firmaInforme = inf => inf ? String(inf.creado || (inf.semana && inf.semana.hasta) || inf.resumen.length) : "";
+  function informeHtml(abierto) {
+    const inf = leerInforme();
     if (!inf || !inf.resumen) return "";
     const f = k => k ? deClaveDia(k).toLocaleDateString("es-ES", { day: "numeric", month: "short" }) : "";
     const sem = inf.semana ? `semana del ${f(inf.semana.desde)} al ${f(inf.semana.hasta)}` : "última semana";
@@ -568,7 +639,7 @@
     return `<div class="ajuste informe">
       <b>📋 Informe semanal</b><div class="sub" style="color:var(--muted);font-size:.84rem">${esc(sem)}</div>
       <p style="margin:8px 0 0">${esc(inf.resumen)}</p>
-      ${pat.length || sug.length || cif.length ? `<details class="inf-mas"><summary class="link">Ver patrones y sugerencias</summary>
+      ${pat.length || sug.length || cif.length ? `<details class="inf-mas"${abierto ? " open" : ""}><summary class="link">Patrones y sugerencias</summary>
         ${cif.length ? `<div class="inf-cifras">${cif.map(c => `<span><b>${esc(c.v)}</b> ${esc(c.n)}</span>`).join("")}</div>` : ""}
         ${pat.length ? `<div class="lbl2">Patrones</div><ul class="inf-lista">${pat.map(x => `<li><div><b>${esc(x.titulo)}</b>
           ${x.confianza ? `<span class="hist ${conf[x.confianza] || ""}">Confianza ${esc(x.confianza)}</span>` : ""}
@@ -579,7 +650,7 @@
     </div>`;
   }
   // Repinta salvo si se está rellenando un apunte del diario o una receta (no queremos perder el foco)
-  const repintar = () => { const r = ruta(); if (!r.form && !r.editor) render(); };
+  const repintar = () => { const r = ruta(); if (!r.form && !r.editor && !state.estresAbierto) render(); };
 
   // ---------- Recetas tuyas: recetas.json del repo privado, mismo sistema que el diario ----------
   function crearColeccion(archivo, kLocal, kPend, alCambiarRemoto) {
@@ -756,6 +827,7 @@
     if (h.startsWith("#/d/voz")) return { tab: "diario", form: "comida", voz: true };
     if ((m = h.match(/^#\/d\/(comida|sintoma|heces)(?:\/([\w-]+))?/))) return { tab: "diario", form: m[1], receta: recPorId[m[2]] ? m[2] : null };
     if ((m = h.match(/^#\/d\/e\/([\w-]+)/)) && diario[m[1]] && !diario[m[1]].borrado) return { tab: "diario", form: diario[m[1]].tipo, editar: m[1] };
+    if (h.startsWith("#/informe")) return { tab: "informe" };
     if (h.startsWith("#/alimentos")) return { tab: "alimentos" };
     if (h.startsWith("#/recetas")) return { tab: "recetas" };
     if (h.startsWith("#/ajustes") || h.startsWith("#/ocultos")) return { tab: "ajustes" };
@@ -1331,12 +1403,12 @@
         <small>${l}</small><b>${d.getDate()}</b><span class="marcas">${marcas}</span></button>`;
     }).join("");
     const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6);
-    const delDia = (porDia[state.dia] || []).sort((a, b) => a.t - b.t);
+    const delDia = (porDia[state.dia] || []).filter(e => e.tipo !== "estres").sort((a, b) => a.t - b.t);
     const pend = pendientes();
-    // Casa o fuera: solo cuando hay datos suficientes de los dos
-    const lu = historial().lu, cf = lu.casa, ff = lu.fuera;
-    const lugares = cf && ff && cf.n >= MIN_VECES && ff.n >= MIN_VECES
-      ? `<div class="aviso"><span>🏠 En casa: síntomas en el ${pct(cf.k / cf.n)} de ${cf.n} comidas · 🍴 Fuera: ${pct(ff.k / ff.n)} de ${ff.n}.</span></div>` : "";
+    // Aviso de informe nuevo (una línea; el informe está en su pestaña)
+    const inf = leerInforme();
+    const infNuevo = inf && inf.resumen && ls.get(K_INF_VISTO) !== firmaInforme(inf)
+      ? `<button class="aviso aviso-inf" data-ir="#/informe"><span>📋 <b>Nuevo informe semanal</b> · Ver</span><span class="chev-d">›</span></button>` : "";
     return `
       <div class="semana">
         <button class="flecha" data-semana="-1" aria-label="Semana anterior">‹</button>
@@ -1347,16 +1419,180 @@
         <button class="accion" data-ir="#/d/comida"><span>🍽️</span>Comida</button>
         <button class="accion" data-ir="#/d/sintoma"><span>⚡</span>Síntoma</button>
         <button class="accion" data-ir="#/d/heces"><span>🚽</span>Heces</button>
+        <button class="accion" data-ir="#/d/voz"><span>🎤</span>Dictar</button>
       </div>
-      <button class="btn sec" data-ir="#/d/voz" style="width:100%;min-height:48px">🎤 Dictar comida y cómo te sentó</button>
-      ${informeHtml()}
+      ${infNuevo}
       <h2 class="sec">${esc(fechaLarga(state.dia))}<small>${delDia.length || ""}</small></h2>
+      ${estresHtml()}
       ${delDia.length ? `<div class="lista-dia">${delDia.map(tarjetaEntrada).join("")}</div>`
         : `<div class="empty" style="padding:28px 0">Nada apuntado este día.</div>`}
-      ${lugares}
-      ${pend.length ? `<div class="aviso aviso-pend"><b>Pendiente de clasificar (${pend.length}):</b> ${esc(pend.join(", "))}.
-        Lo que no está en la lista se revisa una vez a la semana y pasa a la lista de alimentos; desde entonces cuenta en tu historial.</div>` : ""}
+      ${pend.length ? `<details class="aviso aviso-pend"><summary><b>⏳ ${pend.length} pendiente${pend.length === 1 ? "" : "s"} de clasificar</b></summary>
+        <p style="margin:6px 0 0">${esc(pend.join(", "))}.</p><p style="margin:6px 0 0">Lo que no está en la lista se revisa una vez a la semana y pasa a la lista de alimentos; desde entonces cuenta en tu historial.</p></details>` : ""}
       ${!nube.clave && entradas().length ? `<div class="aviso"><span>El diario se guarda solo en este dispositivo. <a href="#/ajustes">Conéctalo a GitHub</a> para no perderlo.</span></div>` : ""}`;
+  }
+
+  // ---------- Estrés del día (un apunte «estres» por día, id estres-AAAA-MM-DD) ----------
+  const NIVEL_ESTRES = { 1: "Nada", 2: "Poco", 3: "Algo", 4: "Bastante", 5: "Mucho" };
+  const idEstres = k => "estres-" + k;
+  const estresDia = k => { const e = diario[idEstres(k)]; return e && !e.borrado ? e : null; };
+  function guardarEstres(k, nivel, nota) {
+    const d = deClaveDia(k); d.setHours(12, 0);
+    diario[idEstres(k)] = nivel
+      ? JSON.parse(JSON.stringify({ id: idEstres(k), mod: Date.now(), tipo: "estres", t: d.getTime(), estres: nivel, nota: (nota || "").trim() || undefined }))
+      : { id: idEstres(k), mod: Date.now(), borrado: true };
+    cambioDiario();
+  }
+  function estresHtml() {
+    const k = state.dia, e = estresDia(k), abierto = !!state.estresAbierto, nivel = e ? e.estres : 0;
+    const nota = state.estresNota != null ? state.estresNota : (e && e.nota) || "";
+    const resumen = nivel ? `<b>${NIVEL_ESTRES[nivel]}</b>${e.nota ? ` · ${esc(e.nota)}` : ""}` : "Sin marcar";
+    return `<div class="pliegue estres${abierto ? " abierto" : ""}">
+      <button type="button" class="pl-fila" id="estres-abrir" aria-expanded="${abierto}"><span class="pl-ico">🧠</span>
+        <span class="pl-tit">Estrés del día</span><span class="pl-val">${resumen}</span><span class="chev"></span></button>
+      ${abierto ? `<div class="pl-cuerpo"><div class="seg seg-5">${[1, 2, 3, 4, 5].map(n =>
+          `<button type="button" data-estres="${n}" aria-pressed="${nivel === n}">${NIVEL_ESTRES[n]}</button>`).join("")}</div>
+        <textarea id="estres-nota" class="inp" style="margin-top:10px;min-height:64px" placeholder="Opcional: qué lo causó (trabajo, dormí mal, viaje…)">${esc(nota)}</textarea>
+        <div class="form-botones" style="margin-top:10px">${nivel ? `<button type="button" class="btn sec" id="estres-quitar">Quitar</button>` : ""}
+          <button type="button" class="btn" id="estres-listo">Listo</button></div></div>` : ""}
+    </div>`;
+  }
+
+  // ---------- Informe: semanal de Claude + gráficas de más tiempo ----------
+  const PERIODOS = [{ d: 28, n: "4 semanas" }, { d: 91, n: "3 meses" }, { d: 0, n: "Todo" }];
+  const K_INF_VISTO = "fodmap.informeVisto";
+  const fCorta = d => d.toLocaleDateString("es-ES", { day: "numeric", month: "short" }).replace(".", "");
+  function datosPeriodo(diasAtras) {
+    const es = entradas(), fin = deClaveDia(hoy());
+    let ini;
+    if (diasAtras) { ini = deClaveDia(hoy()); ini.setDate(ini.getDate() - diasAtras + 1); }
+    else ini = deClaveDia(claveDia(Math.min(Date.now(), ...es.map(e => e.t))));
+    ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7)); // semanas completas, de lunes a domingo
+    const dias = {}, semanas = [];
+    for (const d = new Date(ini); d <= fin || semanas.length && semanas[semanas.length - 1].length < 7; d.setDate(d.getDate() + 1)) {
+      const k = claveDia(d), x = { k, fecha: new Date(d), sint: 0, apunt: false, estres: 0, futuro: k > hoy() };
+      dias[k] = x;
+      if (!semanas.length || semanas[semanas.length - 1].length === 7) semanas.push([]);
+      semanas[semanas.length - 1].push(x);
+    }
+    const tipos = {}, bristol = { estr: 0, normal: 0, diarr: 0 };
+    let episodios = 0, fuertes = 0;
+    for (const e of es) {
+      const x = dias[claveDia(e.t)]; if (!x) continue;
+      x.apunt = true;
+      if (e.tipo === "sintoma") {
+        episodios++;
+        for (const s of e.sintomas || []) {
+          x.sint = Math.max(x.sint, s.i);
+          const t = tipos[s.s] || (tipos[s.s] = { n: 0, f: 0 }); t.n++; if (s.i === 3) t.f++;
+          if (s.i === 3) fuertes++;
+        }
+      } else if (e.tipo === "heces" && e.bristol) bristol[BRISTOL[e.bristol - 1].g]++;
+      else if (e.tipo === "estres") x.estres = e.estres;
+    }
+    // Comidas del período seguidas de síntomas (mismo criterio que el historial)
+    const hs = historial(), desde = ini.getTime();
+    const comidas = es.filter(e => e.tipo === "comida" && e.t >= desde);
+    return { ini, dias, semanas, tipos, bristol, episodios, fuertes, comidas: comidas.length, comidasMal: comidas.filter(c => hs.conSint.has(c.id)).length };
+  }
+  const NIVEL_DIA = ["Sin síntomas", "Leves", "Moderados", "Fuertes"];
+  function calendarioHtml(p) {
+    return `<div class="cal" role="table" aria-label="Síntomas por día">
+      <div class="cal-fila cal-cab" role="row"><span></span>${DIAS.map(d => `<span role="columnheader">${d}</span>`).join("")}</div>
+      ${p.semanas.map(s => `<div class="cal-fila" role="row"><span class="cal-sem">${fCorta(s[0].fecha)}</span>${s.map(x => {
+        const cls = x.futuro ? "c-fut" : !x.apunt ? "c-vacio" : "c-" + x.sint;
+        const txt = `${fechaLarga(x.k)}: ${x.futuro ? "" : !x.apunt ? "nada apuntado" : NIVEL_DIA[x.sint].toLowerCase()}${x.estres ? ` · estrés ${NIVEL_ESTRES[x.estres].toLowerCase()}` : ""}`;
+        return `<button type="button" class="cal-dia ${cls}" ${x.futuro ? "disabled" : `data-irdia="${x.k}"`} title="${esc(txt)}" aria-label="${esc(txt)}">${x.fecha.getDate()}${x.estres >= 4 ? `<i class="cal-estres"></i>` : ""}</button>`;
+      }).join("")}</div>`).join("")}
+      <div class="cal-ley"><span><i class="c-0"></i>Sin síntomas</span><span><i class="c-1"></i>Leves</span><span><i class="c-2"></i>Moderados</span><span><i class="c-3"></i>Fuertes</span><span><i class="c-vacio"></i>Sin apuntes</span><span><i class="cal-estres-ley"></i>Mucho estrés</span></div>
+    </div>`;
+  }
+  // Barras verticales: una por semana (días con síntomas, de 0 a 7)
+  function barrasSemanas(p) {
+    const ss = p.semanas.filter(s => !s[0].futuro);
+    const cada = Math.ceil(ss.length / 7); // no más de ~7 etiquetas
+    return `<div class="barras" role="img" aria-label="Días con síntomas por semana">
+      ${ss.map((s, i) => {
+        const n = s.filter(x => x.sint).length, ap = s.filter(x => x.apunt).length;
+        return `<div class="barra" title="${esc(`Semana del ${fCorta(s[0].fecha)}: ${n} de ${ap} días apuntados con síntomas`)}">
+          <span class="b-val">${ss.length <= 13 || n ? n : ""}</span><span class="b-col"><i style="height:${n / 7 * 100}%"></i></span>
+          <span class="b-eti">${i % cada === 0 ? fCorta(s[0].fecha) : ""}</span></div>`;
+      }).join("")}</div>`;
+  }
+  // Barras horizontales con etiqueta y valor
+  const filaBarra = (nombre, v, max, texto, cls) => `<div class="hb"><span class="hb-n">${esc(nombre)}</span>
+    <span class="hb-col"><i class="${cls || ""}" style="width:${max ? Math.max(v / max * 100, v ? 2 : 0) : 0}%"></i></span><span class="hb-v">${esc(texto)}</span></div>`;
+  function listaVeredictos() {
+    const hs = historial(), mal = [], bien = [], vigilar = [];
+    const add = (clave, h, receta) => {
+      if (!h || !clave || clave.startsWith("l:")) return;
+      const vr = veredicto(h, receta ? null : clave);
+      const x = { clave, h, receta, vr, nombre: receta ? recPorId[clave].nombre : mayus(nombreClave(clave)) };
+      if (vr.v === "mal" || vr.v === "otro") mal.push(x);
+      else if (vr.v === "bien") bien.push(x);
+      else if (h.k >= 2 && h.k / h.n >= .5) vigilar.push(x);
+    };
+    for (const [k, h] of Object.entries(hs.al)) add(k, h, false);
+    for (const [id, h] of Object.entries(hs.re)) if (recPorId[id]) add(id, h, true);
+    const orden = (a, b) => (b.h.k / b.h.n - a.h.k / a.h.n) || b.h.n - a.h.n;
+    mal.sort(orden); vigilar.sort(orden); bien.sort((a, b) => b.h.n - a.h.n);
+    const fila = x => {
+      const ocultable = !x.receta && !/^[px]:/.test(x.clave) && !sientaMal.has(x.clave) && items.some(it => it.nombre === x.clave);
+      return `<li><div style="flex:1;min-width:0"><b>${puntoNivel(x.clave)}${esc(x.nombre)}</b>${x.receta ? ` <span class="note">(receta)</span>` : ""}
+        <div class="hist-fila">${etiquetaHist(x.h, x.receta, x.receta ? null : x.clave)}
+        ${ocultable && x.vr.v === "mal" ? `<button class="link" data-sientamal="${esc(x.clave)}">No me sienta bien</button>` : ""}</div></div></li>`;
+    };
+    return { mal, bien, vigilar, fila };
+  }
+  function vistaInforme() {
+    const per = PERIODOS.find(x => x.d === state.periodo) || PERIODOS[0];
+    const p = datosPeriodo(per.d);
+    const inf = leerInforme();
+    if (inf && inf.resumen) ls.set(K_INF_VISTO, firmaInforme(inf));
+    const diasAp = Object.values(p.dias).filter(x => x.apunt && !x.futuro);
+    const diasSint = diasAp.filter(x => x.sint).length;
+    // Estrés: % de días con síntomas según el estrés de ese día
+    const grupos = [{ n: "Nada o poco", f: e => e <= 2 }, { n: "Algo", f: e => e === 3 }, { n: "Bastante o mucho", f: e => e >= 4 }]
+      .map(g => { const ds = diasAp.filter(x => x.estres && g.f(x.estres)); return { ...g, d: ds.length, s: ds.filter(x => x.sint).length }; });
+    const diasEstres = grupos.reduce((a, g) => a + g.d, 0);
+    const tipos = Object.entries(p.tipos).sort((a, b) => b[1].n - a[1].n);
+    const maxTipo = tipos.length ? tipos[0][1].n : 0;
+    const totB = p.bristol.estr + p.bristol.normal + p.bristol.diarr;
+    const lu = historial().lu, cf = lu.casa, ff = lu.fuera;
+    const v = listaVeredictos();
+    const tarjeta = (titulo, sub, cuerpo) => `<section class="ajuste graf"><h3>${titulo}</h3>${sub ? `<p class="graf-sub">${sub}</p>` : ""}${cuerpo}</section>`;
+    const vacio = !entradas().some(e => e.tipo !== "estres");
+    return `
+      ${informeHtml(true) || `<div class="ajuste informe"><b>📋 Informe semanal</b><p class="ayuda" style="margin:6px 0 0">${nube.clave
+        ? "Cada lunes Claude repasa la semana anterior de tu diario y deja aquí un resumen con patrones y sugerencias."
+        : `El informe semanal necesita el diario guardado en GitHub. <a class="link" href="#/ajustes">Conéctalo en Ajustes</a>.`}</p></div>`}
+      <div class="chips periodos" style="margin-top:18px">${PERIODOS.map(x => `<button type="button" class="chip" data-periodo="${x.d}" aria-pressed="${x === per}">${x.n}</button>`).join("")}</div>
+      ${vacio ? `<div class="empty" style="padding:28px 0">Cuando apuntes comidas y síntomas en el Diario, aquí verás gráficas y lo que parece sentarte mal.</div>` : `
+      <div class="cifras">
+        <div><b>${diasSint}</b><span>de ${diasAp.length} días con síntomas</span></div>
+        <div><b>${p.episodios}</b><span>episodios${p.fuertes ? ` · ${p.fuertes} fuerte${p.fuertes === 1 ? "" : "s"}` : ""}</span></div>
+        <div><b>${p.comidas ? pct(p.comidasMal / p.comidas) : "—"}</b><span>de ${p.comidas} comidas con síntomas después</span></div>
+      </div>
+      ${p.semanas.length <= 14 ? tarjeta("Cada día", "Toca un día para verlo en el diario.", calendarioHtml(p)) : ""}
+      ${p.semanas.length > 1 ? tarjeta("Días con síntomas por semana", "De 0 a 7 días.", barrasSemanas(p)) : ""}
+      ${tarjeta("Qué síntomas", "Veces que apuntaste cada uno en el período.", tipos.length
+        ? tipos.map(([s, x]) => filaBarra((sintPorId[s] || { n: s }).n, x.n, maxTipo, `${x.n}${x.f ? ` · ${x.f} fuerte${x.f === 1 ? "" : "s"}` : ""}`)).join("")
+        : `<p class="ayuda">Ningún síntoma apuntado en este período.</p>`)}
+      ${tarjeta("Estrés y síntomas", "Porcentaje de días con síntomas según el estrés de ese día.", diasEstres >= 5
+        ? grupos.map(g => filaBarra(g.n, g.d ? g.s / g.d : 0, 1, g.d ? `${pct(g.s / g.d)} de ${g.d} día${g.d === 1 ? "" : "s"}` : "sin días", "i-estres")).join("")
+        : `<p class="ayuda">Marca el estrés en el Diario (botón «Estrés del día») unos cuantos días${diasEstres ? ` (llevas ${diasEstres})` : ""} y aquí verás si coincide con los síntomas.</p>`)}
+      ${totB ? tarjeta("Deposiciones", `${totB} apuntada${totB === 1 ? "" : "s"} (escala de Bristol).`, `<div class="pila">${["estr", "normal", "diarr"].filter(g => p.bristol[g]).map(g =>
+          `<i class="g-${g}" style="flex:${p.bristol[g]}" title="${GRUPO_BRISTOL[g]}: ${p.bristol[g]}"></i>`).join("")}</div>
+          <div class="pila-ley">${["estr", "normal", "diarr"].map(g => `<span><i class="g-${g}"></i>${GRUPO_BRISTOL[g]}: <b>${p.bristol[g]}</b></span>`).join("")}</div>`) : ""}
+      ${cf && ff && cf.n >= MIN_VECES && ff.n >= MIN_VECES ? tarjeta("En casa o fuera", "Con todo tu historial.",
+          filaBarra("🏠 En casa", cf.k / cf.n, 1, `${pct(cf.k / cf.n)} de ${cf.n}`) + filaBarra("🍴 Fuera", ff.k / ff.n, 1, `${pct(ff.k / ff.n)} de ${ff.n}`)) : ""}
+      <h2 class="sec">Lo que parece sentarte mal<small>${v.mal.length || ""}</small></h2>
+      <p class="sec-desc">Con todo tu historial: comidas seguidas de síntomas en las 8 h siguientes, comparando cuando lo tomas y cuando no.</p>
+      ${v.mal.length ? `<ul class="inf-lista">${v.mal.map(v.fila).join("")}</ul>`
+        : `<div class="aviso"><span>Aún nada claro. Hace falta haberlo comido al menos ${MIN_VECES} veces y que los síntomas salgan más con ello que sin ello.</span></div>`}
+      ${v.vigilar.length ? `<details class="grupo" style="margin-top:12px"><summary><span class="g-nombre">👀 Para vigilar (aún pocas veces)</span><span class="g-num">${v.vigilar.length}</span></summary>
+        <ul>${v.vigilar.map(v.fila).join("")}</ul></details>` : ""}
+      ${v.bien.length ? `<details class="grupo"><summary><span class="g-nombre">✓ Te sienta bien</span><span class="g-num">${v.bien.length}</span></summary>
+        <ul>${v.bien.map(v.fila).join("")}</ul></details>` : ""}`}`;
   }
 
   // ---------- Diario: apuntar o editar ----------
@@ -1434,7 +1670,7 @@
     if (!q) {
       const { frecuentes, ultimas } = sugerencias();
       let h = "";
-      if (ultimas.length) h += `<div class="lbl2">Repetir una comida anterior</div><div class="res-lista">${ultimas.map(e =>
+      if (ultimas.length && !b.items.length) h += `<div class="lbl2">Repetir una comida anterior</div><div class="res-lista">${ultimas.map(e =>
         `<button type="button" class="res" data-repetir="${e.id}"><span>↻</span><span>${esc(itemsDeEntrada(e).map(nombreItem).join(" · "))}
           <small>${esc((momPorId[e.momento] || { n: "" }).n)} · ${esc(fechaLarga(claveDia(e.t)))}</small></span></button>`).join("")}</div>`;
       if (frecuentes.length) h += `<div class="lbl2">Lo que más comes</div><div class="chips">${frecuentes.map(x =>
@@ -1521,9 +1757,19 @@
       ${elegidos.map(s => `<div class="intens"><span>${esc(s.n)}</span><div class="seg">${[1, 2, 3].map(i =>
         `<button type="button" data-int="${s.id}|${i}" aria-pressed="${b.sint[s.id] === i}">${INTENS[i]}</button>`).join("")}</div></div>`).join("")}`;
   }
+  // Sección plegable del formulario: una fila con su resumen; al tocarla se abre
+  const pliegue = (id, ico, titulo, resumen, cuerpo) => {
+    const ab = borrador.abiertas.has(id);
+    return `<div class="pliegue${ab ? " abierto" : ""}"><button type="button" class="pl-fila" data-pl="${id}" aria-expanded="${ab}">
+      <span class="pl-ico">${ico}</span><span class="pl-tit">${titulo}</span><span class="pl-val">${resumen}</span><span class="chev"></span></button>
+      ${ab ? `<div class="pl-cuerpo">${cuerpo}</div>` : ""}</div>`;
+  };
+  const resumenNota = b => b.nota.trim() ? esc(b.nota.trim().length > 34 ? b.nota.trim().slice(0, 32) + "…" : b.nota.trim()) : `<span class="opc">Opcional</span>`;
   function vistaForm() {
     const b = borrador;
     const campoHora = `<div class="campo"><label class="lbl" for="f-t">Cuándo</label><input type="datetime-local" id="f-t" class="inp" value="${b.t}"></div>`;
+    const nota = pliegue("nota", "📝", "Nota", resumenNota(b),
+      `<textarea id="f-nota" class="inp" placeholder="${b.tipo === "comida" ? "Cantidad, cómo estaba hecho…" : "Lo que quieras recordar"}">${esc(b.nota)}</textarea>`);
     let h = b.tipo === "comida" ? "" : campoHora;
     if (b.tipo === "comida") {
       h += b.vozAbierta ? `<div class="ajuste" style="margin-top:16px">
@@ -1531,9 +1777,9 @@
           <textarea id="f-voz" class="inp" placeholder="Ej.: He cenado huevos fritos con arroz y un poco de queso. A las dos horas, hinchazón fuerte.">${esc(b.voz || "")}</textarea>
           <div class="form-botones" style="margin-top:10px">${SR ? `<button type="button" class="btn sec" id="f-mic">🎤 Hablar</button>` : ""}
             <button type="button" class="btn" id="f-rellenar">Rellenar</button></div>
-          ${SR ? "" : `<p class="ayuda">Toca el micrófono de tu teclado para dictar.</p>`}</div>`
-        : `<button type="button" class="btn sec" id="f-voz-abrir" style="width:100%;margin-top:16px;white-space:normal">🎤 Dictar lo que has comido y cómo te sentó</button>`;
-      h += `<div class="campo"><div class="lbl">Momento</div><div class="chips">${MOMENTOS.map(m =>
+          ${SR ? "" : `<p class="ayuda">Toca el micrófono de tu teclado para dictar.</p>`}</div>` : "";
+      h += `<div class="campo"><div class="lbl lbl-fila">Momento${b.vozAbierta ? "" : `<button type="button" class="mini" id="f-voz-abrir">🎤 Dictar</button>`}</div>
+          <div class="chips">${MOMENTOS.map(m =>
           `<button type="button" class="chip" data-momento="${m.id}" aria-pressed="${b.momento === m.id}">${m.n}</button>`).join("")}</div>
           ${HORA_MOMENTO[b.momento] != null && !b.verHora
             ? (() => {
@@ -1543,29 +1789,31 @@
                   ${esLaDelMomento ? "" : `<button type="button" class="link" id="f-hora-momento">Poner las ${HORA_MOMENTO[b.momento]}:00</button> ·`}
                   <button type="button" class="link" id="f-cambiar-hora">Cambiar hora</button></p>`;
               })()
-            : `<p class="ayuda">${b.momento ? "" : "Elige el momento y pondré la hora aproximada, o deja la hora de ahora."}</p>`}</div>
+            : ""}</div>
         ${HORA_MOMENTO[b.momento] != null && !b.verHora ? "" : campoHora}
-        <div class="campo"><div class="lbl">Dónde <span class="opc">Opcional</span></div><div class="chips">${LUGARES.map(l =>
-          `<button type="button" class="chip" data-lugar="${l.id}" aria-pressed="${b.lugar === l.id}">${l.n}</button>`).join("")}</div></div>
         <div class="campo"><div class="lbl">Qué has comido</div>
           <ul class="sel" id="f-sel">${selHtml()}</ul>
           <input id="f-q" class="inp" type="search" placeholder="Busca una receta o un alimento…" value="${esc(b.q)}"
             autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
-          <div id="f-res">${resultadosHtml()}</div></div>
-        <div class="campo"><div class="lbl">¿Te sentó mal? <span class="opc">Opcional</span></div>${sintomasHtml()}
-          ${Object.keys(b.sint).length ? `<div class="lbl2">¿Cuándo empezó, más o menos?</div><div class="chips">${TRAS.map(t =>
+          <div id="f-res">${resultadosHtml()}</div></div>`;
+      const elegidos = SINTOMAS.filter(x => b.sint[x.id]);
+      const resSint = elegidos.length ? esc(elegidos.map(x => x.n + (b.sint[x.id] > 1 ? ` (${INTENS[b.sint[x.id]].toLowerCase()})` : "")).join(", ")) : `<span class="opc">No</span>`;
+      h += `<div class="pliegues">
+        ${pliegue("lugar", "📍", "Dónde", b.lugar ? lugarTexto[b.lugar] : `<span class="opc">Opcional</span>`,
+          `<div class="chips">${LUGARES.map(l => `<button type="button" class="chip" data-lugar="${l.id}" aria-pressed="${b.lugar === l.id}">${l.n}</button>`).join("")}</div>`)}
+        ${pliegue("sint", "⚡", "¿Te sentó mal?", resSint, `${sintomasHtml()}
+          ${elegidos.length ? `<div class="lbl2">¿Cuándo empezó, más o menos?</div><div class="chips">${TRAS.map(t =>
             `<button type="button" class="chip" data-tras="${t.id}" aria-pressed="${b.tras === t.id}">${t.n}</button>`).join("")}</div>` : ""}
-          <p class="ayuda">Si te notas algo más tarde, también puedes apuntarlo luego con el botón «Síntoma».</p></div>`;
+          <p class="ayuda">Si te notas algo más tarde, apúntalo luego con el botón «Síntoma».</p>`)}
+        ${nota}</div>`;
     } else if (b.tipo === "sintoma") {
-      h += `<div class="campo"><div class="lbl">Qué notas</div>${sintomasHtml()}</div>`;
+      h += `<div class="campo"><div class="lbl">Qué notas</div>${sintomasHtml()}</div><div class="pliegues">${nota}</div>`;
     } else {
       h += `<div class="campo"><div class="lbl">Cómo eran <span class="opc">(escala de Bristol)</span></div><div class="bristol">${BRISTOL.map(x =>
         `<button type="button" class="bri g-${x.g}" data-bristol="${x.n}" aria-pressed="${b.bristol === x.n}"><span class="bri-n">${x.n}</span>
-          <span><b>${esc(x.t)}</b><small>${GRUPO_BRISTOL[x.g]}</small></span></button>`).join("")}</div></div>`;
+          <span><b>${esc(x.t)}</b><small>${GRUPO_BRISTOL[x.g]}</small></span></button>`).join("")}</div></div><div class="pliegues">${nota}</div>`;
     }
-    h += `<div class="campo"><label class="lbl" for="f-nota">Nota <span class="opc">Opcional</span></label>
-        <textarea id="f-nota" class="inp" placeholder="${b.tipo === "comida" ? "Cantidad, dónde comiste, estrés…" : "Lo que quieras recordar"}">${esc(b.nota)}</textarea></div>
-      <div class="form-botones">
+    h += `<div class="form-botones">
         ${b.id ? `<button type="button" class="btn sec" id="f-borrar">Borrar</button>` : ""}
         <button type="button" class="btn" id="f-guardar">Guardar</button>
       </div>`;
@@ -1758,13 +2006,14 @@
     $("cabecera-det").hidden = !det;
     const ajustes = rt.tab === "ajustes", enDiario = rt.tab === "diario";
     $("volver").hidden = !det && !rt.form && !rt.editor;
-    $("q").hidden = !!rt.rec || ajustes || enDiario || !!rt.editor;
+    $("q").hidden = !!rt.rec || ajustes || enDiario || rt.tab === "informe" || !!rt.editor;
     $("sticky-title").hidden = !rt.rec && !rt.form && !rt.editor;
     if (rt.editor) $("cabecera-det").hidden = true;
     $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
-    document.querySelector(".sticky").hidden = ajustes || (enDiario && !rt.form);
+    document.querySelector(".sticky").hidden = ajustes || rt.tab === "informe" || (enDiario && !rt.form);
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
     if (!rt.form && escuchando) escuchando.stop();
+    if (!enDiario || rt.form) { state.estresAbierto = false; state.estresNota = null; }
 
     if (enDiario) {
       $("pie").innerHTML = `<p>Una comida cuenta «con síntomas» si los apuntas con ella o aparecen en las 8 horas siguientes.
@@ -1780,6 +2029,12 @@
         $("subtitulo").textContent = "Apunta lo que comes y cómo te sienta. Con el tiempo verás qué te sienta bien y qué no.";
         $("vista").innerHTML = vistaDiario();
       }
+    } else if (rt.tab === "informe") {
+      $("titulo").textContent = "Informe";
+      $("subtitulo").textContent = "Tu resumen semanal y cómo vas con más tiempo.";
+      $("pie").innerHTML = `<p>Coincidir no demuestra que algo sea la causa: los FODMAP se suman entre comidas y el estrés o el sueño también influyen.
+        Hacen falta al menos ${MIN_VECES} veces para sacar conclusiones. Es una pista para hablar con tu dietista.</p>`;
+      $("vista").innerHTML = vistaInforme();
     } else if (ajustes) {
       $("titulo").textContent = "Ajustes";
       $("subtitulo").textContent = nube.clave ? "Se guardan en este dispositivo y en tu GitHub privado." : "Se guardan solo en este dispositivo.";
@@ -1892,6 +2147,7 @@
   $("vista").addEventListener("keydown", e => { if (e.target.id === "e-q" && e.key === "Enter") e.target.blur(); });
 
   // ---------- Eventos del diario ----------
+  $("vista").addEventListener("input", e => { if (e.target.id === "estres-nota") state.estresNota = e.target.value; });
   $("vista").addEventListener("input", e => {
     if (!borrador) return;
     const id = e.target.id;
@@ -1907,10 +2163,30 @@
   $("vista").addEventListener("click", e => {
     const el = e.target.closest("button"); if (!el) return;
     const d = el.dataset, b = borrador;
-    if (d.dia) { state.dia = d.dia; render(); return; }
+    const cerrarEstres = () => { state.estresAbierto = false; state.estresNota = null; };
+    if (d.dia) { state.dia = d.dia; cerrarEstres(); render(); return; }
     if (d.semana) {
       const f = deClaveDia(state.dia); f.setDate(f.getDate() + 7 * Number(d.semana));
-      state.dia = claveDia(Math.min(f.getTime(), Date.now())); render(); return;
+      state.dia = claveDia(Math.min(f.getTime(), Date.now())); cerrarEstres(); render(); return;
+    }
+    if (d.irdia) { state.dia = d.irdia; cerrarEstres(); location.hash = "#/"; return; }
+    if (d.periodo != null) { state.periodo = Number(d.periodo); render(); return; }
+    if (el.id === "estres-abrir") { const ab = !state.estresAbierto; cerrarEstres(); state.estresAbierto = ab; render(); return; }
+    if (d.estres) {
+      const e = estresDia(state.dia), nota = state.estresNota != null ? state.estresNota : (e && e.nota) || "";
+      guardarEstres(state.dia, Number(d.estres), nota); render(); return;
+    }
+    if (el.id === "estres-listo") {
+      const e = estresDia(state.dia);
+      if (state.estresNota != null && state.estresNota.trim() && !e) return avisar("Elige primero cuánto estrés", null);
+      if (e && state.estresNota != null && state.estresNota.trim() !== (e.nota || "")) guardarEstres(state.dia, e.estres, state.estresNota);
+      cerrarEstres(); render(); return;
+    }
+    if (el.id === "estres-quitar") {
+      const antes = estresDia(state.dia), k = state.dia;
+      guardarEstres(k, 0); cerrarEstres(); render();
+      avisar("Estrés quitado", () => { guardarEstres(k, antes.estres, antes.nota); render(); });
+      return;
     }
     if (d.sientamal) {
       e.stopPropagation();
@@ -1943,6 +2219,7 @@
       b.items = itemsDeEntrada(prev); if (prev.momento && !b.momento) ponerMomento(b, prev.momento); render();
       avisar("Copiada. Cambia lo que sea distinto y guarda.", null);
     }
+    else if (d.pl) { b.abiertas.has(d.pl) ? b.abiertas.delete(d.pl) : b.abiertas.add(d.pl); render(); }
     else if (d.lugar) { b.lugar = b.lugar === d.lugar ? "" : d.lugar; render(); }
     else if (d.momento) { ponerMomento(b, b.momento === d.momento ? "" : d.momento); render(); }
     else if (el.id === "f-hora-momento") { ponerMomento(b, b.momento); render(); }
@@ -2016,7 +2293,7 @@
   });
   document.querySelector(".tabbar").addEventListener("click", e => {
     const t = e.target.closest(".tab"); if (!t) return;
-    const destino = { recetas: "#/recetas", ajustes: "#/ajustes", alimentos: "#/alimentos" }[t.dataset.tab] || "#/";
+    const destino = { recetas: "#/recetas", ajustes: "#/ajustes", alimentos: "#/alimentos", informe: "#/informe" }[t.dataset.tab] || "#/";
     if (location.hash === destino || (destino === "#/" && !location.hash)) window.scrollTo({ top: 0, behavior: "smooth" });
     else location.hash = destino;
   });
