@@ -235,6 +235,9 @@
   .inp{width:100%;font:inherit;font-size:1rem;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);
     background:var(--card);color:var(--ink);outline:none;min-height:48px}
   .inp:focus{border-color:var(--ink)}
+  input.inp{min-width:0;max-width:100%;display:block}
+  input[type="datetime-local"].inp{-webkit-appearance:none;appearance:none;text-align:left}
+  input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left}
   textarea.inp{min-height:84px;resize:vertical}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .sel{margin-bottom:8px;gap:6px}
@@ -1259,7 +1262,8 @@
     "poco poquito mucho mucha bastante hoy ayer esta este noche manana tarde mediodia comido cenado desayunado almorzado merendado " +
     "tomado bebido picado picoteado comi cene desayune almorce merende tome bebi comer cenar desayunar tomar plato racion trozo " +
     "vaso taza poquito dos tres cuatro cinco seis siete ocho nueve diez once doce media hora horas minutos rato despues antes luego " +
-    "enseguida momento siguiente dia otro sobre eso eran las hace casi mas menos tambien").split(" "));
+    "enseguida momento siguiente dia otro sobre eso eran las hace casi mas menos tambien fuera restaurante bar casa desayuno comida cena merienda almuerzo " +
+    "postre primero segundo entrante entrantes tapa tapas raciones comido cenamos comimos tomamos pedimos pedido").split(" "));
   const SINT_PAL = [
     [/hinchaz|hinchad|inflad|barriga (dura|llena)/, "hinchazon"], [/\bgases\b|\bpedos?\b|flatul|eructo/, "gases"],
     [/dolor|duele|dolia|molestia/, "dolor"], [/retortij|calambre|pinchazo/, "retortijones"],
@@ -1269,19 +1273,32 @@
   const NUM = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, media: .5 };
   const raiz = p => p.length > 4 ? p.replace(/(es|s)$/, "") : p;
   const COCCION = /^(frit[oa]s?|cocid[oa]s?|hervid[oa]s?|asad[oa]s?|plancha|horno|revuelt[oa]s?|crud[oa]s?|cocinad[oa]s?|saltead[oa]s?|vapor|tostad[oa]s?|rebozad[oa]s?|empanad[oa]s?|guisad[oa]s?|al|la|a)$/;
+  // Cortes: «chuletón de ternera», «filete de pollo», «lomo de cerdo» → el animal
+  const CORTES = /^(chuleton(es)?|chuletas?|filetes?|pechugas?|muslos?|contramuslos?|solomillos?|entrecots?|lomos?|costillas?|alitas?|carrilleras?|secreto|presa|rodajas?|trozos?|tacos?|tostadas?|bocadillos?|bocatas?|platos?|vasos?|tazas?|bol|cuencos?|latas?)$/;
   const PRODUCTOS = new Set(["tomate frito", "tomate frita"].map(norm));
   function buscarItem(frase) {
     const r = resolver(frase);
-    if (r && r.length === 1 && !EQ[norm(frase)]) return { k: "a", v: r[0] };
+    if (r && r.length === 1) return { k: "a", v: r[0] };
+    if (r && r.length > 1) return { k: "p", v: frase }; // plato ya clasificado: cuenta con sus ingredientes
     const rec = R.recetas.find(x => norm(x.nombre) === frase);
     if (rec) return { k: "r", v: rec.id };
-    const encaja = ps => items.filter(it => ps.every(p => it.q.includes(raiz(p)))).sort((a, b) => a.nombre.length - b.nombre.length)[0];
+    // Si encajan varios («queso» → feta, curado, fresco…) solo vale el que se llama exactamente así; si no, queda pendiente
+    const corta = n => norm(n.replace(/\s*\(.*\)\s*$/, "")).split(" ").map(raiz).join(" ");
+    const encaja = ps => {
+      const c = items.filter(it => ps.every(p => it.q.includes(raiz(p))));
+      const unicos = [...new Map(c.map(it => [it.nombre, it])).values()];
+      if (unicos.length === 1) return unicos[0];
+      return unicos.find(it => corta(it.nombre) === ps.map(raiz).join(" ")) || null;
+    };
     const ps = frase.split(" ");
     // «huevos fritos», «pollo a la plancha» → el alimento; pero «tomate frito» es otro producto (salsa) y queda pendiente
     const coccion = ps.slice(1).every(p => COCCION.test(p));
-    const it = encaja(ps) || (coccion && !PRODUCTOS.has(frase) ? encaja([ps[0]]) : null);
+    const sinCorte = ps.filter(p => !CORTES.test(p) && !COCCION.test(p));
+    const it = encaja(ps) || (coccion && !PRODUCTOS.has(frase) ? encaja([ps[0]]) : null)
+      || (CORTES.test(ps[0]) && sinCorte.length ? encaja(sinCorte) : null);
     return it ? { k: "a", v: it.nombre } : null;
   }
+  const MULTI = [...porNombre.entries()].filter(([k]) => k.includes(" ")).sort((a, b) => b[0].length - a[0].length);
   function interpretar(texto) {
     const t = norm(texto);
     const res = { items: [], sint: {}, tras: null, momento: null };
@@ -1297,15 +1314,23 @@
     else if (/al rato/.test(t)) res.tras = "1-3";
     const fuerza = s => /fuerte|much|fatal|horribl|tremend|fatalisim|insoportabl/.test(s) ? 3 : /leve|poco|algo|liger|un pelin/.test(s) ? 1 : 0;
     const general = fuerza(t) || 2;
-    const trozos = t.split(/[,.;:]|\by\b|\be\b|\bcon\b|\bademas\b|\bluego\b|\bdespues\b|\bpero\b|\bmas\b/).map(s => s.trim()).filter(Boolean);
+    // Primero, nombres de la lista con varias palabras que aparezcan tal cual («café con leche sin lactosa»)
+    let resto = " " + t.replace(/[,.;:]/g, " , ") + " ";
+    for (const [k, v] of MULTI) if (resto.includes(" " + k + " ")) {
+      res.items.push({ k: "a", v }); resto = resto.split(" " + k + " ").join(" , ");
+    }
+    const trozos = resto.split(/[,.;:]|\by\b|\be\b|\bcon\b|\bademas\b|\bluego\b|\bdespues\b|\bpero\b|\bmas\b/).map(s => s.trim()).filter(Boolean);
     for (const tr of trozos) {
       const ss = SINT_PAL.filter(([re]) => re.test(tr));
       if (ss.length) { ss.forEach(([, id]) => res.sint[id] = fuerza(tr) || general); continue; }
       if (/sentad|sento|senti|siento|encontrad|note|noto|notado|fatal|bien|regular|mal\b/.test(tr)) continue;
       const frase = tr.split(/\s+/).filter(p => p && !RELLENO.has(p) && !/^\d+$/.test(p)).join(" ");
-      if (frase.length < 3) continue;
+      if (frase.length < 3 || frase.split(" ").every(p => CORTES.test(p) || COCCION.test(p))) continue;
       const it = buscarItem(frase);
-      res.items.push(it || { k: "p", v: frase });
+      const prev = res.items[res.items.length - 1];
+      // «croquetas de jamón y queso»: una palabra suelta tras algo sin clasificar es parte de ese plato
+      if (!it && prev && prev.k === "p" && !frase.includes(" ") && !items.some(x => x.q.includes(raiz(frase)))) prev.v += " y " + frase;
+      else res.items.push(it || { k: "p", v: frase });
     }
     return res;
   }
@@ -1333,9 +1358,20 @@
     rec.lang = "es-ES"; rec.interimResults = true; rec.continuous = true;
     const base = borrador.voz ? borrador.voz.trim() + " " : "";
     rec.onresult = ev => {
-      let txt = "";
-      for (const r of ev.results) txt += r[0].transcript;
-      borrador.voz = base + txt;
+      // Safari (iPhone) da trozos sin espacios, a veces acumulados o repetidos: se juntan con comas (pausa = separador)
+      const partes = [];
+      for (const r of ev.results) {
+        const t = r[0].transcript.trim();
+        if (!t) continue;
+        const ult = partes[partes.length - 1];
+        if (ult && t.toLowerCase().startsWith(ult.toLowerCase())) {
+          const resto = t.slice(ult.length).trim();
+          if (resto) partes[partes.length - 1] = ult + ", " + resto;
+        }
+        else if (ult && ult.toLowerCase().endsWith(t.toLowerCase())) continue;
+        else partes.push(t);
+      }
+      borrador.voz = base + partes.join(", ");
       const ta = $("f-voz"); if (ta) ta.value = borrador.voz;
     };
     const fin = () => { escuchando = null; const bt = $("f-mic"); if (bt) { bt.textContent = "🎤 Hablar"; bt.classList.remove("grabando"); } };

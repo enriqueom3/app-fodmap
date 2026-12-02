@@ -6,4 +6,22 @@
 // Valor: nombre EXACTO de alimentos.js, o lista de nombres (para platos o productos con
 // varios ingredientes). Lista vacía [] = revisado, pero sin datos FODMAP para clasificarlo.
 window.EQUIVALENCIAS = {
+  // Palabras de todos los días (puestas a mano al crear el diario)
+  "aceite": "Todos los aceites vegetales",
+  "aceite oliva": "Todos los aceites vegetales",
+  "aceite de oliva": "Todos los aceites vegetales",
+  "aove": "Todos los aceites vegetales",
+  "aceite girasol": "Todos los aceites vegetales",
+  "aceite de girasol": "Todos los aceites vegetales",
+  "cafe": "Café solo",
+  "cafe solo": "Café solo",
+  "cafe con leche": "Café con leche de vaca (p. ej. capuchino)",
+  "leche sin lactosa": "Productos sin lactosa (p. ej. leche, yogur, quark)",
+  "yogur sin lactosa": "Productos sin lactosa (p. ej. leche, yogur, quark)",
+  "agua": "Agua (del grifo o mineral)",
+  "azucar": "Azúcar blanco, moreno y de caña",
+  "vino": "Vino (tinto y blanco)",
+  "patatas fritas": ["Patatas", "Todos los aceites vegetales"],
+  "patata frita": ["Patatas", "Todos los aceites vegetales"],
+  "patatas fritas de bolsa": "Patatas fritas de bolsa (solo con sal)",
 };
