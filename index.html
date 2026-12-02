@@ -281,6 +281,13 @@
   .hist-fila .link{font-size:.8rem;margin-top:6px;color:var(--muted)}
   .btn.grabando{background:var(--alto);border-color:var(--alto);color:#fff}
   .aviso-pend{display:block}
+  .informe{border-left:4px solid var(--ink);margin-top:14px}
+  .inf-mas{margin-top:10px}
+  .inf-mas summary{list-style:none;cursor:pointer;font-size:.9rem;min-height:32px;display:flex;align-items:center}
+  .inf-mas summary::-webkit-details-marker{display:none}
+  .inf-cifras{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:.86rem;color:var(--muted)}
+  .inf-cifras b{color:var(--ink)}
+  .inf-lista li{background:var(--bg)}
   .aviso-pend b{color:var(--ink)}
 </style>
 </head>
@@ -500,6 +507,40 @@
     nube.trabajando = false;
     pintarSiAjustes();
     sincronizarDiario();
+    traerInforme();
+  }
+  // Informe semanal (lo escribe la rutina de Claude cada lunes en el repo privado)
+  const K_INF = "fodmap.informe";
+  let ultimoInforme = 0;
+  async function traerInforme() {
+    if (!nube.clave || !navigator.onLine || Date.now() - ultimoInforme < 10 * 60e3) return;
+    ultimoInforme = Date.now();
+    try {
+      const r = await llamarApi("GET", null, nube.clave, "informe");
+      if (r.status !== 200) return;
+      const nuevo = r.data ? JSON.stringify(r.data) : null;
+      if (nuevo !== ls.get(K_INF)) { ls.set(K_INF, nuevo); repintar(); }
+    } catch {}
+  }
+  function informeHtml() {
+    let inf; try { inf = JSON.parse(ls.get(K_INF) || "null"); } catch {}
+    if (!inf || !inf.resumen) return "";
+    const f = k => k ? deClaveDia(k).toLocaleDateString("es-ES", { day: "numeric", month: "short" }) : "";
+    const sem = inf.semana ? `semana del ${f(inf.semana.desde)} al ${f(inf.semana.hasta)}` : "última semana";
+    const conf = { alta: "h-mal", media: "", baja: "" };
+    const pat = inf.patrones || [], sug = inf.sugerencias || [], cif = inf.cifras || [];
+    return `<div class="ajuste informe">
+      <b>📋 Informe semanal</b><div class="sub" style="color:var(--muted);font-size:.84rem">${esc(sem)}</div>
+      <p style="margin:8px 0 0">${esc(inf.resumen)}</p>
+      ${pat.length || sug.length || cif.length ? `<details class="inf-mas"><summary class="link">Ver patrones y sugerencias</summary>
+        ${cif.length ? `<div class="inf-cifras">${cif.map(c => `<span><b>${esc(c.v)}</b> ${esc(c.n)}</span>`).join("")}</div>` : ""}
+        ${pat.length ? `<div class="lbl2">Patrones</div><ul class="inf-lista">${pat.map(x => `<li><div><b>${esc(x.titulo)}</b>
+          ${x.confianza ? `<span class="hist ${conf[x.confianza] || ""}">Confianza ${esc(x.confianza)}</span>` : ""}
+          <div class="note">${esc(x.detalle || "")}</div></div></li>`).join("")}</ul>` : ""}
+        ${sug.length ? `<div class="lbl2">Para esta semana</div><ul class="inf-lista">${sug.map(x => `<li><div>${esc(x)}</div></li>`).join("")}</ul>` : ""}
+        ${inf.aviso ? `<p class="ayuda">${esc(inf.aviso)}</p>` : ""}
+      </details>` : ""}
+    </div>`;
   }
   // Repinta salvo si se está rellenando un apunte del diario (no queremos perder el foco)
   const repintar = () => { if (!ruta().form) render(); };
@@ -572,7 +613,7 @@
   }
   function desconectar() {
     nube.clave = null; nube.error = "";
-    [K_PASS, K_PEND, K_ULT, K_DPEND].forEach(k => ls.set(k, null));
+    [K_PASS, K_PEND, K_ULT, K_DPEND, K_INF].forEach(k => ls.set(k, null));
     render();
     avisar("Este dispositivo ya no guarda en GitHub", null);
   }
@@ -1067,6 +1108,7 @@
         <button class="accion" data-ir="#/d/heces"><span>🚽</span>Heces</button>
       </div>
       <button class="btn sec" data-ir="#/d/voz" style="width:100%;min-height:48px">🎤 Dictar comida y cómo te sentó</button>
+      ${informeHtml()}
       <h2 class="sec">${esc(fechaLarga(state.dia))}<small>${delDia.length || ""}</small></h2>
       ${delDia.length ? `<div class="lista-dia">${delDia.map(tarjetaEntrada).join("")}</div>`
         : `<div class="empty" style="padding:28px 0">Nada apuntado este día.</div>`}

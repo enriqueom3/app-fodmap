@@ -148,6 +148,13 @@ alimentos** (semáforo verde / amarillo / rojo).
   (texto escrito → nombre(s) exactos; `[]` = revisado sin datos). Después:
   comprobador, subir `VERSION` de `sw.js`, commit y push.
 
+- **Informe semanal**: la misma rutina analiza la semana anterior y escribe
+  `informe.json` (y una copia en `informes/AAAA-MM-DD.json`) en el repo
+  PRIVADO; es lo único que escribe allí. `api/informe.js` lo lee y el Diario
+  lo muestra arriba. Formato: `{ semana: {desde, hasta}, creado, resumen,
+  cifras: [{n, v}], patrones: [{titulo, detalle, confianza: baja|media|alta}],
+  sugerencias: [texto], aviso }`. Nunca va al repo público.
+
 ## Pendiente de decidir
 
 - Para quién es (uso personal o producto público). La lista de datos viene
