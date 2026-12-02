@@ -281,6 +281,13 @@
   .hist-fila .link{font-size:.8rem;margin-top:6px;color:var(--muted)}
   .btn.grabando{background:var(--alto);border-color:var(--alto);color:#fff}
   .aviso-pend{display:block}
+  .ed-fila{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+  .ing-ed{align-items:center;padding:6px 6px 6px 12px;flex-wrap:wrap}
+  .ing-ed > div{flex:1;min-width:0}
+  .ing-ed .inp{min-height:40px;padding:8px 10px;font-size:.95rem}
+  .ing-ed small{display:block;color:var(--muted);font-size:.78rem;margin:3px 2px 0}
+  .sel li.ing-ed > .dot{flex:none;width:10px;height:10px;margin:0}
+  .txt-alto{color:var(--alto)!important;font-weight:600}
   .tag-diario{color:var(--ink);background:var(--line)}
   .informe{border-left:4px solid var(--ink);margin-top:14px}
   .inf-mas{margin-top:10px}
@@ -391,9 +398,17 @@
   const tipoPorId = Object.fromEntries(R.tipos.map(t => [t.id, t]));
   const recPorId = Object.fromEntries(R.recetas.map(r => [r.id, r]));
   for (const r of R.recetas) r.q = norm(r.nombre + " " + r.ingredientes.map(i => i.t).join(" "));
+  const BASE = R.recetas.slice(); // recetas de la app (las tuyas se mezclan en montarRecetas)
+  const TUYAS = { tuya: "✎ Tuya", version: "✎ Tu versión" };
+  const imgReceta = r => r.origen === "tuya" ? `img/recetas/_tuya-${r.tipo}.svg` : `img/recetas/${r.id}.svg`;
   // Nivel de un ingrediente: el mejor nivel en que aparece en la lista (la nota explica la ración)
   const nivelIng = i => {
+    if (i.lleva && i.lleva.includes("ajo-cebolla")) return "alto";
     if (i.n) return i.n;
+    if (i.p) { // escrito a mano en una receta tuya: el peor de lo que lleva, o "" si está pendiente
+      const ns = resolver(i.p) || [], ls = ns.map(n => nivelIng({ a: n }));
+      return ["alto", "poco", "bajo"].find(l => ls.includes(l)) || "";
+    }
     if (!i.a || !nivelesDe[i.a]) return "";
     const s = nivelesDe[i.a];
     return s.has("bajo") ? "bajo" : s.has("poco") ? "poco" : "alto";
@@ -509,6 +524,7 @@
     nube.trabajando = false;
     pintarSiAjustes();
     sincronizarDiario();
+    mis.sincronizar();
     traerInforme();
   }
   // Informe semanal (lo escribe la rutina de Claude cada lunes en el repo privado)
@@ -544,8 +560,64 @@
       </details>` : ""}
     </div>`;
   }
-  // Repinta salvo si se está rellenando un apunte del diario (no queremos perder el foco)
-  const repintar = () => { if (!ruta().form) render(); };
+  // Repinta salvo si se está rellenando un apunte del diario o una receta (no queremos perder el foco)
+  const repintar = () => { const r = ruta(); if (!r.form && !r.editor) render(); };
+
+  // ---------- Recetas tuyas: recetas.json del repo privado, mismo sistema que el diario ----------
+  function crearColeccion(archivo, kLocal, kPend, alCambiarRemoto) {
+    const c = { datos: {}, cambios: 0, subiendo: false, temp: null };
+    try { c.datos = JSON.parse(ls.get(kLocal) || "{}") || {}; } catch { c.datos = {}; }
+    const guardar = () => ls.set(kLocal, JSON.stringify(c.datos));
+    const juntar = remoto => {
+      const antes = JSON.stringify(c.datos);
+      c.datos = juntarDiario(c.datos, remoto);
+      if (JSON.stringify(c.datos) !== antes) { guardar(); alCambiarRemoto(); }
+    };
+    c.cambio = () => {
+      guardar(); c.cambios++;
+      if (!nube.clave) return;
+      ls.set(kPend, "1"); clearTimeout(c.temp); c.temp = setTimeout(c.subir, 800);
+    };
+    c.subir = async () => {
+      if (!nube.clave || !navigator.onLine || c.subiendo) return;
+      c.subiendo = true;
+      const version = c.cambios;
+      try {
+        const r = await llamarApi("PUT", { entradas: c.datos }, nube.clave, archivo);
+        if (r.status === 200 && r.data) { juntar(r.data.entradas); if (c.cambios === version) ls.set(kPend, null); }
+      } catch {}
+      c.subiendo = false;
+      if (ls.get(kPend)) { clearTimeout(c.temp); c.temp = setTimeout(c.subir, c.cambios === version ? 15000 : 800); }
+    };
+    c.sincronizar = async () => {
+      if (!nube.clave || !navigator.onLine || c.subiendo) return;
+      try {
+        const r = await llamarApi("GET", null, nube.clave, archivo);
+        if (r.status !== 200) return;
+        const remoto = (r.data && r.data.entradas) || {};
+        juntar(remoto);
+        const falta = Object.values(c.datos).some(e => !remoto[e.id] || (e.mod || 0) > (remoto[e.id].mod || 0));
+        if (falta || ls.get(kPend)) { ls.set(kPend, "1"); c.subir(); }
+      } catch {}
+    };
+    return c;
+  }
+  const K_RPEND = "fodmap.recetasPendiente";
+  const mis = crearColeccion("recetas", "fodmap.misRecetas", K_RPEND, () => { montarRecetas(); repintar(); });
+  // Junta las recetas de la app con las tuyas: las nuevas primero; tu versión sustituye a la original
+  function montarRecetas() {
+    const propias = Object.values(mis.datos).filter(r => !r.borrado && r.nombre && r.tipo);
+    const version = new Map(propias.filter(r => r.deApp).map(r => [r.id, { ...r, origen: "version" }]));
+    const nuevas = propias.filter(r => !r.deApp).sort((a, b) => (b.mod || 0) - (a.mod || 0)).map(r => ({ ...r, origen: "tuya" }));
+    R.recetas = [...nuevas, ...BASE.map(b => version.get(b.id) || b)];
+    for (const k of Object.keys(recPorId)) delete recPorId[k];
+    for (const r of R.recetas) {
+      r.ingredientes = r.ingredientes || []; r.pasos = r.pasos || []; r.tiempo = r.tiempo || "";
+      r.q = norm(r.nombre + " " + r.ingredientes.map(i => i.t).join(" "));
+      recPorId[r.id] = r;
+    }
+    cacheAdapt.clear(); cacheHist = null;
+  }
 
   // ---------- Diario: se guarda en el móvil y, si está conectado, en diario.json del repo privado ----------
   const K_DIARIO = "fodmap.diario", K_DPEND = "fodmap.diarioPendiente";
@@ -609,13 +681,14 @@
       if (r.data) { aplicarRemoto(r.data); ls.set(K_ULT, String(Date.now())); }
       else { ls.set(K_ACT, String(Date.now())); await subir(); }
       sincronizarDiario(); // junta el diario de este dispositivo con el de GitHub
+      mis.sincronizar();
       render();
       avisar(r.data ? "Conectado: ajustes traídos de GitHub" : "Conectado: ajustes guardados en GitHub", null);
     } catch { nube.trabajando = false; nube.error = textoError(0); pintarSiAjustes(); }
   }
   function desconectar() {
     nube.clave = null; nube.error = "";
-    [K_PASS, K_PEND, K_ULT, K_DPEND, K_INF].forEach(k => ls.set(k, null));
+    [K_PASS, K_PEND, K_ULT, K_DPEND, K_INF, K_RPEND].forEach(k => ls.set(k, null));
     render();
     avisar("Este dispositivo ya no guarda en GitHub", null);
   }
@@ -661,6 +734,7 @@
     let m;
     if ((m = h.match(/^#\/c\/([\w-]+)/)) && catPorId[m[1]]) return { tab: "alimentos", cat: catPorId[m[1]] };
     if ((m = h.match(/^#\/r\/([\w-]+)/)) && recPorId[m[1]]) return { tab: "recetas", rec: recPorId[m[1]] };
+    if ((m = h.match(/^#\/re\/([\w-]+)/)) && (m[1] === "nueva" || recPorId[m[1]])) return { tab: "recetas", editor: m[1] };
     if (h.startsWith("#/d/voz")) return { tab: "diario", form: "comida", voz: true };
     if ((m = h.match(/^#\/d\/(comida|sintoma|heces)(?:\/([\w-]+))?/))) return { tab: "diario", form: m[1], receta: recPorId[m[2]] ? m[2] : null };
     if ((m = h.match(/^#\/d\/e\/([\w-]+)/)) && diario[m[1]] && !diario[m[1]].borrado) return { tab: "diario", form: diario[m[1]].tipo, editar: m[1] };
@@ -683,6 +757,16 @@
     { id: "merienda", n: "Merienda" }, { id: "cena", n: "Cena" }, { id: "picoteo", n: "Picoteo" }
   ];
   const momPorId = Object.fromEntries(MOMENTOS.map(m => [m.id, m]));
+  // Lo que lleva un alimento procesado según su etiqueta (fiambres, salsas, pan…)
+  const LLEVA = [{ id: "gluten", n: "Gluten" }, { id: "lactosa", n: "Lactosa" }, { id: "huevo", n: "Huevo" }, { id: "ajo-cebolla", n: "Ajo o cebolla" }];
+  const llevaPorId = Object.fromEntries(LLEVA.map(l => [l.id, l]));
+  const textoLleva = ls => ls && ls.length ? "Lleva " + ls.map(l => llevaPorId[l].n.toLowerCase()).join(", ") : "";
+  // Lo último que marcaste para ese producto (para no repetirlo cada vez)
+  function llevaRecordado(clave) {
+    let mejor = null;
+    for (const e of Object.values(diario)) if (!e.borrado && e.lleva && e.lleva[clave] && (!mejor || e.t > mejor.t)) mejor = e;
+    return mejor ? mejor.lleva[clave].slice() : [];
+  }
   const LUGARES = [{ id: "casa", n: "🏠 En casa" }, { id: "fuera", n: "🍴 Fuera / restaurante" }];
   const lugarTexto = { casa: "En casa", fuera: "Fuera" };
   // Hora aproximada de cada momento (el picoteo no tiene: se queda la hora de ahora)
@@ -730,6 +814,7 @@
   function pendientes() {
     const m = new Map();
     for (const e of entradas()) if (e.tipo === "comida") for (const p of e.propios || []) if (!resolver(p)) m.set(norm(p.trim()), p.trim());
+    for (const r of Object.values(mis.datos)) if (!r.borrado) for (const i of r.ingredientes || []) if (i.p && !resolver(i.p)) m.set(norm(i.p.trim()), i.p.trim());
     return [...m.values()].sort((a, b) => a.localeCompare(b, "es"));
   }
 
@@ -752,9 +837,11 @@
       const mal = conSint.has(c.id), set = alimentosDe(c, true);
       (c.recetas || []).filter(id => recPorId[id]).forEach(id => set.add("r:" + id));
       if (c.lugar) set.add("l:" + c.lugar);
+      Object.values(c.lleva || {}).forEach(ls => ls.forEach(l => set.add("x:" + l)));
+      for (const id of c.recetas || []) (recPorId[id] ? recPorId[id].ingredientes : []).forEach(i => (i.lleva || []).forEach(l => set.add("x:" + l)));
       sumar(al, "", mal); // total de comidas (para comparar «con» y «sin» cada alimento)
       for (const id of c.recetas || []) if (recPorId[id]) sumar(re, id, mal);
-      set.forEach(n => /^[rl]:/.test(n) || sumar(al, n, mal));
+      set.forEach(n => /^[rlx]:/.test(n) ? n.startsWith("x:") && sumar(al, n, mal) : sumar(al, n, mal));
       if (c.lugar) sumar(lu, c.lugar, mal);
       lista.push({ set, mal });
     }
@@ -777,14 +864,17 @@
     mejor = mejor.filter(y => !y.startsWith("r:"));
     return hs.culpa[clave] = mejor.length ? mejor : null;
   }
-  const nombreClave = k => k === "l:fuera" ? "comer fuera" : k === "l:casa" ? "comer en casa" : k.startsWith("r:") ? (recPorId[k.slice(2)] || {}).nombre || k : k.startsWith("p:") ? k.slice(2) : corto(k).toLowerCase();
+  const nombreClave = k => k.startsWith("x:") ? (llevaPorId[k.slice(2)] || { n: k }).n.toLowerCase() : k === "l:fuera" ? "comer fuera" : k === "l:casa" ? "comer en casa" : k.startsWith("r:") ? (recPorId[k.slice(2)] || {}).nombre || k : k.startsWith("p:") ? k.slice(2) : corto(k).toLowerCase();
   // Lo que se comió de verdad: ingredientes de las recetas (menos los quitados ese día) + sueltos + propios ya clasificados
   // (conPendientes: lo aún sin clasificar entra como "p:texto", para poder señalarlo como posible culpable)
   function alimentosDe(c, conPendientes) {
     const nombres = new Set(), sin = new Set(c.sin || []);
     for (const id of c.recetas || []) {
       const r = recPorId[id]; if (!r) continue;
-      r.ingredientes.forEach(i => i.a && !sin.has(id + "|" + i.a) && nombres.add(i.a));
+      r.ingredientes.forEach(i => {
+        if (i.a) { if (!sin.has(id + "|" + i.a)) nombres.add(i.a); }
+        else if (i.p) (resolver(i.p) || []).forEach(n => nombres.add(n));
+      });
     }
     (c.alimentos || []).forEach(n => nombres.add(n));
     (c.propios || []).forEach(p => {
@@ -961,25 +1051,37 @@
     const res = candidatas.filter(r => !recetaOculta(r));
     const nOc = candidatas.length - res.length;
     const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque su base no te gusta${sientaMal.size ? ", no te sienta bien" : ""}${lactosa ? " o lleva lactosa" : ""}.`);
-    if (!res.length) return `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>` + aviso;
+    const nueva = palabras.length ? "" : `<button class="btn sec" data-ir="#/re/nueva" style="width:100%;margin:8px 0 2px">＋ Nueva receta</button>`;
+    if (!res.length) return nueva + `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>` + aviso;
     const tarjeta = r => `<button class="tile" data-ir="#/r/${r.id}" style="--tile:${tipoPorId[r.tipo].color}">
-        <div class="art"><img src="img/recetas/${r.id}.svg" alt=""></div>
+        <div class="art"><img src="${imgReceta(r)}" alt=""></div>
         <div class="tile-body">
           <div class="tile-name">${esc(r.nombre)}</div>
-          <div class="tile-meta">${r.raciones} ración${r.raciones === 1 ? "" : "es"} · ${esc(r.tiempo)}</div>
+          <div class="tile-meta">${r.raciones} ${r.raciones === 1 ? "ración" : "raciones"} · ${esc(r.tiempo)}</div>
           ${adaptar(r).cambios.length ? `<div class="adapt-tag">✎ ${adaptar(r).cambios.every(c => c.motivo === "lleva lactosa") ? "Adaptada sin lactosa" : "Adaptada para ti"}</div>` : ""}
           ${r.origen === "diario" ? `<div class="adapt-tag tag-diario">📓 De tu diario</div>` : ""}
+          ${TUYAS[r.origen] ? `<div class="adapt-tag tag-diario">${TUYAS[r.origen]}</div>` : ""}
           ${etiquetaHist(historial().re[r.id], true, "r:" + r.id)}
         </div>
       </button>`;
     // Sin filtros: agrupadas por tipo. Con filtro o búsqueda: rejilla única.
     if (!state.tipo && !palabras.length) {
-      return R.tipos.map(t => {
+      return nueva + R.tipos.map(t => {
         const del = res.filter(r => r.tipo === t.id);
         return del.length ? `<h2 class="sec">${esc(t.nombre)}<small>${del.length}</small></h2><div class="grid">${del.map(tarjeta).join("")}</div>` : "";
       }).join("") + aviso;
     }
     return `<div class="count">${res.length} receta${res.length === 1 ? "" : "s"}</div><div class="grid">${res.map(tarjeta).join("")}</div>` + aviso;
+  }
+
+  // Cabecera de la ficha: las de la app están revisadas; las tuyas se comprueban al vuelo
+  function estadoReceta(r) {
+    if (!TUYAS[r.origen]) return `<div class="ok">✓ Cada ingrediente revisado con la lista de alimentos</div>`;
+    const altos = r.ingredientes.filter(i => nivelIng(i) === "alto");
+    const pend = r.ingredientes.filter(i => i.p && !resolver(i.p));
+    if (altos.length) return `<div class="callout"><b>Ojo: no es baja en FODMAP</b>Lleva ${esc(altos.map(i => i.t).join(", "))}, alto en FODMAP.</div>`;
+    if (pend.length) return `<div class="ok" style="background:var(--poco-bg);color:var(--poco)">Pendiente de clasificar: ${esc(pend.map(i => i.t).join(", "))}</div>`;
+    return `<div class="ok">✓ Todos los ingredientes están en la lista y ninguno es alto</div>`;
   }
 
   function vistaReceta(r) {
@@ -1001,7 +1103,7 @@
       </li>`;
       return `<li>
         ${punto(n)}
-        <div><div>${esc(i.t)}</div>${i.nota ? `<div class="note">${esc(i.nota)}</div>` : ""}</div>
+        <div><div>${esc(i.t)}</div>${i.nota ? `<div class="note">${esc(i.nota)}</div>` : ""}${i.lleva && i.lleva.length ? `<div class="note${i.lleva.includes("ajo-cebolla") ? " txt-alto" : ""}">${esc(textoLleva(i.lleva))}</div>` : ""}</div>
         ${n === "poco" ? `<span class="badge b-poco">Poca cantidad</span>` : lactosa && i.a && LAC[i.a] === "poca" ? `<span class="badge b-lac-poca">Muy poca lactosa</span>` : ""}
       </li>`;
     }).join("");
@@ -1012,21 +1114,126 @@
     const porqueOculta = ad.porque === "lleva lactosa" ? "que lleva lactosa" : `que has marcado que ${ad.porque}`;
     const h = historial().re[r.id];
     return `
-      <div class="ok">✓ Cada ingrediente revisado con la lista de alimentos</div>
+      ${estadoReceta(r)}
       <div class="hist-fila">${etiquetaHist(h, true, "r:" + r.id)}</div>
-      <div class="form-botones" style="margin-top:12px"><button class="btn" data-ir="#/d/comida/${r.id}">＋ La he comido: apuntar en el diario</button></div>
+      <div class="form-botones" style="margin-top:12px"><button class="btn" data-ir="#/d/comida/${r.id}">＋ La he comido</button>
+        <button class="btn sec" data-ir="#/re/${r.id}">✎ Editar</button></div>
       ${ad.oculta ? `<div class="callout"><b>${titOculta}</b>Su base es ${esc(ad.motivo.toLowerCase())}, ${porqueOculta}.</div>` : ""}
       ${ad.cambios.length && !ad.oculta ? `<div class="callout tip"><b>Adaptada para ti</b>${resumen.replace(/^./, m => m.toUpperCase())}.
         ${ad.cambios.some(c => c.por) ? "En los pasos, usa lo nuevo donde se nombre lo antiguo." : "Sáltate en los pasos lo que ya no lleva."}</div>` : ""}
       ${r.adaptada ? `<div class="callout"><b>Adaptada</b>${esc(r.adaptada)}</div>` : ""}
-      <h2 class="sec">Ingredientes<small>${r.raciones} ración${r.raciones === 1 ? "" : "es"}</small></h2>
+      <h2 class="sec">Ingredientes<small>${r.raciones} ${r.raciones === 1 ? "ración" : "raciones"}</small></h2>
       <ul class="ing">${ings}</ul>
       <h2 class="sec">Preparación</h2>
       <ol class="pasos">${r.pasos.map(p => `<li><div>${esc(p)}</div></li>`).join("")}</ol>
       ${r.consejos ? `<div class="callout tip"><b>Consejo</b>${esc(r.consejos)}</div>` : ""}
-      ${r.fuente
+      ${r.origen === "version" ? `<p class="fuente-receta">Es tu versión de esta receta. <button class="link" data-ir="#/re/${r.id}">Editar o volver a la original</button></p>`
+        : r.origen === "tuya" ? `<p class="fuente-receta">Receta tuya. Los puntos de colores salen de la lista de alimentos.</p>`
+        : r.fuente
         ? `<a class="fuente-receta" href="${r.fuente}" target="_blank" rel="noopener">Receta original: Monash University (en inglés) ↗</a>`
         : `<p class="fuente-receta">${r.origen === "diario" ? "Plato de tu diario, montado solo con alimentos de la lista." : "Receta casera montada solo con alimentos de la lista."}</p>`}`;
+  }
+
+  // ---------- Editor de recetas (nueva, o tu versión de una de la app) ----------
+  let ed = null;
+  function nuevoEditor(rt) {
+    const r = rt.editor !== "nueva" ? recPorId[rt.editor] : null;
+    const copia = x => JSON.parse(JSON.stringify(x || []));
+    return {
+      ruta: location.hash, q: "", abiertos: new Set(),
+      id: r ? r.id : null,
+      deApp: !!r && r.origen !== "tuya",          // receta de la app: se guarda como «tu versión»
+      tieneVersion: !!r && r.origen === "version",
+      propia: !!r && r.origen === "tuya",
+      nombre: r ? r.nombre : "", tipo: r ? r.tipo : "plato", raciones: r ? r.raciones : 2, tiempo: r ? r.tiempo : "",
+      ingredientes: copia(r && r.ingredientes), pasosTxt: r ? (r.pasos || []).join("\n") : "", consejos: r ? r.consejos || "" : ""
+    };
+  }
+  function avisoIngrediente(i) {
+    const n = nivelIng(i);
+    if (i.p && !resolver(i.p)) return "Pendiente de clasificar";
+    if (n === "alto") return "Alto en FODMAP";
+    if (n === "poco") return "Poca cantidad: indica la ración";
+    return i.a ? corto(i.a) : i.p ? "Escrito a mano" : "";
+  }
+  function edIngsHtml() {
+    return ed.ingredientes.map((i, ix) => `<li class="ing-ed">
+        <span class="dot ${nivelIng(i) ? "d-" + nivelIng(i) : ""}" style="${nivelIng(i) ? "" : "background:var(--line)"}"></span>
+        <div><input class="inp" data-eingt="${ix}" value="${esc(i.t)}" aria-label="Ingrediente y cantidad">
+          <small class="${nivelIng(i) === "alto" ? "txt-alto" : ""}">${esc([avisoIngrediente(i), textoLleva(i.lleva)].filter(Boolean).join(" · "))} ·
+            <button type="button" class="link" data-eabrir="${ix}">${ed.abiertos.has(ix) ? "Listo" : "¿Lleva gluten, lactosa…?"}</button></small></div>
+        <button type="button" class="quitar" data-equitar="${ix}" aria-label="Quitar">×</button>
+        ${ed.abiertos.has(ix) ? chipsLleva(i.lleva || [], "data-elleva", ix) : ""}</li>`).join("");
+  }
+  function edAvisoHtml() {
+    const altos = ed.ingredientes.filter(i => nivelIng(i) === "alto");
+    return altos.length ? `<div class="callout"><b>Ojo</b>${esc(altos.map(i => i.t).join(", "))} ${altos.length === 1 ? "es alto" : "son altos"} en FODMAP: la receta no sería apta. Puedes guardarla igualmente.</div>` : "";
+  }
+  function edResHtml() {
+    const q = norm(ed.q.trim());
+    if (!q) return `<p class="ayuda">Busca en la lista de alimentos. Si algo no está, puedes añadirlo igualmente.</p>`;
+    const palabras = q.split(/\s+/), ya = new Set(ed.ingredientes.map(i => i.a).filter(Boolean)), vistos = new Set();
+    const alis = items.filter(it => {
+      if (ya.has(it.nombre) || vistos.has(it.nombre) || !palabras.every(p => it.q.includes(p))) return false;
+      vistos.add(it.nombre); return true;
+    }).sort((a, b) => (norm(b.nombre).startsWith(palabras[0]) - norm(a.nombre).startsWith(palabras[0])) || a.nombre.localeCompare(b.nombre, "es")).slice(0, 7);
+    const texto = ed.q.trim();
+    return `<div class="res-lista">
+      ${alis.map(it => `<button type="button" class="res" data-eadd="a:${esc(it.nombre)}"><img src="${img(it.cat)}" alt="">
+        <span>${puntoNivel(it.nombre)}${esc(it.nombre)}<small>${esc(it.cat.nombre)}</small></span><span class="mas">＋</span></button>`).join("")}
+      ${porNombre.has(q) ? "" : `<button type="button" class="res nuevo" data-eadd="p:${esc(texto)}"><span class="mas">＋</span>
+        <span>Añadir «${esc(texto)}»<small>No está en la lista: queda pendiente de clasificar en la revisión semanal</small></span></button>`}
+    </div>`;
+  }
+  function vistaEditor() {
+    return `
+      ${ed.deApp ? `<div class="callout tip"><b>Tu versión</b>Los cambios se guardan como tu versión de esta receta; la original no se pierde.</div>` : ""}
+      <div class="campo"><label class="lbl" for="e-nombre">Nombre</label><input id="e-nombre" class="inp" value="${esc(ed.nombre)}" placeholder="Ej.: Arroz con pollo y calabacín"></div>
+      <div class="campo"><div class="lbl">Tipo</div><div class="chips">${R.tipos.map(t =>
+        `<button type="button" class="chip" data-etipo="${t.id}" aria-pressed="${ed.tipo === t.id}">${esc(t.nombre)}</button>`).join("")}</div></div>
+      <div class="campo ed-fila">
+        <div><label class="lbl" for="e-rac">Raciones</label><input id="e-rac" class="inp" type="number" min="1" max="50" inputmode="numeric" value="${ed.raciones}"></div>
+        <div><label class="lbl" for="e-tiempo">Tiempo</label><input id="e-tiempo" class="inp" value="${esc(ed.tiempo)}" placeholder="Ej.: 30 min"></div>
+      </div>
+      <div class="campo"><div class="lbl">Ingredientes</div>
+        <ul class="sel" id="e-ings">${edIngsHtml()}</ul>
+        <div id="e-aviso">${edAvisoHtml()}</div>
+        <input id="e-q" class="inp" type="search" placeholder="Añade un ingrediente: busca en la lista…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+        <div id="e-res">${edResHtml()}</div></div>
+      <div class="campo"><label class="lbl" for="e-pasos">Preparación <span class="opc">un paso por línea</span></label>
+        <textarea id="e-pasos" class="inp" rows="6" placeholder="Cuece el arroz…&#10;Haz el pollo a la plancha…">${esc(ed.pasosTxt)}</textarea></div>
+      <div class="campo"><label class="lbl" for="e-cons">Consejos <span class="opc">Opcional</span></label>
+        <textarea id="e-cons" class="inp">${esc(ed.consejos)}</textarea></div>
+      <div class="form-botones">
+        ${ed.propia ? `<button type="button" class="btn sec" id="e-borrar">Borrar</button>` : ""}
+        ${ed.tieneVersion ? `<button type="button" class="btn sec" id="e-original">Volver a la original</button>` : ""}
+        <button type="button" class="btn" id="e-guardar">Guardar</button>
+      </div>`;
+  }
+  function pintarIngs() { $("e-ings").innerHTML = edIngsHtml(); $("e-aviso").innerHTML = edAvisoHtml(); $("e-res").innerHTML = edResHtml(); }
+  function guardarEditor() {
+    const nombre = ed.nombre.trim();
+    if (!nombre) return avisar("Ponle un nombre a la receta", null);
+    if (!ed.ingredientes.length) return avisar("Añade al menos un ingrediente", null);
+    const id = ed.id || "u-" + nuevoId();
+    const limpio = i => JSON.parse(JSON.stringify({ t: (i.t || "").trim() || i.a || i.p, a: i.a, n: i.n, p: i.p, nota: i.nota, lleva: i.lleva && i.lleva.length ? i.lleva : undefined }));
+    mis.datos[id] = {
+      id, mod: Date.now(), nombre, tipo: ed.tipo, deApp: ed.deApp || undefined,
+      raciones: Math.max(1, Math.min(50, Math.round(Number(ed.raciones) || 1))), tiempo: ed.tiempo.trim(),
+      ingredientes: ed.ingredientes.map(limpio),
+      pasos: ed.pasosTxt.split("\n").map(x => x.trim()).filter(Boolean),
+      consejos: ed.consejos.trim() || undefined
+    };
+    mis.datos[id] = JSON.parse(JSON.stringify(mis.datos[id]));
+    mis.cambio(); montarRecetas();
+    ed = null; location.hash = "#/r/" + id;
+    avisar("Receta guardada", null);
+  }
+  function quitarPropia(id, irA, texto) {
+    const antes = mis.datos[id];
+    mis.datos[id] = { id, mod: Date.now(), borrado: true };
+    mis.cambio(); montarRecetas(); ed = null; location.hash = irA;
+    avisar(texto, () => { mis.datos[id] = { ...antes, mod: Date.now() }; mis.cambio(); montarRecetas(); render(); });
   }
 
   // ---------- Diario: vista del día ----------
@@ -1043,6 +1250,12 @@
     const s = ["alto", "poco", "bajo"].find(l => ls.includes(l)); return s ? `<span class="dot d-${s}"></span>` : ""; };
   const textoSintomas = ss => ss.map(s => `${(sintPorId[s.s] || { n: s.s }).n} (${INTENS[s.i].toLowerCase()})`).join(", ");
 
+  const conLleva = (e, clave, html) => {
+    const l = e.lleva && e.lleva[clave];
+    if (!l || !l.length) return html;
+    const rojo = l.includes("ajo-cebolla");
+    return (rojo ? html.replace(/<span class="dot d-\w+"><\/span>/, `<span class="dot d-alto"></span>`) : html) + ` <span class="note">(${esc(textoLleva(l).toLowerCase())})</span>`;
+  };
   function tarjetaEntrada(e) {
     const hs = historial();
     let tit = "", cuerpo = "";
@@ -1055,8 +1268,8 @@
           const quit = r.ingredientes.filter(i => i.a && sin.has(id + "|" + i.a)).map(i => corto(i.a).toLowerCase());
           return `<b>${esc(r.nombre)}</b>${quit.length ? ` <span class="note">(sin ${esc(quit.join(", "))})</span>` : ""}`;
         }),
-        ...(e.alimentos || []).map(n => puntoNivel(n) + esc(corto(n))),
-        ...(e.propios || []).map(p => resolver(p) ? puntoPeor(resolver(p)) + esc(mayus(p)) : `<span class="pend">${esc(mayus(p))}</span>`)
+        ...(e.alimentos || []).map(n => conLleva(e, "a:" + n, puntoNivel(n) + esc(corto(n)))),
+        ...(e.propios || []).map(p => conLleva(e, "p:" + p, resolver(p) ? puntoPeor(resolver(p)) + esc(mayus(p)) : `<span class="pend">${esc(mayus(p))}</span>`))
       ].filter(Boolean);
       cuerpo = `<div class="ent-lista">${partes.map(x => `<div class="ent-txt">${x}</div>`).join("")}</div>`;
       const ligados = entradas().filter(x => x.de === e.id);
@@ -1135,7 +1348,7 @@
     return [
       ...(e.recetas || []).filter(id => recPorId[id]).map(id => ({ k: "r", v: id, sin: sin.filter(s => s.startsWith(id + "|")).map(s => s.slice(id.length + 1)) })),
       ...(e.alimentos || []).map(v => ({ k: "a", v })), ...(e.propios || []).map(v => ({ k: "p", v }))
-    ];
+    ].map(x => x.k === "r" ? x : { ...x, lleva: (e.lleva && e.lleva[x.k + ":" + x.v]) || [] });
   }
   function nuevoBorrador(rt) {
     const b = { ruta: location.hash, tipo: rt.form, items: [], sint: {}, tras: "1-3", bristol: 0, nota: "", q: "", abiertas: new Set() };
@@ -1216,7 +1429,7 @@
     return `<div class="res-lista">
       ${alis.map(it => `<button type="button" class="res" data-add="a:${esc(it.nombre)}"><img src="${img(it.cat)}" alt="">
         <span>${puntoNivel(it.nombre)}${esc(it.nombre)}<small>${esc(it.cat.nombre)}</small></span><span class="mas">＋</span></button>`).join("")}
-      ${recs.map(r => `<button type="button" class="res" data-add="r:${r.id}"><img src="img/recetas/${r.id}.svg" alt="">
+      ${recs.map(r => `<button type="button" class="res" data-add="r:${r.id}"><img src="${imgReceta(r)}" alt="">
         <span>${esc(r.nombre)}<small>Receta</small></span><span class="mas">＋</span></button>`).join("")}
       ${exacto ? "" : `<button type="button" class="res nuevo" data-add="p:${esc(texto)}"><span class="mas">＋</span>
         <span>Añadir «${esc(texto)}»<small>No está en la lista: queda pendiente de clasificar en la revisión semanal</small></span></button>`}
@@ -1228,7 +1441,7 @@
         const r = recPorId[x.v], sin = new Set(x.sin || []);
         const ings = [...new Set(r.ingredientes.filter(i => i.a).map(i => i.a))];
         const abierta = borrador.abiertas.has(x.v);
-        return `<li style="flex-wrap:wrap"><img src="img/recetas/${r.id}.svg" alt="">
+        return `<li style="flex-wrap:wrap"><img src="${imgReceta(r)}" alt="">
           <span>${esc(r.nombre)}<small>${sin.size ? `Sin ${esc([...sin].map(n => corto(n).toLowerCase()).join(", "))} · ` : ""}
             <button type="button" class="link" data-abrir="${r.id}">${abierta ? "Cerrar" : "Cambiar ingredientes"}</button></small></span>
           <button type="button" class="quitar" data-quitar="${ix}" aria-label="Quitar">×</button>
@@ -1241,11 +1454,18 @@
       const nombres = x.k === "a" ? [x.v] : r || [];
       const sub = x.k !== "p" ? "" : !r ? "Pendiente de clasificar" : r.length ? r.map(n => mayus(corto(n))).join(" + ") : "Revisado: sin datos FODMAP";
       const primero = nombres.length && items.find(it => it.nombre === nombres[0]);
-      return `<li>${primero ? `<img src="${img(primero.cat)}" alt="">` : ""}
-        <span>${puntoPeor(nombres)}${esc(nombreItem(x))}${sub ? `<small>${esc(sub)}</small>` : ""}</span>
-        <button type="button" class="quitar" data-quitar="${ix}" aria-label="Quitar">×</button></li>`;
+      const lleva = x.lleva || [], abierta = borrador.abiertas.has("l" + ix);
+      const punto = lleva.includes("ajo-cebolla") ? `<span class="dot d-alto"></span>` : puntoPeor(nombres);
+      return `<li style="flex-wrap:wrap">${primero ? `<img src="${img(primero.cat)}" alt="">` : ""}
+        <span>${punto}${esc(nombreItem(x))}${sub ? `<small>${esc(sub)}</small>` : ""}
+          <small>${lleva.length ? `<b class="${lleva.includes("ajo-cebolla") ? "txt-alto" : ""}">${esc(textoLleva(lleva))}</b> · ` : ""}<button type="button" class="link" data-abrir="l${ix}">${abierta ? "Listo" : lleva.length ? "Cambiar" : "¿Lleva gluten, lactosa…?"}</button></small></span>
+        <button type="button" class="quitar" data-quitar="${ix}" aria-label="Quitar">×</button>
+        ${abierta ? chipsLleva(lleva, "data-lleva", ix) : ""}</li>`;
     }).join("");
   }
+  // Chips para marcar lo que lleva un producto (según su etiqueta)
+  const chipsLleva = (lleva, attr, ix) => `<div style="flex-basis:100%;padding:6px 0 4px"><p class="ayuda" style="margin:0 0 8px">Mira la etiqueta: ¿qué lleva?</p>
+    <div class="chips">${LLEVA.map(l => `<button type="button" class="chip" ${attr}="${ix}|${l.id}" aria-pressed="${lleva.includes(l.id)}">${l.n}</button>`).join("")}</div></div>`;
   function sintomasHtml() {
     const b = borrador, elegidos = SINTOMAS.filter(s => b.sint[s.id]);
     return `<div class="chips">${SINTOMAS.map(s => `<button type="button" class="chip" data-sint="${s.id}" aria-pressed="${!!b.sint[s.id]}">${esc(s.n)}</button>`).join("")}</div>
@@ -1326,7 +1546,8 @@
         recetas: b.items.filter(x => x.k === "r").map(x => x.v),
         alimentos: b.items.filter(x => x.k === "a").map(x => x.v),
         propios: b.items.filter(x => x.k === "p").map(x => x.v),
-        sin: b.items.filter(x => x.k === "r").flatMap(x => (x.sin || []).map(n => x.v + "|" + n))
+        sin: b.items.filter(x => x.k === "r").flatMap(x => (x.sin || []).map(n => x.v + "|" + n)),
+        lleva: (() => { const o = {}; b.items.forEach(x => { if (x.k !== "r" && x.lleva && x.lleva.length) o[x.k + ":" + x.v] = x.lleva; }); return Object.keys(o).length ? o : undefined; })()
       });
       if (sintomas.length) {
         const sid = b.ligado || nuevoId();
@@ -1430,7 +1651,7 @@
     let n = 0;
     for (const x of r.items) if (!ya.has(x.k + ":" + x.v)) {
       ya.add(x.k + ":" + x.v); n++;
-      if (x.k === "r") b.items.push(...itemsReceta(x.v)); else b.items.push(x);
+      if (x.k === "r") b.items.push(...itemsReceta(x.v)); else b.items.push({ ...x, lleva: llevaRecordado(x.k + ":" + x.v) });
     }
     Object.assign(b.sint, r.sint);
     if (r.tras) b.tras = r.tras;
@@ -1477,18 +1698,20 @@
   function render() {
     const rt = ruta();
     const det = rt.cat || rt.rec;
+    if (!rt.editor) ed = null;
     document.querySelectorAll(".tab").forEach(t => {
       if (t.dataset.tab === rt.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
 
-    $("cabecera").hidden = !!det || !!rt.form;
+    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor;
     $("ocultos-link").hidden = !(rt.tab === "alimentos" && !det && nOcultos());
     $("ocultos-link").innerHTML = `${nOcultos()} alimento${nOcultos() === 1 ? "" : "s"} oculto${nOcultos() === 1 ? "" : "s"} · <a class="link" href="#/ajustes">Ver en Ajustes</a>`;
     $("cabecera-det").hidden = !det;
     const ajustes = rt.tab === "ajustes", enDiario = rt.tab === "diario";
-    $("volver").hidden = !det && !rt.form;
-    $("q").hidden = !!rt.rec || ajustes || enDiario;
-    $("sticky-title").hidden = !rt.rec && !rt.form;
+    $("volver").hidden = !det && !rt.form && !rt.editor;
+    $("q").hidden = !!rt.rec || ajustes || enDiario || !!rt.editor;
+    $("sticky-title").hidden = !rt.rec && !rt.form && !rt.editor;
+    if (rt.editor) $("cabecera-det").hidden = true;
     $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
     document.querySelector(".sticky").hidden = ajustes || (enDiario && !rt.form);
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
@@ -1540,12 +1763,17 @@
         <a href="https://monashfodmap.com/recipe/" target="_blank" rel="noopener">Monash University</a>,
         traducidas y adaptadas donde hacía falta. Todas revisadas ingrediente a ingrediente.
         Respeta las raciones indicadas. No sustituye el consejo de un médico o dietista.</p>`;
-      if (rt.rec) {
+      $("tipos").hidden = !!rt.editor || !!rt.rec;
+      if (rt.editor) {
+        if (!ed || ed.ruta !== location.hash) ed = nuevoEditor(rt);
+        $("sticky-title").textContent = ed.id ? "Editar receta" : "Nueva receta";
+        $("vista").innerHTML = vistaEditor();
+      } else if (rt.rec) {
         const t = tipoPorId[rt.rec.tipo];
         $("det-art").style.setProperty("--tile", t.color);
-        $("det-art").innerHTML = `<img src="img/recetas/${rt.rec.id}.svg" alt="">`;
+        $("det-art").innerHTML = `<img src="${imgReceta(rt.rec)}" alt="">`;
         $("det-nombre").textContent = rt.rec.nombre;
-        $("det-info").textContent = `${t.nombre} · ${rt.rec.raciones} ración${rt.rec.raciones === 1 ? "" : "es"} · ${rt.rec.tiempo}`;
+        $("det-info").textContent = `${t.nombre} · ${rt.rec.raciones} ${rt.rec.raciones === 1 ? "ración" : "raciones"} · ${rt.rec.tiempo}`;
         $("sticky-title").textContent = rt.rec.nombre;
         $("vista").innerHTML = vistaReceta(rt.rec);
       } else {
@@ -1580,6 +1808,40 @@
     if (e.target.id === "nube-salir") desconectar();
   });
 
+  // ---------- Eventos del editor de recetas ----------
+  $("vista").addEventListener("input", e => {
+    if (!ed) return;
+    const id = e.target.id, d = e.target.dataset;
+    if (id === "e-nombre") ed.nombre = e.target.value;
+    else if (id === "e-rac") ed.raciones = e.target.value;
+    else if (id === "e-tiempo") ed.tiempo = e.target.value;
+    else if (id === "e-pasos") ed.pasosTxt = e.target.value;
+    else if (id === "e-cons") ed.consejos = e.target.value;
+    else if (id === "e-q") { ed.q = e.target.value; $("e-res").innerHTML = edResHtml(); }
+    else if (d.eingt != null) ed.ingredientes[Number(d.eingt)].t = e.target.value;
+  });
+  $("vista").addEventListener("click", e => {
+    if (!ed) return;
+    const el = e.target.closest("button"); if (!el) return;
+    const d = el.dataset;
+    if (d.etipo) { ed.tipo = d.etipo; $("vista").querySelectorAll("[data-etipo]").forEach(b => b.setAttribute("aria-pressed", b === el)); }
+    else if (d.eadd) {
+      const k = d.eadd.slice(0, 1), v = d.eadd.slice(2);
+      ed.ingredientes.push(k === "a" ? { t: mayus(corto(v)), a: v } : { t: mayus(v), p: v });
+      ed.q = ""; $("e-q").value = ""; pintarIngs();
+    }
+    else if (d.equitar != null) { ed.ingredientes.splice(Number(d.equitar), 1); ed.abiertos.clear(); pintarIngs(); }
+    else if (d.eabrir != null) { const ix = Number(d.eabrir); ed.abiertos.has(ix) ? ed.abiertos.delete(ix) : ed.abiertos.add(ix); pintarIngs(); }
+    else if (d.elleva) {
+      const [ix, l] = d.elleva.split("|"), it = ed.ingredientes[Number(ix)], set = new Set(it.lleva || []);
+      set.has(l) ? set.delete(l) : set.add(l); it.lleva = LLEVA.map(x => x.id).filter(x => set.has(x)); pintarIngs();
+    }
+    else if (el.id === "e-guardar") guardarEditor();
+    else if (el.id === "e-borrar") quitarPropia(ed.id, "#/recetas", "Receta borrada");
+    else if (el.id === "e-original") quitarPropia(ed.id, "#/r/" + ed.id, "Vuelve a estar la receta original");
+  });
+  $("vista").addEventListener("keydown", e => { if (e.target.id === "e-q" && e.key === "Enter") e.target.blur(); });
+
   // ---------- Eventos del diario ----------
   $("vista").addEventListener("input", e => {
     if (!borrador) return;
@@ -1609,10 +1871,14 @@
     const pintarSel = () => { $("f-sel").innerHTML = selHtml(); $("f-res").innerHTML = resultadosHtml(); };
     if (d.add) {
       const i = d.add.indexOf(":"), x = { k: d.add.slice(0, i), v: d.add.slice(i + 1) };
-      if (x.k === "r") b.items.push(...itemsReceta(x.v)); else b.items.push(x);
+      if (x.k === "r") b.items.push(...itemsReceta(x.v)); else b.items.push({ ...x, lleva: llevaRecordado(x.k + ":" + x.v) });
       b.q = ""; $("f-q").value = ""; pintarSel();
     } else if (d.quitar != null) { b.items.splice(Number(d.quitar), 1); pintarSel(); }
     else if (d.abrir) { b.abiertas.has(d.abrir) ? b.abiertas.delete(d.abrir) : b.abiertas.add(d.abrir); pintarSel(); }
+    else if (d.lleva) {
+      const [ix, l] = d.lleva.split("|"), it = b.items[Number(ix)], set = new Set(it.lleva || []);
+      set.has(l) ? set.delete(l) : set.add(l); it.lleva = LLEVA.map(x => x.id).filter(x => set.has(x)); pintarSel();
+    }
     else if (d.ing) {
       const [ix, n] = [d.ing.slice(0, d.ing.indexOf("|")), d.ing.slice(d.ing.indexOf("|") + 1)];
       const it = b.items[Number(ix)], sin = new Set(it.sin || []);
@@ -1691,7 +1957,8 @@
   }, true);
   $("volver").addEventListener("click", () => {
     const t = ruta().tab;
-    location.hash = t === "recetas" ? "#/recetas" : t === "alimentos" ? "#/alimentos" : "#/";
+    const rt = ruta();
+    location.hash = rt.editor && rt.editor !== "nueva" ? "#/r/" + rt.editor : t === "recetas" ? "#/recetas" : t === "alimentos" ? "#/alimentos" : "#/";
   });
   document.querySelector(".tabbar").addEventListener("click", e => {
     const t = e.target.closest(".tab"); if (!t) return;
@@ -1710,6 +1977,7 @@
   });
 
   state.dia = hoy();
+  montarRecetas();
   render();
   sincronizar();
 

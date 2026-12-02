@@ -15,6 +15,19 @@ const txt = (s, n) => typeof s === "string" && s.length ? s.slice(0, n) : undefi
 const num = x => Number.isFinite(x) ? x : undefined;
 const lista = (a, f, max = 60) => Array.isArray(a) ? a.map(f).filter(x => x != null).slice(0, max) : undefined;
 
+const LLEVA = ["gluten", "lactosa", "huevo", "ajo-cebolla"];
+// { "a:Pavo": ["ajo-cebolla"], "p:fiambre de pavo": ["lactosa"] }
+function limpiarLleva(o) {
+  if (!o || typeof o !== "object" || Array.isArray(o)) return undefined;
+  const r = {};
+  for (const [k, v] of Object.entries(o).slice(0, 60)) {
+    if (typeof k !== "string" || k.length > 210 || !Array.isArray(v)) continue;
+    const ls = [...new Set(v.filter(x => LLEVA.includes(x)))];
+    if (ls.length) r[k] = ls;
+  }
+  return Object.keys(r).length ? r : undefined;
+}
+
 function limpiarEntrada(e) {
   if (!e || typeof e !== "object" || typeof e.id !== "string" || !e.id || e.id.length > 40) return null;
   const out = { id: e.id, mod: num(e.mod) || 0 };
@@ -32,6 +45,7 @@ function limpiarEntrada(e) {
     sintomas: lista(e.sintomas, s => s && typeof s.s === "string" ? { s: s.s.slice(0, 40), i: [1, 2, 3].includes(s.i) ? s.i : 1 } : null, 20),
     de: txt(e.de, 40),
     tras: txt(e.tras, 20),
+    lleva: limpiarLleva(e.lleva),
     bristol: [1, 2, 3, 4, 5, 6, 7].includes(e.bristol) ? e.bristol : undefined,
     nota: txt(e.nota, 1000),
   });

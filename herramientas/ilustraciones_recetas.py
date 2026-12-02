@@ -331,6 +331,11 @@ RECETAS = {
         + rodaja_pepino(40, 57, 4) + rodaja_pepino(48, 58, 4) + rodaja_pepino(70, 53, 4) + rodaja_pepino(78, 54, 4) + '<g fill="#5d8f3c"><circle cx="44" cy="55" r=".8"/><circle cx="74" cy="51" r=".8"/></g>',
     "batido-fresa": vaso(40, 40, 22, "#fbe1e5", "#ecc7cd") + '<path d="M42.6 34L77.4 34L74 77Q73 79 70 79L50 79Q47 79 46 77Z" fill="#f4a7b4"/>'
         + '<rect x="64" y="8" width="4" height="34" rx="2" fill="#5bb0c9" transform="rotate(12 66 25)"/>' + fresa(44, 26, .9) + rodaja_platano(78, 26, 6),
+    # Genéricas para las recetas que crea Enrique en la app (una por tipo)
+    "_tuya-desayuno": plato() + pan_tostado(46, 60, 1) + '<path d="M70 44L94 44L91 66Q90 70 86 70L78 70Q74 70 73 66Z" fill="#ffffff"/><path d="M93 50Q101 50 101 56Q101 62 92 62" fill="none" stroke="#ffffff" stroke-width="3"/><ellipse cx="82" cy="45" rx="11" ry="2.6" fill="#8a5a33"/>',
+    "_tuya-plato": plato() + arroz(46, 60) + pechuga(70, 56) + hojas([(54, 66, 6, 3), (62, 68, 5, 2.6)]),
+    "_tuya-picoteo": cuenco("#ffffff", "#ebe5d8", "#f4e6c4") + "".join(aceituna(x, y, c) for x, y, c in [(48, 46, "#556b2f"), (58, 44, "#2b2b22"), (68, 47, "#556b2f"), (62, 50, "#2b2b22")]),
+    "_tuya-postre": cuenco("#f6efe2", "#e8dcc6", "#fbfaf6") + fresa(52, 44, .8) + arandano(64, 47) + arandano(70, 45) + '<ellipse cx="60" cy="48" rx="5" ry="2" fill="#f3e6c0"/>',
     # De tu diario
     "tortitas-maiz-pavo": plato() + tortita_arroz(44, 60, 17, 7.5) + tortita_arroz(76, 56, 17, 7.5)
         + '<path d="M32 57Q38 50 46 54Q54 50 56 57Q50 62 42 61Q35 62 32 57Z" fill="#f2b8b0"/><path d="M64 53Q70 46 78 50Q86 46 88 53Q82 58 74 57Q67 58 64 53Z" fill="#f2b8b0"/>'

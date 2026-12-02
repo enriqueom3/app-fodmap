@@ -154,6 +154,20 @@ alimentos** (semáforo verde / amarillo / rojo).
   receta (lo pidió así: «tortita de maíz con pavo» sí, «tortita de maíz» no).
   Solo si son aptos (ningún ingrediente rojo). Las añade la revisión semanal,
   con ilustración, entrada en sustituciones.js y comprobador sin errores.
+- **Recetas tuyas** (2026-12-02): botón «＋ Nueva receta» y «✎ Editar» en cada
+  receta (rutas `#/re/nueva`, `#/re/<id>`). Se guardan en `localStorage`
+  `fodmap.misRecetas` y en `recetas.json` del repo privado (`api/recetas.js`,
+  se juntan por id como el diario). Nuevas: id `u-…`, `origen: "tuya"`,
+  ilustración genérica `img/recetas/_tuya-<tipo>.svg`. Editar una de la app
+  crea «tu versión» con el MISMO id (`deApp: true`) que la sustituye solo para
+  Enrique; «Volver a la original» la borra. `montarRecetas()` junta BASE +
+  las suyas. Ingredientes: `a` (lista), `p` (escrito a mano, se clasifica en
+  la revisión semanal) y `lleva`. Si algo es alto, avisa pero deja guardar.
+- **«Lleva…»** en productos (fiambres, salsas, pan): gluten, lactosa, huevo,
+  ajo o cebolla. En comidas se guarda en el apunte como `lleva: { "a:Pavo":
+  ["ajo-cebolla"] }` y se recuerda para la próxima vez; en recetas, en cada
+  ingrediente. Ajo o cebolla = punto rojo. Cuenta en el análisis como posible
+  culpable («síntomas solo cuando lleva gluten»).
 - **Informe semanal**: la misma rutina analiza la semana anterior y escribe
   `informe.json` (y una copia en `informes/AAAA-MM-DD.json`) en el repo
   PRIVADO; es lo único que escribe allí. `api/informe.js` lo lee y el Diario

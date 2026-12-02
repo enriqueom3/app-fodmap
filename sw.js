@@ -3,7 +3,7 @@
 // versión nueva para la próxima vez que se abra.
 // La lista de imágenes sale de los propios datos (categorías y recetas), así que
 // al añadir recetas no hay que tocar este archivo; solo subir VERSION.
-const VERSION = "fodmap-v23";
+const VERSION = "fodmap-v24";
 const DATOS = ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js", "datos/recetas-diario.js", "datos/sustituciones.js", "datos/equivalencias.js"];
 
 self.window = self;
@@ -13,7 +13,8 @@ const ARCHIVOS = [
   "./", "index.html", "manifest.webmanifest", ...DATOS,
   "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png", "iconos/favicon-32.png",
   ...self.ALIMENTOS.categorias.map(c => `img/${c.id}.svg`),
-  ...self.RECETAS.recetas.map(r => `img/recetas/${r.id}.svg`)
+  ...self.RECETAS.recetas.map(r => `img/recetas/${r.id}.svg`),
+  ...["desayuno", "plato", "picoteo", "postre"].map(t => `img/recetas/_tuya-${t}.svg`)
 ];
 
 self.addEventListener("install", e => {
