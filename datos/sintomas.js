@@ -9,6 +9,6 @@
 //   id de un síntoma (fijo o de extra), o "" si se ha revisado y se deja tal cual.
 
 window.SINTOMAS_DATOS = {
-  extra: [],
-  equivalencias: {}
+  extra: [{ id: "dolordecabeza", n: "Dolor de cabeza" }],
+  equivalencias: { "dolor de cabeza": "dolordecabeza" }
 };
