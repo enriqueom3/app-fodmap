@@ -281,6 +281,24 @@
   .hist-fila .link{font-size:.8rem;margin-top:6px;color:var(--muted)}
   .btn.grabando{background:var(--alto);border-color:var(--alto);color:#fff}
   .aviso-pend{display:block}
+  .ent-tit{display:flex;justify-content:space-between;gap:8px}
+  .ent-editar{text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted);white-space:nowrap}
+  .lleva-btn{display:inline-flex;align-items:center;gap:6px;margin-top:6px;border:1px solid var(--line);background:var(--bg);color:var(--muted);
+    border-radius:999px;padding:4px 10px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;min-height:30px;max-width:100%;text-align:left}
+  .lleva-btn.es-alto{color:var(--alto);border-color:color-mix(in srgb, var(--alto) 40%, var(--line))}
+  .lleva-lista{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 0 4px}
+  .lleva-op{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-size:.84rem;color:var(--ink);background:var(--bg);
+    border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:38px;cursor:pointer}
+  .lleva-op i{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-size:.75rem;font-weight:700}
+  .lleva-op[aria-pressed="true"]{border-color:var(--ink)}
+  .lleva-op[aria-pressed="true"] i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .lleva-op.es-alto[aria-pressed="true"] i{background:var(--alto);border-color:var(--alto);color:#fff}
+  .p-nombre{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .p-lapiz{color:var(--muted);font-size:.85em}
+  .p-edit{display:flex;gap:6px;align-items:center}
+  .p-edit .inp{min-height:40px;padding:8px 10px}
+  .p-edit .btn{min-height:40px}
   .ed-fila{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
   .ing-ed{align-items:center;padding:6px 6px 6px 12px;flex-wrap:wrap}
   .ing-ed > div{flex:1;min-width:0}
@@ -403,7 +421,7 @@
   const imgReceta = r => r.origen === "tuya" ? `img/recetas/_tuya-${r.tipo}.svg` : `img/recetas/${r.id}.svg`;
   // Nivel de un ingrediente: el mejor nivel en que aparece en la lista (la nota explica la ración)
   const nivelIng = i => {
-    if (i.lleva && i.lleva.includes("ajo-cebolla")) return "alto";
+    if (llevaAlto(i.lleva)) return "alto";
     if (i.n) return i.n;
     if (i.p) { // escrito a mano en una receta tuya: el peor de lo que lleva, o "" si está pendiente
       const ns = resolver(i.p) || [], ls = ns.map(n => nivelIng({ a: n }));
@@ -758,8 +776,15 @@
   ];
   const momPorId = Object.fromEntries(MOMENTOS.map(m => [m.id, m]));
   // Lo que lleva un alimento procesado según su etiqueta (fiambres, salsas, pan…)
-  const LLEVA = [{ id: "gluten", n: "Gluten" }, { id: "lactosa", n: "Lactosa" }, { id: "huevo", n: "Huevo" }, { id: "ajo-cebolla", n: "Ajo o cebolla" }];
-  const llevaPorId = Object.fromEntries(LLEVA.map(l => [l.id, l]));
+  // alto: true = alto en FODMAP (punto rojo)
+  const LLEVA = [
+    { id: "ajo", n: "Ajo", alto: true }, { id: "cebolla", n: "Cebolla", alto: true },
+    { id: "gluten", n: "Gluten / trigo" }, { id: "lactosa", n: "Lactosa / leche" }, { id: "huevo", n: "Huevo" },
+    { id: "inulina", n: "Inulina o achicoria", alto: true }, { id: "fructosa", n: "Miel o jarabe de fructosa", alto: true },
+    { id: "polioles", n: "Edulcorantes -ol (sorbitol, maltitol…)", alto: true }, { id: "soja", n: "Soja" }
+  ];
+  const llevaPorId = Object.fromEntries([...LLEVA, { id: "ajo-cebolla", n: "Ajo o cebolla", alto: true }].map(l => [l.id, l]));
+  const llevaAlto = ls => (ls || []).some(l => llevaPorId[l] && llevaPorId[l].alto);
   const textoLleva = ls => ls && ls.length ? "Lleva " + ls.map(l => llevaPorId[l].n.toLowerCase()).join(", ") : "";
   // Lo último que marcaste para ese producto (para no repetirlo cada vez)
   function llevaRecordado(clave) {
@@ -1103,7 +1128,7 @@
       </li>`;
       return `<li>
         ${punto(n)}
-        <div><div>${esc(i.t)}</div>${i.nota ? `<div class="note">${esc(i.nota)}</div>` : ""}${i.lleva && i.lleva.length ? `<div class="note${i.lleva.includes("ajo-cebolla") ? " txt-alto" : ""}">${esc(textoLleva(i.lleva))}</div>` : ""}</div>
+        <div><div>${esc(i.t)}</div>${i.nota ? `<div class="note">${esc(i.nota)}</div>` : ""}${i.lleva && i.lleva.length ? `<div class="note${llevaAlto(i.lleva) ? " txt-alto" : ""}">${esc(textoLleva(i.lleva))}</div>` : ""}</div>
         ${n === "poco" ? `<span class="badge b-poco">Poca cantidad</span>` : lactosa && i.a && LAC[i.a] === "poca" ? `<span class="badge b-lac-poca">Muy poca lactosa</span>` : ""}
       </li>`;
     }).join("");
@@ -1160,8 +1185,8 @@
     return ed.ingredientes.map((i, ix) => `<li class="ing-ed">
         <span class="dot ${nivelIng(i) ? "d-" + nivelIng(i) : ""}" style="${nivelIng(i) ? "" : "background:var(--line)"}"></span>
         <div><input class="inp" data-eingt="${ix}" value="${esc(i.t)}" aria-label="Ingrediente y cantidad">
-          <small class="${nivelIng(i) === "alto" ? "txt-alto" : ""}">${esc([avisoIngrediente(i), textoLleva(i.lleva)].filter(Boolean).join(" · "))} ·
-            <button type="button" class="link" data-eabrir="${ix}">${ed.abiertos.has(ix) ? "Listo" : "¿Lleva gluten, lactosa…?"}</button></small></div>
+          <small class="${nivelIng(i) === "alto" ? "txt-alto" : ""}">${esc(avisoIngrediente(i))}</small>
+          ${botonLleva(i.lleva || [], `data-eabrir="${ix}"`, ed.abiertos.has(ix))}</div>
         <button type="button" class="quitar" data-equitar="${ix}" aria-label="Quitar">×</button>
         ${ed.abiertos.has(ix) ? chipsLleva(i.lleva || [], "data-elleva", ix) : ""}</li>`).join("");
   }
@@ -1253,7 +1278,7 @@
   const conLleva = (e, clave, html) => {
     const l = e.lleva && e.lleva[clave];
     if (!l || !l.length) return html;
-    const rojo = l.includes("ajo-cebolla");
+    const rojo = llevaAlto(l);
     return (rojo ? html.replace(/<span class="dot d-\w+"><\/span>/, `<span class="dot d-alto"></span>`) : html) + ` <span class="note">(${esc(textoLleva(l).toLowerCase())})</span>`;
   };
   function tarjetaEntrada(e) {
@@ -1287,7 +1312,7 @@
     if (e.nota) cuerpo += `<div class="note">${esc(e.nota)}</div>`;
     return `<button class="ent e-${e.tipo}" data-ir="#/d/e/${e.id}">
       <span class="ent-hora">${hora(e.t)}</span>
-      <span class="ent-cuerpo"><span class="ent-tit">${esc(tit)}</span>${cuerpo}</span>
+      <span class="ent-cuerpo"><span class="ent-tit">${esc(tit)}<span class="ent-editar">✎ Editar</span></span>${cuerpo}</span>
     </button>`;
   }
 
@@ -1455,17 +1480,41 @@
       const sub = x.k !== "p" ? "" : !r ? "Pendiente de clasificar" : r.length ? r.map(n => mayus(corto(n))).join(" + ") : "Revisado: sin datos FODMAP";
       const primero = nombres.length && items.find(it => it.nombre === nombres[0]);
       const lleva = x.lleva || [], abierta = borrador.abiertas.has("l" + ix);
-      const punto = lleva.includes("ajo-cebolla") ? `<span class="dot d-alto"></span>` : puntoPeor(nombres);
+      const punto = llevaAlto(lleva) ? `<span class="dot d-alto"></span>` : puntoPeor(nombres);
+      const nombre = x.k === "p" && borrador.editP === ix
+        ? `<span class="p-edit"><input class="inp" id="f-ptxt" value="${esc(x.v)}" enterkeyhint="done" aria-label="Qué has comido"><button type="button" class="btn" data-pok="${ix}">OK</button></span>`
+        : x.k === "p" ? `<button type="button" class="p-nombre" data-peditar="${ix}">${punto}${esc(nombreItem(x))} <span class="p-lapiz">✎</span></button>`
+        : `${punto}${esc(nombreItem(x))}`;
       return `<li style="flex-wrap:wrap">${primero ? `<img src="${img(primero.cat)}" alt="">` : ""}
-        <span>${punto}${esc(nombreItem(x))}${sub ? `<small>${esc(sub)}</small>` : ""}
-          <small>${lleva.length ? `<b class="${lleva.includes("ajo-cebolla") ? "txt-alto" : ""}">${esc(textoLleva(lleva))}</b> · ` : ""}<button type="button" class="link" data-abrir="l${ix}">${abierta ? "Listo" : lleva.length ? "Cambiar" : "¿Lleva gluten, lactosa…?"}</button></small></span>
+        <span>${nombre}${sub ? `<small>${esc(sub)}</small>` : ""}
+          ${botonLleva(lleva, `data-abrir="l${ix}"`, abierta)}</span>
         <button type="button" class="quitar" data-quitar="${ix}" aria-label="Quitar">×</button>
         ${abierta ? chipsLleva(lleva, "data-lleva", ix) : ""}</li>`;
     }).join("");
   }
   // Chips para marcar lo que lleva un producto (según su etiqueta)
-  const chipsLleva = (lleva, attr, ix) => `<div style="flex-basis:100%;padding:6px 0 4px"><p class="ayuda" style="margin:0 0 8px">Mira la etiqueta: ¿qué lleva?</p>
-    <div class="chips">${LLEVA.map(l => `<button type="button" class="chip" ${attr}="${ix}|${l.id}" aria-pressed="${lleva.includes(l.id)}">${l.n}</button>`).join("")}</div></div>`;
+  const chipsLleva = (lleva, attr, ix) => `<div class="lleva-lista">${LLEVA.map(l => {
+      const on = lleva.includes(l.id) || (lleva.includes("ajo-cebolla") && (l.id === "ajo" || l.id === "cebolla"));
+      return `<button type="button" class="lleva-op${l.alto ? " es-alto" : ""}" ${attr}="${ix}|${l.id}" aria-pressed="${on}"><i>${on ? "✓" : ""}</i>${esc(l.n)}</button>`;
+    }).join("")}</div>`;
+  // Botón del desplegable: «Lleva: ajo, lactosa ▾»
+  const botonLleva = (lleva, attr, abierta) => `<button type="button" class="lleva-btn${llevaAlto(lleva) ? " es-alto" : ""}" ${attr} aria-expanded="${abierta}">
+      ${lleva.length ? esc(textoLleva(lleva)) : "¿Lleva ajo, gluten, lactosa…?"} <span>${abierta ? "▴" : "▾"}</span></button>`;
+  // Marcar/desmarcar (lo antiguo «ajo-cebolla» se separa en ajo y cebolla)
+  const alternarLleva = (lleva, l) => {
+    const set = new Set(lleva || []);
+    if (set.delete("ajo-cebolla")) { set.add("ajo"); set.add("cebolla"); }
+    set.has(l) ? set.delete(l) : set.add(l);
+    return LLEVA.map(x => x.id).filter(x => set.has(x));
+  };
+  function guardarTextoP() {
+    const b = borrador, t = $("f-ptxt");
+    if (!b || b.editP == null || !t) return;
+    const v = t.value.trim(), it = b.items[b.editP];
+    if (v && it) it.v = v;
+    b.editP = null;
+    $("f-sel").innerHTML = selHtml();
+  }
   function sintomasHtml() {
     const b = borrador, elegidos = SINTOMAS.filter(s => b.sint[s.id]);
     return `<div class="chips">${SINTOMAS.map(s => `<button type="button" class="chip" data-sint="${s.id}" aria-pressed="${!!b.sint[s.id]}">${esc(s.n)}</button>`).join("")}</div>
@@ -1833,8 +1882,8 @@
     else if (d.equitar != null) { ed.ingredientes.splice(Number(d.equitar), 1); ed.abiertos.clear(); pintarIngs(); }
     else if (d.eabrir != null) { const ix = Number(d.eabrir); ed.abiertos.has(ix) ? ed.abiertos.delete(ix) : ed.abiertos.add(ix); pintarIngs(); }
     else if (d.elleva) {
-      const [ix, l] = d.elleva.split("|"), it = ed.ingredientes[Number(ix)], set = new Set(it.lleva || []);
-      set.has(l) ? set.delete(l) : set.add(l); it.lleva = LLEVA.map(x => x.id).filter(x => set.has(x)); pintarIngs();
+      const [ix, l] = d.elleva.split("|"), it = ed.ingredientes[Number(ix)];
+      it.lleva = alternarLleva(it.lleva, l); pintarIngs();
     }
     else if (el.id === "e-guardar") guardarEditor();
     else if (el.id === "e-borrar") quitarPropia(ed.id, "#/recetas", "Receta borrada");
@@ -1851,7 +1900,10 @@
     else if (id === "f-nota") borrador.nota = e.target.value;
     else if (id === "f-voz") borrador.voz = e.target.value;
   });
-  $("vista").addEventListener("keydown", e => { if (e.target.id === "f-q" && e.key === "Enter") e.target.blur(); });
+  $("vista").addEventListener("keydown", e => {
+    if (e.target.id === "f-q" && e.key === "Enter") e.target.blur();
+    if (e.target.id === "f-ptxt" && e.key === "Enter") { e.preventDefault(); guardarTextoP(); }
+  });
   $("vista").addEventListener("click", e => {
     const el = e.target.closest("button"); if (!el) return;
     const d = el.dataset, b = borrador;
@@ -1876,9 +1928,11 @@
     } else if (d.quitar != null) { b.items.splice(Number(d.quitar), 1); pintarSel(); }
     else if (d.abrir) { b.abiertas.has(d.abrir) ? b.abiertas.delete(d.abrir) : b.abiertas.add(d.abrir); pintarSel(); }
     else if (d.lleva) {
-      const [ix, l] = d.lleva.split("|"), it = b.items[Number(ix)], set = new Set(it.lleva || []);
-      set.has(l) ? set.delete(l) : set.add(l); it.lleva = LLEVA.map(x => x.id).filter(x => set.has(x)); pintarSel();
+      const [ix, l] = d.lleva.split("|"), it = b.items[Number(ix)];
+      it.lleva = alternarLleva(it.lleva, l); pintarSel();
     }
+    else if (d.peditar != null) { b.editP = Number(d.peditar); pintarSel(); const t = $("f-ptxt"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+    else if (d.pok != null) guardarTextoP();
     else if (d.ing) {
       const [ix, n] = [d.ing.slice(0, d.ing.indexOf("|")), d.ing.slice(d.ing.indexOf("|") + 1)];
       const it = b.items[Number(ix)], sin = new Set(it.sin || []);

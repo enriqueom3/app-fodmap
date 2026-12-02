@@ -28,7 +28,7 @@ function limpiarReceta(e) {
     ingredientes: lista(e.ingredientes, i => {
       if (!i || typeof i !== "object" || !txt(i.t, 200)) return null;
       return { t: i.t.slice(0, 200), a: txt(i.a, 200), n: NIVELES.includes(i.n) ? i.n : undefined, p: txt(i.p, 120), nota: txt(i.nota, 200),
-        lleva: Array.isArray(i.lleva) ? [...new Set(i.lleva.filter(x => ["gluten", "lactosa", "huevo", "ajo-cebolla"].includes(x)))] : undefined };
+        lleva: Array.isArray(i.lleva) ? [...new Set(i.lleva.filter(x => ["ajo", "cebolla", "ajo-cebolla", "gluten", "lactosa", "huevo", "inulina", "fructosa", "polioles", "soja"].includes(x)))] : undefined };
     }, 60) || [],
     pasos: lista(e.pasos, p => txt(p, 1000), 40) || [],
     consejos: txt(e.consejos, 1500),

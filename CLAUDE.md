@@ -163,7 +163,7 @@ alimentos** (semáforo verde / amarillo / rojo).
   Enrique; «Volver a la original» la borra. `montarRecetas()` junta BASE +
   las suyas. Ingredientes: `a` (lista), `p` (escrito a mano, se clasifica en
   la revisión semanal) y `lleva`. Si algo es alto, avisa pero deja guardar.
-- **«Lleva…»** en productos (fiambres, salsas, pan): gluten, lactosa, huevo,
+- **«Lleva…»** (desplegable) en productos (fiambres, salsas, pan): ajo, cebolla, gluten, lactosa, huevo, inulina, miel o fructosa, polioles, soja (rojo: ajo, cebolla, inulina, fructosa, polioles; «ajo-cebolla» antiguo se sigue leyendo). Antes:
   ajo o cebolla. En comidas se guarda en el apunte como `lleva: { "a:Pavo":
   ["ajo-cebolla"] }` y se recuerda para la próxima vez; en recetas, en cada
   ingrediente. Ajo o cebolla = punto rojo. Cuenta en el análisis como posible

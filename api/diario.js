@@ -15,7 +15,7 @@ const txt = (s, n) => typeof s === "string" && s.length ? s.slice(0, n) : undefi
 const num = x => Number.isFinite(x) ? x : undefined;
 const lista = (a, f, max = 60) => Array.isArray(a) ? a.map(f).filter(x => x != null).slice(0, max) : undefined;
 
-const LLEVA = ["gluten", "lactosa", "huevo", "ajo-cebolla"];
+const LLEVA = ["ajo", "cebolla", "ajo-cebolla", "gluten", "lactosa", "huevo", "inulina", "fructosa", "polioles", "soja"];
 // { "a:Pavo": ["ajo-cebolla"], "p:fiambre de pavo": ["lactosa"] }
 function limpiarLleva(o) {
   if (!o || typeof o !== "object" || Array.isArray(o)) return undefined;
