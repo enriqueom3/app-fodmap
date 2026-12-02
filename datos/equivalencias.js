@@ -24,4 +24,7 @@ window.EQUIVALENCIAS = {
   "patatas fritas": ["Patatas", "Todos los aceites vegetales"],
   "patata frita": ["Patatas", "Todos los aceites vegetales"],
   "patatas fritas de bolsa": "Patatas fritas de bolsa (solo con sal)",
+  // Revisión semanal 2026-12-02 (Monash: polenta/maíz y tortitas de arroz, bajos; receta Monash de pan de maíz)
+  "tortita de maiz con pavo": ["Copos de maíz (sin malta de cebada) y tortitas de maíz", "Pavo"],
+  "bizcocho de maiz casero": ["Harina de maíz", "Huevos", "Azúcar blanco, moreno y de caña", "Todos los aceites vegetales"],
 };
