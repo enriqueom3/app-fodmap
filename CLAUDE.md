@@ -210,7 +210,9 @@ alimentos** (semáforo verde / amarillo / rojo).
   (`collection://42aabf33-c612-81f8-9473-000baa101af8`). Son una copia para
   consultar; la fuente sigue siendo la app (`diario.json` del repo privado).
   Cada fila del Diario lleva «ID app» para no duplicar al volver a volcar.
-- Volcado inicial hecho a mano desde Claude (aún no hay sincronización automática).
+- Volcado inicial hecho a mano desde Claude. Desde el 2026-12-02 la rutina semanal
+  (Parte C del prompt, conector de Notion) crea y actualiza las filas por «ID app»
+  (Alimentos por nombre) y borra las de apuntes con `borrado`. Solo app → Notion.
 - Los días antiguos de ANÁLISIS DIGESTIVO (30-04 a 06-08-2026) se importaron a
   `diario.json` con ids `nt-AAAAMMDD-…`; lo no reconocido va en `propios`.
 
