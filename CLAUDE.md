@@ -124,6 +124,11 @@ alimentos** (semáforo verde / amarillo / rojo).
   desmarcar ingredientes de ese día (`sin: ["receta|Alimento"]`); los extras
   se añaden como alimentos sueltos. Enrique pidió esta flexibilidad (huevos
   con arroz, a veces con tomate frito o queso).
+- Cada comida puede llevar momento (al elegirlo se pone su hora aproximada:
+  desayuno 9, media mañana 12, comida 14, merienda 17, cena 21; sin momento o
+  picoteo, la hora actual) y lugar (`lugar`: "casa" | "fuera"). El lugar
+  entra en el análisis («síntomas solo cuando comes fuera») y en el diario
+  sale la comparación casa/fuera a partir de 3 comidas de cada.
 - Historial: una comida cuenta «con síntomas» si se apuntaron con ella o hay
   síntomas (o heces Bristol 6-7) en las 8 h siguientes. Etiquetas en alimentos
   y recetas a partir de 3 veces, comparando con/sin; si un alimento solo da

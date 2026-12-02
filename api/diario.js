@@ -24,6 +24,7 @@ function limpiarEntrada(e) {
     tipo: e.tipo,
     t: e.t,
     momento: txt(e.momento, 30),
+    lugar: ["casa", "fuera"].includes(e.lugar) ? e.lugar : undefined,
     recetas: lista(e.recetas, x => txt(x, 80)),
     alimentos: lista(e.alimentos, x => txt(x, 200)),
     propios: lista(e.propios, x => txt(x, 120)),

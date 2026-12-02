@@ -638,6 +638,8 @@
     { id: "merienda", n: "Merienda" }, { id: "cena", n: "Cena" }, { id: "picoteo", n: "Picoteo" }
   ];
   const momPorId = Object.fromEntries(MOMENTOS.map(m => [m.id, m]));
+  const LUGARES = [{ id: "casa", n: "🏠 En casa" }, { id: "fuera", n: "🍴 Fuera / restaurante" }];
+  const lugarTexto = { casa: "En casa", fuera: "Fuera" };
   // Hora aproximada de cada momento (el picoteo no tiene: se queda la hora de ahora)
   const HORA_MOMENTO = { desayuno: 9, media: 12, comida: 14, merienda: 17, cena: 21 };
   // Cuándo empezaron los síntomas apuntados junto a una comida (h = horas después, para la línea de tiempo)
@@ -699,17 +701,19 @@
       if (s.de && diario[s.de] && !diario[s.de].borrado) { conSint.add(s.de); continue; }
       for (const c of comidas) if (c.t < s.t && s.t - c.t <= VENTANA) conSint.add(c.id);
     }
-    const al = {}, re = {}, lista = [];
+    const al = {}, re = {}, lu = {}, lista = [];
     const sumar = (o, k, mal) => { const x = o[k] || (o[k] = { n: 0, k: 0 }); x.n++; if (mal) x.k++; };
     for (const c of comidas) {
       const mal = conSint.has(c.id), set = alimentosDe(c, true);
       (c.recetas || []).filter(id => recPorId[id]).forEach(id => set.add("r:" + id));
+      if (c.lugar) set.add("l:" + c.lugar);
       sumar(al, "", mal); // total de comidas (para comparar «con» y «sin» cada alimento)
       for (const id of c.recetas || []) if (recPorId[id]) sumar(re, id, mal);
-      set.forEach(n => n.startsWith("r:") || sumar(al, n, mal));
+      set.forEach(n => /^[rl]:/.test(n) || sumar(al, n, mal));
+      if (c.lugar) sumar(lu, c.lugar, mal);
       lista.push({ set, mal });
     }
-    return cacheHist = { v: verDiario, al, re, conSint, comidas: lista, culpa: {} };
+    return cacheHist = { v: verDiario, al, re, lu, conSint, comidas: lista, culpa: {} };
   }
   // ¿Los síntomas con X salen solo cuando va acompañado de otra cosa? (huevos con arroz: solo los días con tomate frito)
   function culpable(clave) {
@@ -728,7 +732,7 @@
     mejor = mejor.filter(y => !y.startsWith("r:"));
     return hs.culpa[clave] = mejor.length ? mejor : null;
   }
-  const nombreClave = k => k.startsWith("r:") ? (recPorId[k.slice(2)] || {}).nombre || k : k.startsWith("p:") ? k.slice(2) : corto(k).toLowerCase();
+  const nombreClave = k => k === "l:fuera" ? "comer fuera" : k === "l:casa" ? "comer en casa" : k.startsWith("r:") ? (recPorId[k.slice(2)] || {}).nombre || k : k.startsWith("p:") ? k.slice(2) : corto(k).toLowerCase();
   // Lo que se comió de verdad: ingredientes de las recetas (menos los quitados ese día) + sueltos + propios ya clasificados
   // (conPendientes: lo aún sin clasificar entra como "p:texto", para poder señalarlo como posible culpable)
   function alimentosDe(c, conPendientes) {
@@ -762,7 +766,8 @@
     if (!vr) return "";
     const veces = `${h.n} ${h.n === 1 ? "vez" : "veces"}`;
     const comp = vr.nSin >= MIN_VECES ? ` (sin ${receta ? "ella" : "él"}: ${pct(vr.sin)})` : "";
-    if (vr.v === "otro") return `<span class="hist">Síntomas solo cuando lleva ${esc(vr.otro.map(nombreClave).join(" o "))} · ${veces}</span>`;
+    if (vr.v === "otro") return `<span class="hist">Síntomas solo ${esc(vr.otro.map(k => k.startsWith("l:")
+      ? (k === "l:fuera" ? "cuando comes fuera" : "cuando comes en casa") : "cuando lleva " + nombreClave(k)).join(" o "))} · ${veces}</span>`;
     if (vr.v === "mal") return `<span class="hist h-mal">⚠ Síntomas ${h.k} de ${h.n} veces${comp}</span>`;
     if (vr.v === "bien") return `<span class="hist h-bien">✓ Te sienta bien · ${veces}</span>`;
     return `<span class="hist">${receta ? "La has comido" : "Comido"} ${veces}${h.k ? ` · ${h.k} con síntomas` : ""}</span>`;
@@ -993,7 +998,7 @@
     const hs = historial();
     let tit = "", cuerpo = "";
     if (e.tipo === "comida") {
-      tit = (momPorId[e.momento] || { n: "Comida" }).n;
+      tit = [(momPorId[e.momento] || { n: "Comida" }).n, lugarTexto[e.lugar]].filter(Boolean).join(" · ");
       const sin = new Set(e.sin || []);
       const partes = [
         ...(e.recetas || []).map(id => {
@@ -1041,6 +1046,10 @@
     const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6);
     const delDia = (porDia[state.dia] || []).sort((a, b) => a.t - b.t);
     const pend = pendientes();
+    // Casa o fuera: solo cuando hay datos suficientes de los dos
+    const lu = historial().lu, cf = lu.casa, ff = lu.fuera;
+    const lugares = cf && ff && cf.n >= MIN_VECES && ff.n >= MIN_VECES
+      ? `<div class="aviso"><span>🏠 En casa: síntomas en el ${pct(cf.k / cf.n)} de ${cf.n} comidas · 🍴 Fuera: ${pct(ff.k / ff.n)} de ${ff.n}.</span></div>` : "";
     return `
       <div class="semana">
         <button class="flecha" data-semana="-1" aria-label="Semana anterior">‹</button>
@@ -1056,6 +1065,7 @@
       <h2 class="sec">${esc(fechaLarga(state.dia))}<small>${delDia.length || ""}</small></h2>
       ${delDia.length ? `<div class="lista-dia">${delDia.map(tarjetaEntrada).join("")}</div>`
         : `<div class="empty" style="padding:28px 0">Nada apuntado este día.</div>`}
+      ${lugares}
       ${pend.length ? `<div class="aviso aviso-pend"><b>Pendiente de clasificar (${pend.length}):</b> ${esc(pend.join(", "))}.
         Lo que no está en la lista se revisa una vez a la semana y pasa a la lista de alimentos; desde entonces cuenta en tu historial.</div>` : ""}
       ${!nube.clave && entradas().length ? `<div class="aviso"><span>El diario se guarda solo en este dispositivo. <a href="#/ajustes">Conéctalo a GitHub</a> para no perderlo.</span></div>` : ""}`;
@@ -1081,7 +1091,7 @@
     const b = { ruta: location.hash, tipo: rt.form, items: [], sint: {}, tras: "1-3", bristol: 0, nota: "", q: "", abiertas: new Set() };
     if (rt.editar) {
       const e = diario[rt.editar];
-      Object.assign(b, { id: e.id, t: aLocal(e.t), momento: e.momento || "", nota: e.nota || "", bristol: e.bristol || 0,
+      Object.assign(b, { id: e.id, t: aLocal(e.t), momento: e.momento || "", lugar: e.lugar || "", nota: e.nota || "", bristol: e.bristol || 0,
         items: itemsDeEntrada(e), de: e.de, trasOrig: e.tras });
       if (e.tipo === "sintoma") (e.sintomas || []).forEach(s => b.sint[s.s] = s.i);
       if (e.tipo === "comida") {
@@ -1207,6 +1217,8 @@
                 <button type="button" class="link" id="f-cambiar-hora">Cambiar hora</button></p>`
             : `<p class="ayuda">${b.momento ? "" : "Elige el momento y pondré la hora aproximada, o deja la hora de ahora."}</p>`}</div>
         ${HORA_MOMENTO[b.momento] != null && !b.verHora ? "" : campoHora}
+        <div class="campo"><div class="lbl">Dónde <span class="opc">Opcional</span></div><div class="chips">${LUGARES.map(l =>
+          `<button type="button" class="chip" data-lugar="${l.id}" aria-pressed="${b.lugar === l.id}">${l.n}</button>`).join("")}</div></div>
         <div class="campo"><div class="lbl">Qué has comido</div>
           <ul class="sel" id="f-sel">${selHtml()}</ul>
           <input id="f-q" class="inp" type="search" placeholder="Busca una receta o un alimento…" value="${esc(b.q)}"
@@ -1251,6 +1263,7 @@
     if (b.tipo === "comida") {
       Object.assign(e, {
         momento: b.momento,
+        lugar: b.lugar || undefined,
         recetas: b.items.filter(x => x.k === "r").map(x => x.v),
         alimentos: b.items.filter(x => x.k === "a").map(x => x.v),
         propios: b.items.filter(x => x.k === "p").map(x => x.v),
@@ -1317,7 +1330,9 @@
   const MULTI = [...porNombre.entries()].filter(([k]) => k.includes(" ")).sort((a, b) => b[0].length - a[0].length);
   function interpretar(texto) {
     const t = norm(texto);
-    const res = { items: [], sint: {}, tras: null, momento: null };
+    const res = { items: [], sint: {}, tras: null, momento: null, lugar: null };
+    if (/restaurante|fuera|bar|menu del dia|para llevar|a domicilio|glovo|just eat|uber eats/.test(t)) res.lugar = "fuera";
+    else if (/en casa|casero|hecho por mi/.test(t)) res.lugar = "casa";
     if (/desayun/.test(t)) res.momento = "desayuno";
     else if (/meriend/.test(t)) res.momento = "merienda";
     else if (/\bcen(a|e|o|ado|ando)\b/.test(t)) res.momento = "cena";
@@ -1360,6 +1375,7 @@
     }
     Object.assign(b.sint, r.sint);
     if (r.tras) b.tras = r.tras;
+    if (r.lugar) b.lugar = r.lugar;
     if (r.momento) ponerMomento(b, r.momento);
     b.nota = [b.nota, texto.trim()].filter(Boolean).join("\n");
     b.voz = ""; b.vozAbierta = false;
@@ -1548,6 +1564,7 @@
       b.items = itemsDeEntrada(prev); if (prev.momento && !b.momento) ponerMomento(b, prev.momento); render();
       avisar("Copiada. Cambia lo que sea distinto y guarda.", null);
     }
+    else if (d.lugar) { b.lugar = b.lugar === d.lugar ? "" : d.lugar; render(); }
     else if (d.momento) { ponerMomento(b, b.momento === d.momento ? "" : d.momento); render(); }
     else if (el.id === "f-cambiar-hora") { b.verHora = true; render(); const t = $("f-t"); if (t) t.focus(); }
     else if (d.sint) { b.sint[d.sint] ? delete b.sint[d.sint] : b.sint[d.sint] = 1; render(); }
