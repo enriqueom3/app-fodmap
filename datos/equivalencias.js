@@ -27,4 +27,17 @@ window.EQUIVALENCIAS = {
   // Revisión semanal 2026-12-02 (Monash: polenta/maíz y tortitas de arroz, bajos; receta Monash de pan de maíz)
   "tortita de maiz con pavo": ["Copos de maíz (sin malta de cebada) y tortitas de maíz", "Pavo"],
   "bizcocho de maiz casero": ["Harina de maíz", "Huevos", "Azúcar blanco, moreno y de caña", "Todos los aceites vegetales"],
+  // Revisión semanal 2026-12-02 (2.ª): composición habitual de cada plato (Monash/FODCORNER para el nivel de cada ingrediente; recetas típicas españolas)
+  "arroz con trocitos de jamon y huevos fritos": ["Arroz", "Jamón cocido", "Huevos", "Todos los aceites vegetales"],
+  "tortilla de patata mercadona": ["Huevos", "Patatas", "Cebolla", "Todos los aceites vegetales"],
+  "loncha de pavo": "Pavo",
+  "croqueta de jamon": ["Jamón curado", "Harina de trigo", "Leche", "Cebolla", "Todos los aceites vegetales"],
+  "queso ideazabal": "Queso curado (p. ej. parmesano, Gruyère)",
+  "picos de pan sin gluten": "Pan sin gluten (sin inulina, harina de soja o de guisantes)",
+  "patata asada": "Patatas",
+  "patatas fritas caseras": ["Patatas", "Todos los aceites vegetales"],
+  "chuleton de ternera": "Ternera",
+  "tarta de queso": ["Quesos frescos (p. ej. queso cottage, Philadelphia)", "Huevos", "Azúcar blanco, moreno y de caña", "Nata"],
+  "kefir sin lactosa": "Productos sin lactosa (p. ej. leche, yogur, quark)",
+  "paella": ["Arroz", "Pollo", "Gambas", "Mejillones", "Pimientos rojos, naranjas y amarillos", "Tomate", "Ajo", "Todos los aceites vegetales"],
 };
