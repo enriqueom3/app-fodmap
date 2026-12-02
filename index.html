@@ -992,6 +992,9 @@
   };
   const nombreItem = x => x.k === "r" ? (recPorId[x.v] ? recPorId[x.v].nombre : x.v) : x.k === "a" ? corto(x.v) : x.v;
   const puntoNivel = n => { const s = nivelIng({ a: n }); return s ? `<span class="dot d-${s}"></span>` : ""; };
+  // Un plato es tan «rojo» como su peor ingrediente
+  const puntoPeor = ns => { const ls = ns.map(n => nivelIng({ a: n })).filter(Boolean);
+    const s = ["alto", "poco", "bajo"].find(l => ls.includes(l)); return s ? `<span class="dot d-${s}"></span>` : ""; };
   const textoSintomas = ss => ss.map(s => `${(sintPorId[s.s] || { n: s.s }).n} (${INTENS[s.i].toLowerCase()})`).join(", ");
 
   function tarjetaEntrada(e) {
@@ -1007,7 +1010,7 @@
           return `<b>${esc(r.nombre)}</b>${quit.length ? ` <span class="note">(sin ${esc(quit.join(", "))})</span>` : ""}`;
         }),
         ...(e.alimentos || []).map(n => puntoNivel(n) + esc(corto(n))),
-        ...(e.propios || []).map(p => resolver(p) ? esc(p) : `<span class="pend">${esc(p)}</span>`)
+        ...(e.propios || []).map(p => resolver(p) ? puntoPeor(resolver(p)) + esc(p) : `<span class="pend">${esc(p)}</span>`)
       ].filter(Boolean);
       cuerpo = `<div class="ent-txt">${partes.join(" · ")}</div>`;
       const ligados = entradas().filter(x => x.de === e.id);
@@ -1186,9 +1189,13 @@
             <div class="chips">${ings.map(n => `<button type="button" class="chip" data-ing="${ix}|${esc(n)}" aria-pressed="${!sin.has(n)}">${sin.has(n) ? "" : "✓ "}${esc(mayus(corto(n)))}</button>`).join("")}</div></div>` : ""}
         </li>`;
       }
-      const pend = x.k === "p" && !resolver(x.v);
-      return `<li>${x.k === "a" ? `<img src="${img((items.find(it => it.nombre === x.v) || items[0]).cat)}" alt="">` : ""}
-        <span>${x.k === "a" ? puntoNivel(x.v) : ""}${esc(nombreItem(x))}${pend ? `<small>Pendiente de clasificar</small>` : ""}</span>
+      // Escrito a mano: si ya está clasificado, se pinta como los alimentos de la lista (icono, punto y qué lleva)
+      const r = x.k === "p" ? resolver(x.v) : null;
+      const nombres = x.k === "a" ? [x.v] : r || [];
+      const sub = x.k !== "p" ? "" : !r ? "Pendiente de clasificar" : r.length ? r.map(n => mayus(corto(n))).join(" + ") : "Revisado: sin datos FODMAP";
+      const primero = nombres.length && items.find(it => it.nombre === nombres[0]);
+      return `<li>${primero ? `<img src="${img(primero.cat)}" alt="">` : ""}
+        <span>${puntoPeor(nombres)}${esc(nombreItem(x))}${sub ? `<small>${esc(sub)}</small>` : ""}</span>
         <button type="button" class="quitar" data-quitar="${ix}" aria-label="Quitar">×</button></li>`;
     }).join("");
   }
