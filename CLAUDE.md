@@ -177,13 +177,18 @@ alimentos** (semáforo verde / amarillo / rojo).
 
 ## Pestaña Informe, estrés y formulario limpio (2026-12-02)
 
-- Segunda pestaña **Informe** (`#/informe`): arriba el informe semanal de Claude;
-  debajo, con período 4 semanas / 3 meses / Todo: cifras (días con síntomas,
-  episodios, % de comidas con síntomas después), calendario por días (color =
-  peor síntoma; punto = mucho estrés; tocar un día lleva al diario), barras de
-  días con síntomas por semana, qué síntomas, estrés y síntomas (desde 5 días
-  marcados), deposiciones (Bristol), casa o fuera, y «Lo que parece sentarte
-  mal» / «Para vigilar» / «Te sienta bien» con TODO el historial (`veredicto`).
+- Segunda pestaña **Informe** (`#/informe`), con tres vistas (`state.infVista`):
+  **Semana** (informe de Claude: cifras de esa semana calculadas del diario con
+  `datosRango`, tira de 7 días, resumen con «Leer todo», «Lo que ha visto» =
+  patrones plegables con barritas de confianza, «Para esta semana» numerado y
+  las cifras en texto de Claude plegadas); **Evolución** (período 4 semanas /
+  3 meses / Todo: cifras, calendario, barras por semana, qué síntomas,
+  deposiciones, estrés y síntomas desde 5 días marcados, casa o fuera);
+  **Qué me sienta** (semáforo con los recuentos y las listas mal / vigilar /
+  bien con TODO el historial, `veredicto`).
+- **Diario, vista de mes**: el nombre del mes sobre la tira de la semana es un
+  botón que despliega el mes entero (con ‹ › para cambiar de mes); al tocar un
+  día se elige y se vuelve a plegar en su semana.
 - **Estrés del día**: fila plegable bajo la fecha en el Diario; nivel 1-5 (nada,
   poco, algo, bastante, mucho) y nota opcional. Se guarda como apunte
   `{ tipo: "estres", id: "estres-AAAA-MM-DD", t: mediodía, estres, nota }`
