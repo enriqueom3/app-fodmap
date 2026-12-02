@@ -113,12 +113,41 @@ alimentos** (semáforo verde / amarillo / rojo).
 - GitHub Pages sigue publicando, pero ahí no hay `/api`: la sincronización
   solo funciona desde la dirección de Vercel.
 
+## Diario de comidas y síntomas (2026-12-02)
+
+- Primera pestaña **Diario** (`#/`; Alimentos pasa a `#/alimentos`). Semana con
+  puntos por día, botones Comida / Síntoma / Heces (escala de Bristol) y
+  «Dictar». Formularios en `#/d/comida|sintoma|heces`, `#/d/comida/<receta>`
+  (desde «La he comido» en una receta), `#/d/voz` y `#/d/e/<id>` (editar).
+- En la comida se pueden apuntar los síntomas y cuándo empezaron (se guardan
+  como apunte `sintoma` con `de: <id comida>`). Una receta apuntada permite
+  desmarcar ingredientes de ese día (`sin: ["receta|Alimento"]`); los extras
+  se añaden como alimentos sueltos. Enrique pidió esta flexibilidad (huevos
+  con arroz, a veces con tomate frito o queso).
+- Historial: una comida cuenta «con síntomas» si se apuntaron con ella o hay
+  síntomas (o heces Bristol 6-7) en las 8 h siguientes. Etiquetas en alimentos
+  y recetas a partir de 3 veces, comparando con/sin; si un alimento solo da
+  síntomas cuando va con otro, se señala al otro. «No me sienta bien»
+  (`sientaMal`, sincronizado en ajustes.json) oculta y adapta recetas igual
+  que «no me gusta».
+- Dictado: Web Speech API (`es-ES`) + intérprete por palabras clave en
+  `interpretar()`; siempre rellena el formulario para revisar, nunca guarda solo.
+- Guardado: `localStorage` `fodmap.diario` (id → apunte, con `mod`; borrar =
+  `{borrado:true}`) y `api/diario.js` → `diario.json` del repo privado; el
+  servidor junta por id (gana el `mod` mayor), así no se pisan dispositivos.
+- **Alimentos que no están en la lista** se apuntan igual («propios») y salen
+  como «pendiente de clasificar». La **revisión semanal** (tarea programada de
+  Claude) lee `diario.json`, clasifica los pendientes y los mete en
+  `datos/alimentos.js` (si son alimentos) y/o en `datos/equivalencias.js`
+  (texto escrito → nombre(s) exactos; `[]` = revisado sin datos). Después:
+  comprobador, subir `VERSION` de `sw.js`, commit y push.
+
 ## Pendiente de decidir
 
 - Para quién es (uso personal o producto público). La lista de datos viene
   de FODCORNER y el repo es público: revisar su licencia si se va a
   promocionar o vender.
-- Siguientes funciones posibles: diario de síntomas, guía de
+- Siguientes funciones posibles: guía de
   reintroducción, lista de la compra.
 
 ## Prioridad

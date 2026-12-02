@@ -6,7 +6,7 @@
 const fs = require("fs"), path = require("path");
 const raiz = path.join(__dirname, "..");
 global.window = {};
-for (const f of ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js", "datos/sustituciones.js"])
+for (const f of ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js", "datos/sustituciones.js", "datos/equivalencias.js"])
   eval(fs.readFileSync(path.join(raiz, f), "utf8"));
 
 const niv = {};
@@ -52,6 +52,8 @@ for (const [nivel, lista] of Object.entries(window.ALIMENTOS.lactosa)) for (cons
 for (const k of Object.keys(window.ALIMENTOS.alias)) if (!niv[k]) { console.log("ALIAS DE ALIMENTO QUE NO EXISTE:", k); errores++; }
 for (const k of Object.keys(window.ALIMENTOS.notas)) if (!niv[k]) { console.log("NOTA DE ALIMENTO QUE NO EXISTE:", k); errores++; }
 for (const k of Object.keys(S.nombreCorto)) if (!niv[k]) { console.log("NOMBRE CORTO DE ALIMENTO QUE NO EXISTE:", k); errores++; }
+for (const [k, v] of Object.entries(window.EQUIVALENCIAS || {}))
+  for (const n of [].concat(v)) if (!niv[n]) { console.log("EQUIVALENCIA APUNTA A ALIMENTO QUE NO EXISTE:", k, "→", n); errores++; }
 
 console.log(`${window.RECETAS.recetas.length} recetas`, porTipo, `| errores ${errores} | avisos ${avisos}`);
 process.exit(errores ? 1 : 0);

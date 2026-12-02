@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f3ec">
-<title>FODMAP · Alimentos</title>
+<title>FODMAP</title>
 <meta name="description" content="Consulta si un alimento es bajo, moderado o alto en FODMAP.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="iconos/favicon-32.png" sizes="32x32">
@@ -196,6 +196,87 @@
     background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px 12px 16px;display:flex;align-items:center;gap:14px;
     font-size:.9rem;width:min(92vw,440px);box-shadow:0 8px 24px rgba(0,0,0,.18)}
   .toast button{margin-left:auto;background:none;border:0;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;min-height:36px;cursor:pointer}
+
+  /* Diario */
+  .semana{display:flex;align-items:center;gap:4px;margin:6px 0 4px}
+  .semana .flecha{flex:none;width:36px;height:56px;border:0;background:none;border-radius:12px;font-size:1.3rem;color:var(--muted);cursor:pointer}
+  .semana .flecha:disabled{opacity:.3}
+  .dias{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dia{border:1.5px solid transparent;background:none;border-radius:14px;min-height:62px;padding:6px 0;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:1px}
+  .dia small{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase}
+  .dia b{font-size:1.05rem}
+  .dia .marcas{display:flex;gap:3px;height:6px}
+  .dia .marcas i{width:6px;height:6px;border-radius:50%}
+  .dia[aria-pressed="true"]{background:var(--ink);color:var(--bg)} .dia[aria-pressed="true"] small{color:var(--bg)}
+  .dia.hoy{border-color:var(--line)}
+  .dia:disabled{opacity:.35}
+  .m-comida{background:var(--bajo)} .m-sint{background:var(--alto)} .m-heces{background:var(--poco)}
+  .acciones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+  .accion{border:1.5px solid var(--line);background:var(--card);border-radius:var(--radius);min-height:64px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:650;font-size:.92rem}
+  .accion span{font-size:1.25rem;line-height:1}
+  .accion:active{transform:scale(.97)}
+  .ent{width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bajo);
+    border-radius:14px;padding:11px 14px;display:flex;gap:12px;cursor:pointer}
+  .ent.e-sintoma{border-left-color:var(--alto)} .ent.e-heces{border-left-color:var(--poco)}
+  .ent-hora{flex:none;width:44px;font-weight:650;font-variant-numeric:tabular-nums}
+  .ent-cuerpo{flex:1;min-width:0}
+  .ent-tit{font-size:.78rem;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .ent-txt{margin-top:2px}
+  .ent-txt .dot{width:8px;height:8px;margin:0 4px 1px 0;vertical-align:middle}
+  .ent .note{color:var(--muted)}
+  .pend{color:var(--muted);font-style:italic}
+  .lista-dia{display:grid;gap:8px;margin-top:8px}
+  .campo{margin-top:18px}
+  .lbl{display:block;font-weight:650;margin:0 2px 8px}
+  .lbl .opc,.lbl2 .opc{color:var(--muted);font-weight:500;font-size:.85rem}
+  .lbl2{font-weight:600;font-size:.92rem;margin:14px 2px 8px}
+  .inp{width:100%;font:inherit;font-size:1rem;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--card);color:var(--ink);outline:none;min-height:48px}
+  .inp:focus{border-color:var(--ink)}
+  textarea.inp{min-height:84px;resize:vertical}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .sel{margin-bottom:8px;gap:6px}
+  .sel li{align-items:center;padding:6px 6px 6px 14px}
+  .sel li img{width:30px;margin:0}
+  .sel li > span{flex:1;min-width:0}
+  .sel small,.res small{display:block;color:var(--muted);font-size:.8rem}
+  .quitar{flex:none;width:40px;height:40px;border:0;background:none;border-radius:50%;font-size:1.3rem;color:var(--muted);cursor:pointer}
+  .quitar:active{background:var(--line)}
+  .res-lista{display:grid;gap:6px;margin-top:8px}
+  .res{width:100%;text-align:left;font:inherit;color:inherit;display:flex;align-items:center;gap:12px;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:52px;cursor:pointer}
+  .res img{width:34px;flex:none}
+  .res > span:nth-child(2){flex:1;min-width:0}
+  .res .mas{flex:none;font-size:1.4rem;color:var(--bajo);font-weight:600}
+  .res.nuevo{border-style:dashed}
+  .ayuda{color:var(--muted);font-size:.86rem;margin:8px 2px 0}
+  .intens{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .intens > span{flex:1;min-width:110px;font-weight:600;font-size:.92rem}
+  .seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{border:0;background:var(--card);min-height:40px;padding:0 12px;font-size:.86rem;cursor:pointer}
+  .seg button + button{border-left:1.5px solid var(--line)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .bristol{display:grid;gap:6px}
+  .bri{width:100%;text-align:left;font:inherit;color:inherit;display:flex;align-items:center;gap:12px;background:var(--card);
+    border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;min-height:54px;cursor:pointer}
+  .bri[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .bri-n{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .bri small{display:block;color:var(--muted);font-size:.8rem}
+  .g-estr .bri-n,.badge.g-estr{background:var(--poco-bg);color:var(--poco)}
+  .g-normal .bri-n,.badge.g-normal{background:var(--bajo-bg);color:var(--bajo)}
+  .g-diarr .bri-n,.badge.g-diarr{background:var(--alto-bg);color:var(--alto)}
+  .form-botones{display:flex;gap:8px;margin-top:22px}
+  .form-botones .btn{flex:1;min-height:52px;font-size:1rem}
+  .hist{display:inline-block;margin-top:6px;font-size:.76rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--muted)}
+  .hist.h-bien{background:var(--bajo-bg);color:var(--bajo)}
+  .hist.h-mal{background:var(--alto-bg);color:var(--alto)}
+  .hist-fila{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hist-fila .link{font-size:.8rem;margin-top:6px;color:var(--muted)}
+  .btn.grabando{background:var(--alto);border-color:var(--alto);color:#fff}
+  .aviso-pend{display:block}
+  .aviso-pend b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -237,6 +318,10 @@
 <div class="toast" id="toast" role="status" hidden><span id="toast-txt"></span><button id="toast-deshacer">Deshacer</button></div>
 
 <nav class="tabbar" aria-label="Secciones">
+  <button class="tab" data-tab="diario">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span>
+    Diario
+  </button>
   <button class="tab" data-tab="alimentos">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1.5-1.6-4.6-1.9-6.3 0-2 2.3-1.5 6.6.6 9.6 1.4 2 3 3.4 4.4 2.9.6-.2.9-.4 1.3-.4s.7.2 1.3.4c1.4.5 3-.9 4.4-2.9 2.1-3 2.6-7.3.6-9.6-1.7-1.9-4.8-1.6-6.3 0Z"/><path d="M12 7c0-1.8.8-3.3 2.5-4"/></svg></span>
     Alimentos
@@ -255,6 +340,7 @@
 <script src="datos/recetas.js"></script>
 <script src="datos/recetas-caseras.js"></script>
 <script src="datos/sustituciones.js"></script>
+<script src="datos/equivalencias.js"></script>
 <script>
 (() => {
   const D = window.ALIMENTOS, R = window.RECETAS;
@@ -306,7 +392,16 @@
   const CLAVE = "fodmap.noMeGusta";
   let noMeGusta;
   try { noMeGusta = new Set(JSON.parse(localStorage.getItem(CLAVE) || "[]")); } catch { noMeGusta = new Set(); }
-  const guardarGustos = () => { try { localStorage.setItem(CLAVE, JSON.stringify([...noMeGusta])); } catch {} };
+  // No me sienta bien: igual que «no me gusta» (se oculta y las recetas se rehacen), pero por otro motivo
+  const CLAVE_MAL = "fodmap.sientaMal";
+  let sientaMal;
+  try { sientaMal = new Set(JSON.parse(localStorage.getItem(CLAVE_MAL) || "[]")); } catch { sientaMal = new Set(); }
+  const guardarGustos = () => { try {
+    localStorage.setItem(CLAVE, JSON.stringify([...noMeGusta]));
+    localStorage.setItem(CLAVE_MAL, JSON.stringify([...sientaMal]));
+  } catch {} };
+  const oculto = n => noMeGusta.has(n) || sientaMal.has(n);
+  const nOcultos = () => new Set([...noMeGusta, ...sientaMal]).size;
   const ICO_OCULTAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5.5 0 9 5.5 9 7 0 .7-.8 2.2-2.2 3.6M6.3 6.6C4.1 8 3 10.9 3 12c0 1.5 3.5 7 9 7 1.7 0 3.2-.5 4.5-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
   const ICO_MOSTRAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c0-1.5 3.5-7 9-7s9 5.5 9 7-3.5 7-9 7-9-5.5-9-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
   // ---------- Intolerancia a la lactosa (se guarda en este móvil) ----------
@@ -317,8 +412,8 @@
   for (const [nivelLac, lista] of Object.entries(D.lactosa)) for (const n of lista) LAC[n] = nivelLac;
   const conLactosa = n => lactosa && LAC[n] === "con";
   // Lo que no puede ir en una receta: lo que no te gusta y, si eres intolerante, lo que lleva lactosa
-  const excluido = n => noMeGusta.has(n) || conLactosa(n);
-  const motivoDe = n => noMeGusta.has(n) ? "no te gusta" : "lleva lactosa";
+  const excluido = n => oculto(n) || conLactosa(n);
+  const motivoDe = n => noMeGusta.has(n) ? "no te gusta" : sientaMal.has(n) ? "no te sienta bien" : "lleva lactosa";
   const ETIQ_LAC = { sin: "Sin lactosa", poca: "Muy poca lactosa", con: "Lleva lactosa" };
   const badgeLac = n => lactosa && LAC[n] ? `<span class="badge b-lac-${LAC[n]}">${ETIQ_LAC[LAC[n]]}</span>` : "";
 
@@ -329,16 +424,19 @@
   };
   const K_PASS = "fodmap.clave", K_ACT = "fodmap.actualizado", K_PEND = "fodmap.pendiente", K_ULT = "fodmap.ultimaSync";
   const nube = { clave: ls.get(K_PASS), error: "", trabajando: false };
-  const datosLocales = () => ({ noMeGusta: [...noMeGusta], lactosa, actualizado: Number(ls.get(K_ACT)) || 0 });
+  const datosLocales = () => ({ noMeGusta: [...noMeGusta], sientaMal: [...sientaMal], lactosa, actualizado: Number(ls.get(K_ACT)) || 0 });
+  const huella = () => JSON.stringify([[...noMeGusta].sort(), [...sientaMal].sort(), lactosa]);
   function aplicarRemoto(d) {
     noMeGusta = new Set(d.noMeGusta || []);
+    sientaMal = new Set(d.sientaMal || []);
     lactosa = d.lactosa === true;
     ls.set(CLAVE, JSON.stringify([...noMeGusta]));
+    ls.set(CLAVE_MAL, JSON.stringify([...sientaMal]));
     ls.set(CLAVE_LAC, lactosa ? "1" : "0");
     ls.set(K_ACT, String(d.actualizado || Date.now()));
   }
-  async function llamarApi(method, body, clave = nube.clave) {
-    const r = await fetch("api/ajustes", {
+  async function llamarApi(method, body, clave = nube.clave, archivo = "ajustes") {
+    const r = await fetch("api/" + archivo, {
       method, cache: "no-store",
       headers: { "x-clave": clave || "", ...(body ? { "Content-Type": "application/json" } : {}) },
       body: body ? JSON.stringify(body) : undefined
@@ -385,9 +483,9 @@
         nube.error = "";
         const local = datosLocales(), remoto = r.data, pendiente = !!ls.get(K_PEND);
         if (remoto && (!pendiente || remoto.actualizado > local.actualizado)) {
-          const antes = JSON.stringify([local.noMeGusta.sort(), local.lactosa]);
+          const antes = huella();
           aplicarRemoto(remoto); ls.set(K_PEND, null);
-          if (JSON.stringify([[...noMeGusta].sort(), lactosa]) !== antes) render();
+          if (huella() !== antes) repintar();
         } else if (pendiente || !remoto) {
           nube.trabajando = false; await subir();
         }
@@ -396,6 +494,61 @@
     } catch { nube.error = textoError(0); }
     nube.trabajando = false;
     pintarSiAjustes();
+    sincronizarDiario();
+  }
+  // Repinta salvo si se está rellenando un apunte del diario (no queremos perder el foco)
+  const repintar = () => { if (!ruta().form) render(); };
+
+  // ---------- Diario: se guarda en el móvil y, si está conectado, en diario.json del repo privado ----------
+  const K_DIARIO = "fodmap.diario", K_DPEND = "fodmap.diarioPendiente";
+  let diario = {};
+  try { diario = JSON.parse(ls.get(K_DIARIO) || "{}") || {}; } catch { diario = {}; }
+  let verDiario = 0, cambiosDiario = 0, temporizadorDiario = null, subiendoDiario = false;
+  // Junta dos copias del diario: por id, gana el apunte modificado más tarde
+  const juntarDiario = (a, b) => {
+    const r = { ...a };
+    for (const [id, e] of Object.entries(b || {})) if (!r[id] || (e.mod || 0) > (r[id].mod || 0)) r[id] = e;
+    return r;
+  };
+  const guardarDiario = () => { ls.set(K_DIARIO, JSON.stringify(diario)); verDiario++; };
+  function cambioDiario() {
+    guardarDiario(); cambiosDiario++;
+    if (!nube.clave) return;
+    ls.set(K_DPEND, "1");
+    clearTimeout(temporizadorDiario);
+    temporizadorDiario = setTimeout(subirDiario, 800);
+  }
+  async function subirDiario() {
+    if (!nube.clave || !navigator.onLine || subiendoDiario) return;
+    subiendoDiario = true;
+    const version = cambiosDiario;
+    try {
+      const r = await llamarApi("PUT", { entradas: diario }, nube.clave, "diario");
+      if (r.status === 200 && r.data) {
+        const antes = JSON.stringify(diario);
+        diario = juntarDiario(diario, r.data.entradas);
+        if (JSON.stringify(diario) !== antes) { guardarDiario(); repintar(); }
+        // Si mientras subía no se ha apuntado nada más, ya está todo arriba
+        if (cambiosDiario === version) ls.set(K_DPEND, null);
+        nube.error = "";
+      } else nube.error = textoError(r.status);
+    } catch { nube.error = textoError(0); }
+    subiendoDiario = false;
+    if (ls.get(K_DPEND)) { clearTimeout(temporizadorDiario); temporizadorDiario = setTimeout(subirDiario, cambiosDiario === version ? 15000 : 800); }
+  }
+  async function sincronizarDiario() {
+    if (!nube.clave || !navigator.onLine || subiendoDiario) return;
+    try {
+      const r = await llamarApi("GET", null, nube.clave, "diario");
+      if (r.status !== 200) return;
+      const remoto = (r.data && r.data.entradas) || {};
+      const antes = JSON.stringify(diario);
+      diario = juntarDiario(diario, remoto);
+      if (JSON.stringify(diario) !== antes) { guardarDiario(); repintar(); }
+      // ¿Hay algo aquí que no esté (o esté más viejo) en GitHub? → se sube
+      const falta = Object.values(diario).some(e => !remoto[e.id] || (e.mod || 0) > (remoto[e.id].mod || 0));
+      if (falta || ls.get(K_DPEND)) { ls.set(K_DPEND, "1"); subirDiario(); }
+    } catch {}
   }
   async function conectar(clave) {
     nube.error = ""; nube.trabajando = true; pintarSiAjustes();
@@ -407,13 +560,14 @@
       // La primera vez manda lo que ya hay en GitHub; si está vacío, se sube lo de este móvil
       if (r.data) { aplicarRemoto(r.data); ls.set(K_ULT, String(Date.now())); }
       else { ls.set(K_ACT, String(Date.now())); await subir(); }
+      sincronizarDiario(); // junta el diario de este dispositivo con el de GitHub
       render();
       avisar(r.data ? "Conectado: ajustes traídos de GitHub" : "Conectado: ajustes guardados en GitHub", null);
     } catch { nube.trabajando = false; nube.error = textoError(0); pintarSiAjustes(); }
   }
   function desconectar() {
     nube.clave = null; nube.error = "";
-    [K_PASS, K_PEND, K_ULT].forEach(k => ls.set(k, null));
+    [K_PASS, K_PEND, K_ULT, K_DPEND].forEach(k => ls.set(k, null));
     render();
     avisar("Este dispositivo ya no guarda en GitHub", null);
   }
@@ -429,7 +583,7 @@
   const cacheAdapt = new Map();
   // Devuelve { oculta, motivo, cambios: [{ i, por }] }  (por = alimento sustituto, o null si se quita)
   function adaptar(r) {
-    const clave = r.id + "|" + lactosa + "|" + [...noMeGusta].join("|");
+    const clave = r.id + "|" + lactosa + "|" + [...noMeGusta].join("|") + "#" + [...sientaMal].join("|");
     if (cacheAdapt.has(clave)) return cacheAdapt.get(clave);
     const e = SU.recetas[r.id] || {};
     const fijos = new Set(e.f || []), principales = new Set(e.p || []);
@@ -449,21 +603,174 @@
   const recetaOculta = r => adaptar(r).oculta;
 
   // ---------- Rutas ----------
-  // #/            alimentos (inicio)      #/c/<id>   una categoría
+  // #/            diario (inicio)         #/d/comida | sintoma | heces   apunte nuevo
+  //                                       #/d/comida/<receta>  comida con esa receta ya puesta
+  //                                       #/d/e/<id>           editar un apunte
+  // #/alimentos   categorías              #/c/<id>   una categoría
   // #/recetas     lista de recetas        #/r/<id>   una receta
   function ruta() {
     const h = location.hash;
     let m;
     if ((m = h.match(/^#\/c\/([\w-]+)/)) && catPorId[m[1]]) return { tab: "alimentos", cat: catPorId[m[1]] };
     if ((m = h.match(/^#\/r\/([\w-]+)/)) && recPorId[m[1]]) return { tab: "recetas", rec: recPorId[m[1]] };
+    if (h.startsWith("#/d/voz")) return { tab: "diario", form: "comida", voz: true };
+    if ((m = h.match(/^#\/d\/(comida|sintoma|heces)(?:\/([\w-]+))?/))) return { tab: "diario", form: m[1], receta: recPorId[m[2]] ? m[2] : null };
+    if ((m = h.match(/^#\/d\/e\/([\w-]+)/)) && diario[m[1]] && !diario[m[1]].borrado) return { tab: "diario", form: diario[m[1]].tipo, editar: m[1] };
+    if (h.startsWith("#/alimentos")) return { tab: "alimentos" };
     if (h.startsWith("#/recetas")) return { tab: "recetas" };
     if (h.startsWith("#/ajustes") || h.startsWith("#/ocultos")) return { tab: "ajustes" };
-    return { tab: "alimentos" };
+    return { tab: "diario" };
+  }
+
+  // ---------- Diario: datos fijos ----------
+  const SINTOMAS = [
+    { id: "hinchazon", n: "Hinchazón" }, { id: "gases", n: "Gases" }, { id: "dolor", n: "Dolor de tripa" },
+    { id: "retortijones", n: "Retortijones" }, { id: "urgencia", n: "Urgencia por ir al baño" },
+    { id: "nauseas", n: "Náuseas" }, { id: "reflujo", n: "Ardor o reflujo" }, { id: "cansancio", n: "Cansancio" }
+  ];
+  const sintPorId = Object.fromEntries(SINTOMAS.map(s => [s.id, s]));
+  const INTENS = { 1: "Leve", 2: "Moderado", 3: "Fuerte" };
+  const MOMENTOS = [
+    { id: "desayuno", n: "Desayuno" }, { id: "media", n: "Media mañana" }, { id: "comida", n: "Comida" },
+    { id: "merienda", n: "Merienda" }, { id: "cena", n: "Cena" }, { id: "picoteo", n: "Picoteo" }
+  ];
+  const momPorId = Object.fromEntries(MOMENTOS.map(m => [m.id, m]));
+  // Cuándo empezaron los síntomas apuntados junto a una comida (h = horas después, para la línea de tiempo)
+  const TRAS = [
+    { id: "enseguida", n: "Enseguida (menos de 1 h)", h: .5 }, { id: "1-3", n: "1–3 h después", h: 2 },
+    { id: "3-6", n: "3–6 h después", h: 4.5 }, { id: "6-12", n: "6–12 h después", h: 9 }, { id: "dia", n: "Al día siguiente", h: 20 }
+  ];
+  const trasPorId = Object.fromEntries(TRAS.map(t => [t.id, t]));
+  // Escala de Bristol
+  const BRISTOL = [
+    { n: 1, t: "Bolitas duras y sueltas", g: "estr" }, { n: 2, t: "Alargada y con bultos", g: "estr" },
+    { n: 3, t: "Alargada con grietas", g: "normal" }, { n: 4, t: "Lisa y blanda, como una salchicha", g: "normal" },
+    { n: 5, t: "Trozos blandos de bordes claros", g: "normal" }, { n: 6, t: "Pastosa, de bordes deshilachados", g: "diarr" },
+    { n: 7, t: "Líquida, sin trozos", g: "diarr" }
+  ];
+  const GRUPO_BRISTOL = { estr: "Tiende a estreñimiento", normal: "Normal", diarr: "Tiende a diarrea" };
+  const VENTANA = 8 * 3600e3; // síntomas en las 8 h siguientes a una comida cuentan para esa comida
+  const MIN_VECES = 3;        // por debajo de esto no se saca conclusión
+
+  // ---------- Diario: fechas ----------
+  const dos = n => String(n).padStart(2, "0");
+  const claveDia = t => { const d = new Date(t); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; };
+  const deClaveDia = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  const aLocal = t => { const d = new Date(t); return `${claveDia(t)}T${dos(d.getHours())}:${dos(d.getMinutes())}`; };
+  const deLocal = s => { const t = new Date(s).getTime(); return Number.isFinite(t) ? t : Date.now(); };
+  const hora = t => { const d = new Date(t); return `${dos(d.getHours())}:${dos(d.getMinutes())}`; };
+  const hoy = () => claveDia(Date.now());
+  const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const momentoPorHora = t => { const d = new Date(t), h = d.getHours() + d.getMinutes() / 60;
+    return h < 10.5 ? "desayuno" : h < 13 ? "media" : h < 16.5 ? "comida" : h < 19.5 ? "merienda" : "cena"; };
+  const mayus = s => s.replace(/^./, m => m.toUpperCase());
+
+  // ---------- Diario: alimentos que no están en la lista ----------
+  const EQ = {};
+  for (const [k, v] of Object.entries(window.EQUIVALENCIAS || {})) EQ[norm(k.trim())] = Array.isArray(v) ? v : [v];
+  const porNombre = new Map();
+  for (const it of items) {
+    if (!porNombre.has(norm(it.nombre))) porNombre.set(norm(it.nombre), it.nombre);
+    const c = norm(it.nombre.replace(/\s*\(.*\)\s*$/, ""));
+    if (!porNombre.has(c)) porNombre.set(c, it.nombre);
+  }
+  // Nombres de la lista a los que equivale algo escrito a mano, o null si aún no se ha clasificado
+  const resolver = p => { const k = norm(p.trim()); return EQ[k] || (porNombre.has(k) ? [porNombre.get(k)] : null); };
+  const entradas = () => Object.values(diario).filter(e => !e.borrado);
+  function pendientes() {
+    const m = new Map();
+    for (const e of entradas()) if (e.tipo === "comida") for (const p of e.propios || []) if (!resolver(p)) m.set(norm(p.trim()), p.trim());
+    return [...m.values()].sort((a, b) => a.localeCompare(b, "es"));
+  }
+
+  // ---------- Diario: historial (qué comidas fueron seguidas de síntomas) ----------
+  let cacheHist = null;
+  function historial() {
+    if (cacheHist && cacheHist.v === verDiario) return cacheHist;
+    const es = entradas();
+    const comidas = es.filter(e => e.tipo === "comida");
+    const malas = es.filter(e => e.tipo === "sintoma" || (e.tipo === "heces" && e.bristol >= 6));
+    const conSint = new Set();
+    for (const s of malas) {
+      // Los síntomas apuntados con una comida cuentan solo para esa comida
+      if (s.de && diario[s.de] && !diario[s.de].borrado) { conSint.add(s.de); continue; }
+      for (const c of comidas) if (c.t < s.t && s.t - c.t <= VENTANA) conSint.add(c.id);
+    }
+    const al = {}, re = {}, lista = [];
+    const sumar = (o, k, mal) => { const x = o[k] || (o[k] = { n: 0, k: 0 }); x.n++; if (mal) x.k++; };
+    for (const c of comidas) {
+      const mal = conSint.has(c.id), set = alimentosDe(c, true);
+      (c.recetas || []).filter(id => recPorId[id]).forEach(id => set.add("r:" + id));
+      sumar(al, "", mal); // total de comidas (para comparar «con» y «sin» cada alimento)
+      for (const id of c.recetas || []) if (recPorId[id]) sumar(re, id, mal);
+      set.forEach(n => n.startsWith("r:") || sumar(al, n, mal));
+      lista.push({ set, mal });
+    }
+    return cacheHist = { v: verDiario, al, re, conSint, comidas: lista, culpa: {} };
+  }
+  // ¿Los síntomas con X salen solo cuando va acompañado de otra cosa? (huevos con arroz: solo los días con tomate frito)
+  function culpable(clave) {
+    const hs = historial();
+    if (clave in hs.culpa) return hs.culpa[clave];
+    const con = hs.comidas.filter(c => c.set.has(clave));
+    let mejor = [], dif = 0;
+    const otros = new Set(); con.forEach(c => c.set.forEach(n => n !== clave && otros.add(n)));
+    for (const y of otros) {
+      const a = con.filter(c => c.set.has(y)), b = con.filter(c => !c.set.has(y));
+      if (a.length < 2 || b.length < 2) continue;
+      const ra = a.filter(c => c.mal).length / a.length, rb = b.filter(c => c.mal).length / b.length;
+      if (ra >= .5 && rb <= .25 && ra - rb >= dif) { if (ra - rb > dif) mejor = []; dif = ra - rb; mejor.push(y); }
+    }
+    // Si dos cosas van siempre juntas (queso y tomate frito), se nombran las dos
+    mejor = mejor.filter(y => !y.startsWith("r:"));
+    return hs.culpa[clave] = mejor.length ? mejor : null;
+  }
+  const nombreClave = k => k.startsWith("r:") ? (recPorId[k.slice(2)] || {}).nombre || k : k.startsWith("p:") ? k.slice(2) : corto(k).toLowerCase();
+  // Lo que se comió de verdad: ingredientes de las recetas (menos los quitados ese día) + sueltos + propios ya clasificados
+  // (conPendientes: lo aún sin clasificar entra como "p:texto", para poder señalarlo como posible culpable)
+  function alimentosDe(c, conPendientes) {
+    const nombres = new Set(), sin = new Set(c.sin || []);
+    for (const id of c.recetas || []) {
+      const r = recPorId[id]; if (!r) continue;
+      r.ingredientes.forEach(i => i.a && !sin.has(id + "|" + i.a) && nombres.add(i.a));
+    }
+    (c.alimentos || []).forEach(n => nombres.add(n));
+    (c.propios || []).forEach(p => {
+      const r = resolver(p);
+      if (r) r.forEach(n => nombres.add(n)); else if (conPendientes) nombres.add("p:" + norm(p.trim()));
+    });
+    return nombres;
+  }
+  // Veredicto de un alimento o receta: compara cuántas veces hubo síntomas CON él y SIN él
+  function veredicto(h, clave) {
+    if (!h) return null;
+    const tot = historial().al[""] || { n: 0, k: 0 };
+    const con = h.k / h.n, nSin = tot.n - h.n, sin = nSin ? (tot.k - h.k) / nSin : 0;
+    if (h.n >= MIN_VECES && con >= .5 && (nSin < MIN_VECES || con >= sin + .2)) {
+      const otro = clave && culpable(clave);
+      return otro ? { v: "otro", otro, con, sin, nSin } : { v: "mal", con, sin, nSin };
+    }
+    if (h.n >= MIN_VECES && con <= .25) return { v: "bien", con, sin, nSin };
+    return { v: "", con, sin, nSin };
+  }
+  const pct = x => Math.round(x * 100) + " %";
+  function etiquetaHist(h, receta, clave) {
+    const vr = veredicto(h, clave);
+    if (!vr) return "";
+    const veces = `${h.n} ${h.n === 1 ? "vez" : "veces"}`;
+    const comp = vr.nSin >= MIN_VECES ? ` (sin ${receta ? "ella" : "él"}: ${pct(vr.sin)})` : "";
+    if (vr.v === "otro") return `<span class="hist">Síntomas solo cuando lleva ${esc(vr.otro.map(nombreClave).join(" o "))} · ${veces}</span>`;
+    if (vr.v === "mal") return `<span class="hist h-mal">⚠ Síntomas ${h.k} de ${h.n} veces${comp}</span>`;
+    if (vr.v === "bien") return `<span class="hist h-bien">✓ Te sienta bien · ${veces}</span>`;
+    return `<span class="hist">${receta ? "La has comido" : "Comido"} ${veces}${h.k ? ` · ${h.k} con síntomas` : ""}</span>`;
   }
 
   // ---------- Alimentos ----------
   function filaAlimento(it, conCategoria) {
     const nota = D.notas[it.nombre];
+    const h = historial().al[it.nombre];
+    const hist = h ? `<div class="hist-fila">${etiquetaHist(h, false, it.nombre)}${h.k && !oculto(it.nombre)
+      ? `<button class="link" data-sientamal="${esc(it.nombre)}">No me sienta bien</button>` : ""}</div>` : "";
     const doble = it.niveles.length > 1 ? `<div class="note">Aparece en varios niveles: depende de la ración o la variante.</div>` : "";
     const tipos = it.cat.tipos && it.niveles.some(n => n !== "bajo") ? esc(it.cat.tipos) : "";
     const meta = [conCategoria ? esc(it.cat.nombre) : "", tipos].filter(Boolean).join(" · ");
@@ -472,10 +779,10 @@
       <div>
         <div class="name">${esc(it.nombre)}</div>
         ${meta ? `<div class="meta">${meta}</div>` : ""}
-        ${nota ? `<div class="note">${esc(nota)}</div>` : ""}${doble}
+        ${nota ? `<div class="note">${esc(nota)}</div>` : ""}${doble}${hist}
       </div>
       <div class="badges">${NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("")}${badgeLac(it.nombre)}</div>
-      ${noMeGusta.has(it.nombre)
+      ${oculto(it.nombre)
         ? `<button class="gusto mostrar" data-mostrar="${esc(it.nombre)}" aria-label="Volver a mostrar ${esc(it.nombre)}">${ICO_MOSTRAR}</button>`
         : `<button class="gusto" data-ocultar="${esc(it.nombre)}" aria-label="No me gusta: ocultar ${esc(it.nombre)}">${ICO_OCULTAR}</button>`}
     </li>`;
@@ -497,7 +804,7 @@
 
   function filtrarAlimentos(lista) {
     const palabras = state.q.split(/\s+/).filter(Boolean);
-    let res = lista.filter(it => !noMeGusta.has(it.nombre) && (!state.nivel || it.niveles.includes(state.nivel)) && palabras.every(p => it.q.includes(p)));
+    let res = lista.filter(it => !oculto(it.nombre) && (!state.nivel || it.niveles.includes(state.nivel)) && palabras.every(p => it.q.includes(p)));
     if (palabras.length) res.sort((a, b) => (b.q.startsWith(palabras[0]) - a.q.startsWith(palabras[0])) || a.nombre.localeCompare(b.nombre, "es"));
     return res;
   }
@@ -515,9 +822,9 @@
 
   function vistaCategoria(c) {
     const todos = items.filter(it => it.cat === c);
-    const deCat = todos.filter(it => !noMeGusta.has(it.nombre));
+    const deCat = todos.filter(it => !oculto(it.nombre));
     const ocultos = todos.length - deCat.length;
-    const aviso = avisoOcultos(ocultos, `${ocultos} alimento${ocultos === 1 ? "" : "s"} oculto${ocultos === 1 ? "" : "s"} porque no te gusta${ocultos === 1 ? "" : "n"}.`);
+    const aviso = avisoOcultos(ocultos, `${ocultos} alimento${ocultos === 1 ? "" : "s"} oculto${ocultos === 1 ? "" : "s"} porque no te gusta${ocultos === 1 ? "" : "n"} o no te sienta${ocultos === 1 ? "" : "n"} bien.`);
     if (state.q) return vistaResultados(deCat, false) + aviso;
     return NIVELES.filter(n => !state.nivel || n === state.nivel).map(n => {
       const lista = deCat.filter(it => it.niveles.includes(n));
@@ -529,8 +836,9 @@
   }
 
   function vistaAjustes() {
-    const lista = [...noMeGusta].sort((a, b) => a.localeCompare(b, "es"))
+    const aItems = set => [...set].sort((a, b) => a.localeCompare(b, "es"))
       .map(n => items.find(it => it.nombre === n)).filter(Boolean);
+    const lista = aItems(noMeGusta), listaMal = aItems([...sientaMal].filter(n => !noMeGusta.has(n)));
     const nombres = nivel => D.lactosa[nivel].map(n => esc(corto(n))).join(", ");
     return `
       <h2 class="sec">Intolerancias</h2>
@@ -570,18 +878,27 @@
           ${nube.error ? `<div class="nube-error">${esc(nube.error)}</div>` : ""}`}
       </div>
 
+      ${listaMal.length ? `<h2 class="sec">No te sienta bien<small>${listaMal.length}</small></h2>
+        <p class="sec-desc">Lo marcaste desde tu historial del diario. Se oculta y las recetas se rehacen sin ello, igual que lo que no te gusta. Toca el ojo para recuperarlo.</p>
+        ${grupos(listaMal, "mal-")}` : ""}
+
       <h2 class="sec">Lo que no te gusta<small>${lista.length}</small></h2>
       ${lista.length
         ? `<p class="sec-desc">No salen en las listas ni en la búsqueda. Las recetas que los llevan se rehacen con otro alimento o sin él; solo se ocultan si son la base del plato. Toca el ojo para recuperarlos.</p>
-           ${D.categorias.map(c => {
-             const del = lista.filter(it => it.cat === c);
-             if (!del.length) return "";
-             return `<details class="grupo" data-grupo="${c.id}" ${gruposAbiertos.has(c.id) ? "open" : ""}>
-               <summary><img src="${img(c)}" alt=""><span class="g-nombre">${esc(c.nombre)}</span><span class="g-num">${del.length}</span></summary>
-               <ul>${del.map(it => filaAlimento(it, false)).join("")}</ul>
-             </details>`;
-           }).join("")}`
+           ${grupos(lista, "")}`
         : `<div class="aviso">${ICO_OCULTAR.replace("<svg", '<svg width="18" height="18"')}<span>Aún no has marcado nada. En la pestaña Alimentos, toca el ojo tachado de lo que no te guste.</span></div>`}`;
+  }
+  // Desplegables por categoría
+  function grupos(lista, prefijo) {
+    return D.categorias.map(c => {
+      const del = lista.filter(it => it.cat === c);
+      if (!del.length) return "";
+      const id = prefijo + c.id;
+      return `<details class="grupo" data-grupo="${id}" ${gruposAbiertos.has(id) ? "open" : ""}>
+        <summary><img src="${img(c)}" alt=""><span class="g-nombre">${esc(c.nombre)}</span><span class="g-num">${del.length}</span></summary>
+        <ul>${del.map(it => filaAlimento(it, false)).join("")}</ul>
+      </details>`;
+    }).join("");
   }
 
   // ---------- Recetas ----------
@@ -590,7 +907,7 @@
     const candidatas = R.recetas.filter(r => (!state.tipo || r.tipo === state.tipo) && palabras.every(p => r.q.includes(p)));
     const res = candidatas.filter(r => !recetaOculta(r));
     const nOc = candidatas.length - res.length;
-    const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque su base no te gusta${lactosa ? " o lleva lactosa" : ""}.`);
+    const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque su base no te gusta${sientaMal.size ? ", no te sienta bien" : ""}${lactosa ? " o lleva lactosa" : ""}.`);
     if (!res.length) return `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>` + aviso;
     const tarjeta = r => `<button class="tile" data-ir="#/r/${r.id}" style="--tile:${tipoPorId[r.tipo].color}">
         <div class="art"><img src="img/recetas/${r.id}.svg" alt=""></div>
@@ -598,6 +915,7 @@
           <div class="tile-name">${esc(r.nombre)}</div>
           <div class="tile-meta">${r.raciones} ración${r.raciones === 1 ? "" : "es"} · ${esc(r.tiempo)}</div>
           ${adaptar(r).cambios.length ? `<div class="adapt-tag">✎ ${adaptar(r).cambios.every(c => c.motivo === "lleva lactosa") ? "Adaptada sin lactosa" : "Adaptada para ti"}</div>` : ""}
+          ${etiquetaHist(historial().re[r.id], true, "r:" + r.id)}
         </div>
       </button>`;
     // Sin filtros: agrupadas por tipo. Con filtro o búsqueda: rejilla única.
@@ -624,7 +942,7 @@
       </li>`;
       if (c) return `<li class="no-gusta">
         ${punto(n)}
-        <div><div>${esc(i.t)}</div><div class="note">${c.motivo === "lleva lactosa" ? "Lleva lactosa" : "No te gusta"}: no hace falta, quítalo</div></div>
+        <div><div>${esc(i.t)}</div><div class="note">${mayus(c.motivo)}: no hace falta, quítalo</div></div>
         <span class="no-gusta-tag">Sin esto</span>
       </li>`;
       return `<li>
@@ -636,9 +954,14 @@
     const resumen = ad.cambios.map(c => c.por
       ? `${esc(corto(c.por))} en lugar de ${esc(corto(c.i.a).toLowerCase())}`
       : `sin ${esc(corto(c.i.a).toLowerCase())}`).join(" · ");
+    const titOculta = { "lleva lactosa": "No apta sin lactosa", "no te sienta bien": "No te sienta bien" }[ad.porque] || "No te va a gustar";
+    const porqueOculta = ad.porque === "lleva lactosa" ? "que lleva lactosa" : `que has marcado que ${ad.porque}`;
+    const h = historial().re[r.id];
     return `
       <div class="ok">✓ Cada ingrediente revisado con la lista de alimentos</div>
-      ${ad.oculta ? `<div class="callout"><b>${ad.porque === "lleva lactosa" ? "No apta sin lactosa" : "No te va a gustar"}</b>Su base es ${esc(ad.motivo.toLowerCase())}, ${ad.porque === "lleva lactosa" ? "que lleva lactosa" : "que has marcado que no te gusta"}.</div>` : ""}
+      <div class="hist-fila">${etiquetaHist(h, true, "r:" + r.id)}</div>
+      <div class="form-botones" style="margin-top:12px"><button class="btn" data-ir="#/d/comida/${r.id}">＋ La he comido: apuntar en el diario</button></div>
+      ${ad.oculta ? `<div class="callout"><b>${titOculta}</b>Su base es ${esc(ad.motivo.toLowerCase())}, ${porqueOculta}.</div>` : ""}
       ${ad.cambios.length && !ad.oculta ? `<div class="callout tip"><b>Adaptada para ti</b>${resumen.replace(/^./, m => m.toUpperCase())}.
         ${ad.cambios.some(c => c.por) ? "En los pasos, usa lo nuevo donde se nombre lo antiguo." : "Sáltate en los pasos lo que ya no lleva."}</div>` : ""}
       ${r.adaptada ? `<div class="callout"><b>Adaptada</b>${esc(r.adaptada)}</div>` : ""}
@@ -652,6 +975,377 @@
         : `<p class="fuente-receta">Receta casera montada solo con alimentos de la lista.</p>`}`;
   }
 
+  // ---------- Diario: vista del día ----------
+  const DIAS = ["L", "M", "X", "J", "V", "S", "D"];
+  const fechaLarga = k => {
+    const d = deClaveDia(k);
+    const txt = d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+    return k === hoy() ? "Hoy, " + txt : k === claveDia(Date.now() - 864e5) ? "Ayer, " + txt : mayus(txt);
+  };
+  const nombreItem = x => x.k === "r" ? (recPorId[x.v] ? recPorId[x.v].nombre : x.v) : x.k === "a" ? corto(x.v) : x.v;
+  const puntoNivel = n => { const s = nivelIng({ a: n }); return s ? `<span class="dot d-${s}"></span>` : ""; };
+  const textoSintomas = ss => ss.map(s => `${(sintPorId[s.s] || { n: s.s }).n} (${INTENS[s.i].toLowerCase()})`).join(", ");
+
+  function tarjetaEntrada(e) {
+    const hs = historial();
+    let tit = "", cuerpo = "";
+    if (e.tipo === "comida") {
+      tit = (momPorId[e.momento] || { n: "Comida" }).n;
+      const sin = new Set(e.sin || []);
+      const partes = [
+        ...(e.recetas || []).map(id => {
+          const r = recPorId[id]; if (!r) return "";
+          const quit = r.ingredientes.filter(i => i.a && sin.has(id + "|" + i.a)).map(i => corto(i.a).toLowerCase());
+          return `<b>${esc(r.nombre)}</b>${quit.length ? ` <span class="note">(sin ${esc(quit.join(", "))})</span>` : ""}`;
+        }),
+        ...(e.alimentos || []).map(n => puntoNivel(n) + esc(corto(n))),
+        ...(e.propios || []).map(p => resolver(p) ? esc(p) : `<span class="pend">${esc(p)}</span>`)
+      ].filter(Boolean);
+      cuerpo = `<div class="ent-txt">${partes.join(" · ")}</div>`;
+      const ligados = entradas().filter(x => x.de === e.id);
+      if (ligados.length) cuerpo += `<div class="note">Después (${esc(((trasPorId[ligados[0].tras] || {}).n || "").toLowerCase())}): ${esc(textoSintomas(ligados.flatMap(x => x.sintomas || [])))}</div>`;
+      else if (hs.conSint.has(e.id)) cuerpo += `<div class="note">Hubo síntomas en las 8 h siguientes</div>`;
+    } else if (e.tipo === "sintoma") {
+      tit = "Síntomas";
+      cuerpo = `<div class="ent-txt">${esc(mayus(textoSintomas(e.sintomas || [])))}</div>`;
+      if (e.de && diario[e.de] && !diario[e.de].borrado) cuerpo += `<div class="note">Apuntado con la comida de las ${hora(diario[e.de].t)}</div>`;
+    } else {
+      const b = BRISTOL[(e.bristol || 4) - 1];
+      tit = "Heces";
+      cuerpo = `<div class="ent-txt"><span class="badge g-${b.g}">Tipo ${b.n}</span> ${esc(b.t)}</div>`;
+    }
+    if (e.nota) cuerpo += `<div class="note">${esc(e.nota)}</div>`;
+    return `<button class="ent e-${e.tipo}" data-ir="#/d/e/${e.id}">
+      <span class="ent-hora">${hora(e.t)}</span>
+      <span class="ent-cuerpo"><span class="ent-tit">${esc(tit)}</span>${cuerpo}</span>
+    </button>`;
+  }
+
+  function vistaDiario() {
+    const sel = deClaveDia(state.dia);
+    const lunes = new Date(sel); lunes.setDate(sel.getDate() - ((sel.getDay() + 6) % 7));
+    const porDia = {};
+    for (const e of entradas()) (porDia[claveDia(e.t)] = porDia[claveDia(e.t)] || []).push(e);
+    const hoyK = hoy();
+    const dias = DIAS.map((l, i) => {
+      const d = new Date(lunes); d.setDate(lunes.getDate() + i);
+      const k = claveDia(d), es = porDia[k] || [];
+      const marcas = ["comida", "sintoma", "heces"].filter(t => es.some(e => e.tipo === t))
+        .map(t => `<i class="m-${t === "sintoma" ? "sint" : t}"></i>`).join("");
+      return `<button class="dia${k === hoyK ? " hoy" : ""}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
+        <small>${l}</small><b>${d.getDate()}</b><span class="marcas">${marcas}</span></button>`;
+    }).join("");
+    const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6);
+    const delDia = (porDia[state.dia] || []).sort((a, b) => a.t - b.t);
+    const pend = pendientes();
+    return `
+      <div class="semana">
+        <button class="flecha" data-semana="-1" aria-label="Semana anterior">‹</button>
+        <div class="dias">${dias}</div>
+        <button class="flecha" data-semana="1" aria-label="Semana siguiente" ${claveDia(domingo) >= hoyK ? "disabled" : ""}>›</button>
+      </div>
+      <div class="acciones">
+        <button class="accion" data-ir="#/d/comida"><span>🍽️</span>Comida</button>
+        <button class="accion" data-ir="#/d/sintoma"><span>⚡</span>Síntoma</button>
+        <button class="accion" data-ir="#/d/heces"><span>🚽</span>Heces</button>
+      </div>
+      <button class="btn sec" data-ir="#/d/voz" style="width:100%;min-height:48px">🎤 Dictar comida y cómo te sentó</button>
+      <h2 class="sec">${esc(fechaLarga(state.dia))}<small>${delDia.length || ""}</small></h2>
+      ${delDia.length ? `<div class="lista-dia">${delDia.map(tarjetaEntrada).join("")}</div>`
+        : `<div class="empty" style="padding:28px 0">Nada apuntado este día.</div>`}
+      ${pend.length ? `<div class="aviso aviso-pend"><b>Pendiente de clasificar (${pend.length}):</b> ${esc(pend.join(", "))}.
+        Lo que no está en la lista se revisa una vez a la semana y pasa a la lista de alimentos; desde entonces cuenta en tu historial.</div>` : ""}
+      ${!nube.clave && entradas().length ? `<div class="aviso"><span>El diario se guarda solo en este dispositivo. <a href="#/ajustes">Conéctalo a GitHub</a> para no perderlo.</span></div>` : ""}`;
+  }
+
+  // ---------- Diario: apuntar o editar ----------
+  let borrador = null;
+  function itemsReceta(id) {
+    // Al apuntar una receta: lo opcional y lo que no te gusta/sienta mal sale desmarcado; los sustitutos, como alimentos sueltos
+    const r = recPorId[id], ad = adaptar(r), sin = new Set(), extra = [];
+    r.ingredientes.forEach(i => { if (i.a && esOpcional(i)) sin.add(i.a); });
+    ad.cambios.forEach(c => { sin.add(c.i.a); if (c.por) extra.push({ k: "a", v: c.por }); });
+    return [{ k: "r", v: id, sin: [...sin] }, ...extra];
+  }
+  function itemsDeEntrada(e) {
+    const sin = e.sin || [];
+    return [
+      ...(e.recetas || []).filter(id => recPorId[id]).map(id => ({ k: "r", v: id, sin: sin.filter(s => s.startsWith(id + "|")).map(s => s.slice(id.length + 1)) })),
+      ...(e.alimentos || []).map(v => ({ k: "a", v })), ...(e.propios || []).map(v => ({ k: "p", v }))
+    ];
+  }
+  function nuevoBorrador(rt) {
+    const b = { ruta: location.hash, tipo: rt.form, items: [], sint: {}, tras: "1-3", bristol: 0, nota: "", q: "", abiertas: new Set() };
+    if (rt.editar) {
+      const e = diario[rt.editar];
+      Object.assign(b, { id: e.id, t: aLocal(e.t), momento: e.momento || "", nota: e.nota || "", bristol: e.bristol || 0,
+        items: itemsDeEntrada(e), de: e.de, trasOrig: e.tras });
+      if (e.tipo === "sintoma") (e.sintomas || []).forEach(s => b.sint[s.s] = s.i);
+      if (e.tipo === "comida") {
+        const ligado = entradas().find(x => x.de === e.id);
+        if (ligado) { (ligado.sintomas || []).forEach(s => b.sint[s.s] = s.i); b.tras = ligado.tras || "1-3"; b.ligado = ligado.id; }
+      }
+      return b;
+    }
+    // Apunte nuevo: hora actual, en el día que se está mirando
+    const ahora = new Date(), d = deClaveDia(state.dia);
+    d.setHours(ahora.getHours(), ahora.getMinutes());
+    b.t = aLocal(d.getTime());
+    b.momento = momentoPorHora(d.getTime());
+    if (rt.receta) b.items = itemsReceta(rt.receta);
+    b.vozAbierta = !!rt.voz;
+    return b;
+  }
+
+  // Lo que más comes y tus últimas comidas, para apuntar rápido
+  function sugerencias() {
+    const cuenta = new Map();
+    const comidas = entradas().filter(e => e.tipo === "comida").sort((a, b) => b.t - a.t);
+    for (const e of comidas) itemsDeEntrada(e).forEach(x => {
+      const k = x.k + ":" + x.v;
+      cuenta.set(k, (cuenta.get(k) || 0) + 1);
+    });
+    const ya = new Set(borrador.items.map(x => x.k + ":" + x.v));
+    const frecuentes = [...cuenta.entries()].filter(([k]) => !ya.has(k)).sort((a, b) => b[1] - a[1]).slice(0, 8)
+      .map(([k]) => { const i = k.indexOf(":"); return { k: k.slice(0, i), v: k.slice(i + 1) }; });
+    const vistas = new Set(), ultimas = [];
+    for (const e of comidas) {
+      if (e.id === borrador.id) continue;
+      const firma = JSON.stringify([e.recetas, e.alimentos, e.propios, e.sin]);
+      if (vistas.has(firma)) continue;
+      vistas.add(firma); ultimas.push(e);
+      if (ultimas.length === 4) break;
+    }
+    return { frecuentes, ultimas };
+  }
+  function resultadosHtml() {
+    const b = borrador, q = norm(b.q.trim());
+    if (!q) {
+      const { frecuentes, ultimas } = sugerencias();
+      let h = "";
+      if (ultimas.length) h += `<div class="lbl2">Repetir una comida anterior</div><div class="res-lista">${ultimas.map(e =>
+        `<button type="button" class="res" data-repetir="${e.id}"><span>↻</span><span>${esc(itemsDeEntrada(e).map(nombreItem).join(" · "))}
+          <small>${esc((momPorId[e.momento] || { n: "" }).n)} · ${esc(fechaLarga(claveDia(e.t)))}</small></span></button>`).join("")}</div>`;
+      if (frecuentes.length) h += `<div class="lbl2">Lo que más comes</div><div class="chips">${frecuentes.map(x =>
+        `<button type="button" class="chip" data-add="${x.k}:${esc(x.v)}">＋ ${esc(nombreItem(x))}</button>`).join("")}</div>`;
+      return h || `<p class="ayuda">Busca recetas de la app o alimentos de la lista. Si algo no está, puedes añadirlo igualmente.</p>`;
+    }
+    const palabras = q.split(/\s+/);
+    const ya = new Set(b.items.map(x => x.k + ":" + x.v));
+    const recs = R.recetas.filter(r => !ya.has("r:" + r.id) && palabras.every(p => norm(r.nombre).includes(p))).slice(0, 3);
+    const vistos = new Set();
+    const alis = items.filter(it => {
+      if (ya.has("a:" + it.nombre) || vistos.has(it.nombre) || !palabras.every(p => it.q.includes(p))) return false;
+      vistos.add(it.nombre); return true;
+    }).sort((a, b2) => (norm(b2.nombre).startsWith(palabras[0]) - norm(a.nombre).startsWith(palabras[0])) || a.nombre.localeCompare(b2.nombre, "es")).slice(0, 6);
+    const exacto = porNombre.has(q) || R.recetas.some(r => norm(r.nombre) === q);
+    const texto = b.q.trim();
+    return `<div class="res-lista">
+      ${alis.map(it => `<button type="button" class="res" data-add="a:${esc(it.nombre)}"><img src="${img(it.cat)}" alt="">
+        <span>${puntoNivel(it.nombre)}${esc(it.nombre)}<small>${esc(it.cat.nombre)}</small></span><span class="mas">＋</span></button>`).join("")}
+      ${recs.map(r => `<button type="button" class="res" data-add="r:${r.id}"><img src="img/recetas/${r.id}.svg" alt="">
+        <span>${esc(r.nombre)}<small>Receta</small></span><span class="mas">＋</span></button>`).join("")}
+      ${exacto ? "" : `<button type="button" class="res nuevo" data-add="p:${esc(texto)}"><span class="mas">＋</span>
+        <span>Añadir «${esc(texto)}»<small>No está en la lista: queda pendiente de clasificar en la revisión semanal</small></span></button>`}
+    </div>`;
+  }
+  function selHtml() {
+    return borrador.items.map((x, ix) => {
+      if (x.k === "r") {
+        const r = recPorId[x.v], sin = new Set(x.sin || []);
+        const ings = [...new Set(r.ingredientes.filter(i => i.a).map(i => i.a))];
+        const abierta = borrador.abiertas.has(x.v);
+        return `<li style="flex-wrap:wrap"><img src="img/recetas/${r.id}.svg" alt="">
+          <span>${esc(r.nombre)}<small>${sin.size ? `Sin ${esc([...sin].map(n => corto(n).toLowerCase()).join(", "))} · ` : ""}
+            <button type="button" class="link" data-abrir="${r.id}">${abierta ? "Cerrar" : "Cambiar ingredientes"}</button></small></span>
+          <button type="button" class="quitar" data-quitar="${ix}" aria-label="Quitar">×</button>
+          ${abierta ? `<div style="flex-basis:100%;padding:6px 0 6px"><p class="ayuda" style="margin:0 0 8px">Desmarca lo que no llevaba hoy. Lo que añadiste de más, búscalo abajo.</p>
+            <div class="chips">${ings.map(n => `<button type="button" class="chip" data-ing="${ix}|${esc(n)}" aria-pressed="${!sin.has(n)}">${sin.has(n) ? "" : "✓ "}${esc(mayus(corto(n)))}</button>`).join("")}</div></div>` : ""}
+        </li>`;
+      }
+      const pend = x.k === "p" && !resolver(x.v);
+      return `<li>${x.k === "a" ? `<img src="${img((items.find(it => it.nombre === x.v) || items[0]).cat)}" alt="">` : ""}
+        <span>${x.k === "a" ? puntoNivel(x.v) : ""}${esc(nombreItem(x))}${pend ? `<small>Pendiente de clasificar</small>` : ""}</span>
+        <button type="button" class="quitar" data-quitar="${ix}" aria-label="Quitar">×</button></li>`;
+    }).join("");
+  }
+  function sintomasHtml() {
+    const b = borrador, elegidos = SINTOMAS.filter(s => b.sint[s.id]);
+    return `<div class="chips">${SINTOMAS.map(s => `<button type="button" class="chip" data-sint="${s.id}" aria-pressed="${!!b.sint[s.id]}">${esc(s.n)}</button>`).join("")}</div>
+      ${elegidos.map(s => `<div class="intens"><span>${esc(s.n)}</span><div class="seg">${[1, 2, 3].map(i =>
+        `<button type="button" data-int="${s.id}|${i}" aria-pressed="${b.sint[s.id] === i}">${INTENS[i]}</button>`).join("")}</div></div>`).join("")}`;
+  }
+  function vistaForm() {
+    const b = borrador;
+    let h = `<div class="campo"><label class="lbl" for="f-t">Cuándo</label><input type="datetime-local" id="f-t" class="inp" value="${b.t}" max="${aLocal(Date.now() + 36e5)}"></div>`;
+    if (b.tipo === "comida") {
+      h += `<div class="ajuste" style="margin-top:16px">${b.vozAbierta ? `
+          <label class="lbl" for="f-voz">Cuéntalo con tus palabras</label>
+          <textarea id="f-voz" class="inp" placeholder="Ej.: He cenado huevos fritos con arroz y un poco de queso. A las dos horas, hinchazón fuerte.">${esc(b.voz || "")}</textarea>
+          <div class="form-botones" style="margin-top:10px">${SR ? `<button type="button" class="btn sec" id="f-mic">🎤 Hablar</button>` : ""}
+            <button type="button" class="btn" id="f-rellenar">Rellenar</button></div>
+          ${SR ? "" : `<p class="ayuda">Toca el micrófono de tu teclado para dictar.</p>`}`
+        : `<button type="button" class="btn sec" id="f-voz-abrir" style="width:100%">🎤 Dictar lo que has comido y cómo te sentó</button>`}</div>`;
+      h += `<div class="campo"><div class="lbl">Momento</div><div class="chips">${MOMENTOS.map(m =>
+          `<button type="button" class="chip" data-momento="${m.id}" aria-pressed="${b.momento === m.id}">${m.n}</button>`).join("")}</div></div>
+        <div class="campo"><div class="lbl">Qué has comido</div>
+          <ul class="sel" id="f-sel">${selHtml()}</ul>
+          <input id="f-q" class="inp" type="search" placeholder="Busca una receta o un alimento…" value="${esc(b.q)}"
+            autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+          <div id="f-res">${resultadosHtml()}</div></div>
+        <div class="campo"><div class="lbl">¿Te sentó mal? <span class="opc">Opcional</span></div>${sintomasHtml()}
+          ${Object.keys(b.sint).length ? `<div class="lbl2">¿Cuándo empezó, más o menos?</div><div class="chips">${TRAS.map(t =>
+            `<button type="button" class="chip" data-tras="${t.id}" aria-pressed="${b.tras === t.id}">${t.n}</button>`).join("")}</div>` : ""}
+          <p class="ayuda">Si te notas algo más tarde, también puedes apuntarlo luego con el botón «Síntoma».</p></div>`;
+    } else if (b.tipo === "sintoma") {
+      h += `<div class="campo"><div class="lbl">Qué notas</div>${sintomasHtml()}</div>`;
+    } else {
+      h += `<div class="campo"><div class="lbl">Cómo eran <span class="opc">(escala de Bristol)</span></div><div class="bristol">${BRISTOL.map(x =>
+        `<button type="button" class="bri g-${x.g}" data-bristol="${x.n}" aria-pressed="${b.bristol === x.n}"><span class="bri-n">${x.n}</span>
+          <span><b>${esc(x.t)}</b><small>${GRUPO_BRISTOL[x.g]}</small></span></button>`).join("")}</div></div>`;
+    }
+    h += `<div class="campo"><label class="lbl" for="f-nota">Nota <span class="opc">Opcional</span></label>
+        <textarea id="f-nota" class="inp" placeholder="${b.tipo === "comida" ? "Cantidad, dónde comiste, estrés…" : "Lo que quieras recordar"}">${esc(b.nota)}</textarea></div>
+      <div class="form-botones">
+        ${b.id ? `<button type="button" class="btn sec" id="f-borrar">Borrar</button>` : ""}
+        <button type="button" class="btn" id="f-guardar">Guardar</button>
+      </div>`;
+    return h;
+  }
+  function borrarEntrada(id) {
+    const ahora = Date.now(), quitados = [];
+    for (const e of [diario[id], ...entradas().filter(x => x.de === id)]) {
+      if (!e || e.borrado) continue;
+      quitados.push(e);
+      diario[e.id] = { id: e.id, mod: ahora, borrado: true };
+    }
+    return quitados;
+  }
+  function guardarBorrador() {
+    const b = borrador, ahora = Date.now(), t = deLocal(b.t);
+    const sintomas = SINTOMAS.filter(s => b.sint[s.id]).map(s => ({ s: s.id, i: b.sint[s.id] }));
+    if (b.tipo === "comida" && !b.items.length) return avisar("Añade al menos una cosa que hayas comido", null);
+    if (b.tipo === "sintoma" && !sintomas.length) return avisar("Elige al menos un síntoma", null);
+    if (b.tipo === "heces" && !b.bristol) return avisar("Elige cómo eran", null);
+    const id = b.id || nuevoId();
+    const e = { id, mod: ahora, tipo: b.tipo, t, nota: b.nota.trim() || undefined };
+    if (b.tipo === "comida") {
+      Object.assign(e, {
+        momento: b.momento,
+        recetas: b.items.filter(x => x.k === "r").map(x => x.v),
+        alimentos: b.items.filter(x => x.k === "a").map(x => x.v),
+        propios: b.items.filter(x => x.k === "p").map(x => x.v),
+        sin: b.items.filter(x => x.k === "r").flatMap(x => (x.sin || []).map(n => x.v + "|" + n))
+      });
+      if (sintomas.length) {
+        const sid = b.ligado || nuevoId();
+        diario[sid] = { id: sid, mod: ahora, tipo: "sintoma", t: t + trasPorId[b.tras].h * 36e5, sintomas, de: id, tras: b.tras };
+      } else if (b.ligado) diario[b.ligado] = { id: b.ligado, mod: ahora, borrado: true };
+    } else if (b.tipo === "sintoma") Object.assign(e, { sintomas, de: b.de, tras: b.trasOrig });
+    else e.bristol = b.bristol;
+    diario[id] = JSON.parse(JSON.stringify(e)); // sin campos vacíos
+    cambioDiario();
+    state.dia = claveDia(t);
+    borrador = null;
+    location.hash = "#/";
+    avisar(b.id ? "Cambios guardados" : "Apuntado en el diario", null);
+  }
+
+  // ---------- Diario: dictado ----------
+  // Interpreta una frase hablada («he cenado huevos fritos con arroz, a las dos horas mucha hinchazón»)
+  // y rellena la comida. Siempre se revisa antes de guardar; la frase queda también en la nota.
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const RELLENO = new Set(("he ha has hemos han me te se le lo la las los el un una unos unas uno de del al a en para por que muy algo " +
+    "poco poquito mucho mucha bastante hoy ayer esta este noche manana tarde mediodia comido cenado desayunado almorzado merendado " +
+    "tomado bebido picado picoteado comi cene desayune almorce merende tome bebi comer cenar desayunar tomar plato racion trozo " +
+    "vaso taza poquito dos tres cuatro cinco seis siete ocho nueve diez once doce media hora horas minutos rato despues antes luego " +
+    "enseguida momento siguiente dia otro sobre eso eran las hace casi mas menos tambien").split(" "));
+  const SINT_PAL = [
+    [/hinchaz|hinchad|inflad|barriga (dura|llena)/, "hinchazon"], [/\bgases\b|\bpedos?\b|flatul|eructo/, "gases"],
+    [/dolor|duele|dolia|molestia/, "dolor"], [/retortij|calambre|pinchazo/, "retortijones"],
+    [/urgencia|correr al bano|corriendo al bano|diarrea|suelto/, "urgencia"], [/nausea|mareo|ganas de vomitar|vomit/, "nauseas"],
+    [/ardor|acidez|reflujo/, "reflujo"], [/cansad|cansancio|agotad|sin energia|sueno/, "cansancio"]
+  ];
+  const NUM = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, media: .5 };
+  const raiz = p => p.length > 4 ? p.replace(/(es|s)$/, "") : p;
+  const COCCION = /^(frit[oa]s?|cocid[oa]s?|hervid[oa]s?|asad[oa]s?|plancha|horno|revuelt[oa]s?|crud[oa]s?|cocinad[oa]s?|saltead[oa]s?|vapor|tostad[oa]s?|rebozad[oa]s?|empanad[oa]s?|guisad[oa]s?|al|la|a)$/;
+  const PRODUCTOS = new Set(["tomate frito", "tomate frita"].map(norm));
+  function buscarItem(frase) {
+    const r = resolver(frase);
+    if (r && r.length === 1 && !EQ[norm(frase)]) return { k: "a", v: r[0] };
+    const rec = R.recetas.find(x => norm(x.nombre) === frase);
+    if (rec) return { k: "r", v: rec.id };
+    const encaja = ps => items.filter(it => ps.every(p => it.q.includes(raiz(p)))).sort((a, b) => a.nombre.length - b.nombre.length)[0];
+    const ps = frase.split(" ");
+    // «huevos fritos», «pollo a la plancha» → el alimento; pero «tomate frito» es otro producto (salsa) y queda pendiente
+    const coccion = ps.slice(1).every(p => COCCION.test(p));
+    const it = encaja(ps) || (coccion && !PRODUCTOS.has(frase) ? encaja([ps[0]]) : null);
+    return it ? { k: "a", v: it.nombre } : null;
+  }
+  function interpretar(texto) {
+    const t = norm(texto);
+    const res = { items: [], sint: {}, tras: null, momento: null };
+    if (/desayun/.test(t)) res.momento = "desayuno";
+    else if (/meriend/.test(t)) res.momento = "merienda";
+    else if (/\bcen(a|e|o|ado|ando)\b/.test(t)) res.momento = "cena";
+    else if (/almuerz|almorz|\bcomida\b|\bcomido\b|\bcomi\b/.test(t)) res.momento = "comida";
+    else if (/picote|picad/.test(t)) res.momento = "picoteo";
+    const mh = t.match(/(\d+|una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|media)\s+horas?/);
+    if (/dia siguiente|manana siguiente|otro dia/.test(t)) res.tras = "dia";
+    else if (mh) { const h = NUM[mh[1]] || Number(mh[1]); res.tras = h < 1 ? "enseguida" : h <= 3 ? "1-3" : h <= 6 ? "3-6" : "6-12"; }
+    else if (/enseguida|al momento|nada mas|justo despues|al poco/.test(t)) res.tras = "enseguida";
+    else if (/al rato/.test(t)) res.tras = "1-3";
+    const fuerza = s => /fuerte|much|fatal|horribl|tremend|fatalisim|insoportabl/.test(s) ? 3 : /leve|poco|algo|liger|un pelin/.test(s) ? 1 : 0;
+    const general = fuerza(t) || 2;
+    const trozos = t.split(/[,.;:]|\by\b|\be\b|\bcon\b|\bademas\b|\bluego\b|\bdespues\b|\bpero\b|\bmas\b/).map(s => s.trim()).filter(Boolean);
+    for (const tr of trozos) {
+      const ss = SINT_PAL.filter(([re]) => re.test(tr));
+      if (ss.length) { ss.forEach(([, id]) => res.sint[id] = fuerza(tr) || general); continue; }
+      if (/sentad|sento|senti|siento|encontrad|note|noto|notado|fatal|bien|regular|mal\b/.test(tr)) continue;
+      const frase = tr.split(/\s+/).filter(p => p && !RELLENO.has(p) && !/^\d+$/.test(p)).join(" ");
+      if (frase.length < 3) continue;
+      const it = buscarItem(frase);
+      res.items.push(it || { k: "p", v: frase });
+    }
+    return res;
+  }
+  function aplicarDictado(texto) {
+    const b = borrador, r = interpretar(texto);
+    const ya = new Set(b.items.map(x => x.k + ":" + x.v));
+    let n = 0;
+    for (const x of r.items) if (!ya.has(x.k + ":" + x.v)) {
+      ya.add(x.k + ":" + x.v); n++;
+      if (x.k === "r") b.items.push(...itemsReceta(x.v)); else b.items.push(x);
+    }
+    Object.assign(b.sint, r.sint);
+    if (r.tras) b.tras = r.tras;
+    if (r.momento) b.momento = r.momento;
+    b.nota = [b.nota, texto.trim()].filter(Boolean).join("\n");
+    b.voz = ""; b.vozAbierta = false;
+    render();
+    const ns = Object.keys(r.sint).length;
+    avisar(n || ns ? `Rellenado: ${n} cosa${n === 1 ? "" : "s"} y ${ns} síntoma${ns === 1 ? "" : "s"}. Revisa y guarda.` : "No he entendido nada que apuntar; prueba con otras palabras", null);
+  }
+  let escuchando = null;
+  function dictar() {
+    if (escuchando) { escuchando.stop(); return; }
+    const rec = new SR();
+    rec.lang = "es-ES"; rec.interimResults = true; rec.continuous = true;
+    const base = borrador.voz ? borrador.voz.trim() + " " : "";
+    rec.onresult = ev => {
+      let txt = "";
+      for (const r of ev.results) txt += r[0].transcript;
+      borrador.voz = base + txt;
+      const ta = $("f-voz"); if (ta) ta.value = borrador.voz;
+    };
+    const fin = () => { escuchando = null; const bt = $("f-mic"); if (bt) { bt.textContent = "🎤 Hablar"; bt.classList.remove("grabando"); } };
+    rec.onend = fin;
+    rec.onerror = ev => { fin(); avisar(ev.error === "not-allowed" ? "Sin permiso para el micrófono" : "No se ha podido escuchar; usa el micrófono del teclado", null); };
+    rec.start();
+    escuchando = rec;
+    const bt = $("f-mic"); if (bt) { bt.textContent = "⏹ Parar"; bt.classList.add("grabando"); }
+  }
+
   // ---------- Pintado general ----------
   function render() {
     const rt = ruta();
@@ -660,19 +1354,34 @@
       if (t.dataset.tab === rt.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
 
-    $("cabecera").hidden = !!det;
-    $("ocultos-link").hidden = !(rt.tab === "alimentos" && !det && noMeGusta.size);
-    $("ocultos-link").innerHTML = `${noMeGusta.size} alimento${noMeGusta.size === 1 ? "" : "s"} oculto${noMeGusta.size === 1 ? "" : "s"} · <a class="link" href="#/ajustes">Ver en Ajustes</a>`;
+    $("cabecera").hidden = !!det || !!rt.form;
+    $("ocultos-link").hidden = !(rt.tab === "alimentos" && !det && nOcultos());
+    $("ocultos-link").innerHTML = `${nOcultos()} alimento${nOcultos() === 1 ? "" : "s"} oculto${nOcultos() === 1 ? "" : "s"} · <a class="link" href="#/ajustes">Ver en Ajustes</a>`;
     $("cabecera-det").hidden = !det;
-    const ajustes = rt.tab === "ajustes";
-    $("volver").hidden = !det;
-    $("q").hidden = !!rt.rec || ajustes;
-    $("sticky-title").hidden = !rt.rec;
+    const ajustes = rt.tab === "ajustes", enDiario = rt.tab === "diario";
+    $("volver").hidden = !det && !rt.form;
+    $("q").hidden = !!rt.rec || ajustes || enDiario;
+    $("sticky-title").hidden = !rt.rec && !rt.form;
     $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
-    document.querySelector(".sticky").hidden = ajustes;
+    document.querySelector(".sticky").hidden = ajustes || (enDiario && !rt.form);
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
+    if (!rt.form && escuchando) escuchando.stop();
 
-    if (ajustes) {
+    if (enDiario) {
+      $("pie").innerHTML = `<p>Una comida cuenta «con síntomas» si los apuntas con ella o aparecen en las 8 horas siguientes.
+        Hacen falta al menos ${MIN_VECES} veces para sacar conclusiones, y coincidir no demuestra que sea la causa:
+        los FODMAP se suman entre comidas y el estrés o el sueño también influyen. Es una pista para hablar con tu dietista.</p>`;
+      if (rt.form) {
+        if (!borrador || borrador.ruta !== location.hash) borrador = nuevoBorrador(rt);
+        $("sticky-title").textContent = (borrador.id ? "Editar: " : "") + { comida: "Comida", sintoma: "Síntomas", heces: "Heces" }[rt.form];
+        $("vista").innerHTML = vistaForm();
+      } else {
+        borrador = null;
+        $("titulo").textContent = "Diario";
+        $("subtitulo").textContent = "Apunta lo que comes y cómo te sienta. Con el tiempo verás qué te sienta bien y qué no.";
+        $("vista").innerHTML = vistaDiario();
+      }
+    } else if (ajustes) {
       $("titulo").textContent = "Ajustes";
       $("subtitulo").textContent = nube.clave ? "Se guardan en este dispositivo y en tu GitHub privado." : "Se guardan solo en este dispositivo.";
       $("pie").innerHTML = `<p>Datos de lactosa orientativos: tabla de quesos de Lactofree/Arla y J Transl Med 2020. La tolerancia de cada persona varía; ante la duda, consulta a tu médico o dietista.</p>`;
@@ -743,6 +1452,65 @@
   $("vista").addEventListener("click", e => {
     if (e.target.id === "nube-salir") desconectar();
   });
+
+  // ---------- Eventos del diario ----------
+  $("vista").addEventListener("input", e => {
+    if (!borrador) return;
+    const id = e.target.id;
+    if (id === "f-q") { borrador.q = e.target.value; $("f-res").innerHTML = resultadosHtml(); }
+    else if (id === "f-t") borrador.t = e.target.value;
+    else if (id === "f-nota") borrador.nota = e.target.value;
+    else if (id === "f-voz") borrador.voz = e.target.value;
+  });
+  $("vista").addEventListener("keydown", e => { if (e.target.id === "f-q" && e.key === "Enter") e.target.blur(); });
+  $("vista").addEventListener("click", e => {
+    const el = e.target.closest("button"); if (!el) return;
+    const d = el.dataset, b = borrador;
+    if (d.dia) { state.dia = d.dia; render(); return; }
+    if (d.semana) {
+      const f = deClaveDia(state.dia); f.setDate(f.getDate() + 7 * Number(d.semana));
+      state.dia = claveDia(Math.min(f.getTime(), Date.now())); render(); return;
+    }
+    if (d.sientamal) {
+      e.stopPropagation();
+      const n = d.sientamal;
+      sientaMal.add(n); guardarGustos(); cambioLocal(); render();
+      avisar(`Marcado: ${corto(n)} no te sienta bien. Se oculta y las recetas se adaptan.`, () => { sientaMal.delete(n); guardarGustos(); cambioLocal(); render(); });
+      return;
+    }
+    if (!b) return;
+    const pintarSel = () => { $("f-sel").innerHTML = selHtml(); $("f-res").innerHTML = resultadosHtml(); };
+    if (d.add) {
+      const i = d.add.indexOf(":"), x = { k: d.add.slice(0, i), v: d.add.slice(i + 1) };
+      if (x.k === "r") b.items.push(...itemsReceta(x.v)); else b.items.push(x);
+      b.q = ""; $("f-q").value = ""; pintarSel();
+    } else if (d.quitar != null) { b.items.splice(Number(d.quitar), 1); pintarSel(); }
+    else if (d.abrir) { b.abiertas.has(d.abrir) ? b.abiertas.delete(d.abrir) : b.abiertas.add(d.abrir); pintarSel(); }
+    else if (d.ing) {
+      const [ix, n] = [d.ing.slice(0, d.ing.indexOf("|")), d.ing.slice(d.ing.indexOf("|") + 1)];
+      const it = b.items[Number(ix)], sin = new Set(it.sin || []);
+      sin.has(n) ? sin.delete(n) : sin.add(n); it.sin = [...sin]; pintarSel();
+    }
+    else if (d.repetir) {
+      const prev = diario[d.repetir];
+      b.items = itemsDeEntrada(prev); b.momento = prev.momento || b.momento; render();
+      avisar("Copiada. Cambia lo que sea distinto y guarda.", null);
+    }
+    else if (d.momento) { b.momento = d.momento; render(); }
+    else if (d.sint) { b.sint[d.sint] ? delete b.sint[d.sint] : b.sint[d.sint] = 1; render(); }
+    else if (d.int) { const [s, i] = d.int.split("|"); b.sint[s] = Number(i); render(); }
+    else if (d.tras) { b.tras = d.tras; render(); }
+    else if (d.bristol) { b.bristol = Number(d.bristol); render(); }
+    else if (el.id === "f-voz-abrir") { b.vozAbierta = true; render(); const ta = $("f-voz"); if (ta) ta.focus(); if (SR) dictar(); }
+    else if (el.id === "f-mic") dictar();
+    else if (el.id === "f-rellenar") { if (escuchando) escuchando.stop(); if ((b.voz || "").trim()) aplicarDictado(b.voz); }
+    else if (el.id === "f-guardar") guardarBorrador();
+    else if (el.id === "f-borrar") {
+      const quitados = borrarEntrada(b.id);
+      cambioDiario(); borrador = null; location.hash = "#/";
+      avisar("Borrado del diario", () => { quitados.forEach(x => diario[x.id] = { ...x, mod: Date.now() }); cambioDiario(); render(); });
+    }
+  });
   window.addEventListener("online", sincronizar);
   window.addEventListener("focus", sincronizar);
   setInterval(() => { if (document.visibilityState === "visible") sincronizar(); }, 20000);
@@ -781,16 +1549,23 @@
     if (!o && !m) return;
     e.stopPropagation();
     const nombre = (o || m).dataset[o ? "ocultar" : "mostrar"];
-    const cambiar = ocultar => { ocultar ? noMeGusta.add(nombre) : noMeGusta.delete(nombre); guardarGustos(); cambioLocal(); render(); };
-    cambiar(!!o);
-    avisar(o ? `Ocultado: ${nombre}` : `Vuelve a salir: ${nombre}`, () => cambiar(!o));
+    const estaba = { gusta: noMeGusta.has(nombre), mal: sientaMal.has(nombre) };
+    const fin = () => { guardarGustos(); cambioLocal(); render(); };
+    if (o) noMeGusta.add(nombre); else { noMeGusta.delete(nombre); sientaMal.delete(nombre); }
+    fin();
+    avisar(o ? `Ocultado: ${nombre}` : `Vuelve a salir: ${nombre}`, () => {
+      if (o) noMeGusta.delete(nombre);
+      else { if (estaba.gusta) noMeGusta.add(nombre); if (estaba.mal) sientaMal.add(nombre); }
+      fin();
+    });
   }, true);
   $("volver").addEventListener("click", () => {
-    location.hash = ruta().tab === "recetas" ? "#/recetas" : "#/";
+    const t = ruta().tab;
+    location.hash = t === "recetas" ? "#/recetas" : t === "alimentos" ? "#/alimentos" : "#/";
   });
   document.querySelector(".tabbar").addEventListener("click", e => {
     const t = e.target.closest(".tab"); if (!t) return;
-    const destino = { recetas: "#/recetas", ajustes: "#/ajustes" }[t.dataset.tab] || "#/";
+    const destino = { recetas: "#/recetas", ajustes: "#/ajustes", alimentos: "#/alimentos" }[t.dataset.tab] || "#/";
     if (location.hash === destino || (destino === "#/" && !location.hash)) window.scrollTo({ top: 0, behavior: "smooth" });
     else location.hash = destino;
   });
@@ -804,6 +1579,7 @@
     window.scrollTo(0, 0); render();
   });
 
+  state.dia = hoy();
   render();
   sincronizar();
 
