@@ -224,6 +224,8 @@
   .ent-cuerpo{flex:1;min-width:0}
   .ent-tit{font-size:.78rem;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
   .ent-txt{margin-top:2px}
+  .ent-lista{display:grid;gap:3px;margin:4px 0 2px}
+  .ent-lista .ent-txt{margin:0}
   .ent-txt .dot{width:8px;height:8px;margin:0 4px 1px 0;vertical-align:middle}
   .ent .note{color:var(--muted)}
   .pend{color:var(--muted);font-style:italic}
@@ -990,7 +992,7 @@
     const txt = d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
     return k === hoy() ? "Hoy, " + txt : k === claveDia(Date.now() - 864e5) ? "Ayer, " + txt : mayus(txt);
   };
-  const nombreItem = x => x.k === "r" ? (recPorId[x.v] ? recPorId[x.v].nombre : x.v) : x.k === "a" ? corto(x.v) : x.v;
+  const nombreItem = x => x.k === "r" ? (recPorId[x.v] ? recPorId[x.v].nombre : x.v) : x.k === "a" ? corto(x.v) : mayus(x.v);
   const puntoNivel = n => { const s = nivelIng({ a: n }); return s ? `<span class="dot d-${s}"></span>` : ""; };
   // Un plato es tan «rojo» como su peor ingrediente
   const puntoPeor = ns => { const ls = ns.map(n => nivelIng({ a: n })).filter(Boolean);
@@ -1010,9 +1012,9 @@
           return `<b>${esc(r.nombre)}</b>${quit.length ? ` <span class="note">(sin ${esc(quit.join(", "))})</span>` : ""}`;
         }),
         ...(e.alimentos || []).map(n => puntoNivel(n) + esc(corto(n))),
-        ...(e.propios || []).map(p => resolver(p) ? puntoPeor(resolver(p)) + esc(p) : `<span class="pend">${esc(p)}</span>`)
+        ...(e.propios || []).map(p => resolver(p) ? puntoPeor(resolver(p)) + esc(mayus(p)) : `<span class="pend">${esc(mayus(p))}</span>`)
       ].filter(Boolean);
-      cuerpo = `<div class="ent-txt">${partes.join(" · ")}</div>`;
+      cuerpo = `<div class="ent-lista">${partes.map(x => `<div class="ent-txt">${x}</div>`).join("")}</div>`;
       const ligados = entradas().filter(x => x.de === e.id);
       if (ligados.length) cuerpo += `<div class="note">Después (${esc(((trasPorId[ligados[0].tras] || {}).n || "").toLowerCase())}): ${esc(textoSintomas(ligados.flatMap(x => x.sintomas || [])))}</div>`;
       else if (hs.conSint.has(e.id)) cuerpo += `<div class="note">Hubo síntomas en las 8 h siguientes</div>`;
