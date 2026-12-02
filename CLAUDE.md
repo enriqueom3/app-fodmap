@@ -202,6 +202,18 @@ alimentos** (semáforo verde / amarillo / rojo).
   `extra` (síntoma nuevo `{id, n}` que pasa a la lista) y `equivalencias`
   (texto → id fijo o de extra; `""` = revisado, se queda tal cual).
 
+## Notion: página «FODMAP APP» (2026-12-02)
+
+- En Notion (SALUD › ANÁLISIS DIGESTIVO › FODMAP APP) hay tres bases: **Diario**
+  (`collection://42aabf33-c612-8198-ab76-000b0e167e78`), **Alimentos**
+  (`collection://42aabf33-c612-8148-845c-000b666a20d7`) y **Recetas**
+  (`collection://42aabf33-c612-81f8-9473-000baa101af8`). Son una copia para
+  consultar; la fuente sigue siendo la app (`diario.json` del repo privado).
+  Cada fila del Diario lleva «ID app» para no duplicar al volver a volcar.
+- Volcado inicial hecho a mano desde Claude (aún no hay sincronización automática).
+- Los días antiguos de ANÁLISIS DIGESTIVO (30-04 a 06-08-2026) se importaron a
+  `diario.json` con ids `nt-AAAAMMDD-…`; lo no reconocido va en `propios`.
+
 ## Pendiente de decidir
 
 - Para quién es (uso personal o producto público). La lista de datos viene
