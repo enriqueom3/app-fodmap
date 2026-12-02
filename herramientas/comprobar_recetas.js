@@ -6,7 +6,7 @@
 const fs = require("fs"), path = require("path");
 const raiz = path.join(__dirname, "..");
 global.window = {};
-for (const f of ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js", "datos/sustituciones.js", "datos/equivalencias.js"])
+for (const f of ["datos/alimentos.js", "datos/recetas.js", "datos/recetas-caseras.js", "datos/recetas-diario.js", "datos/sustituciones.js", "datos/equivalencias.js"])
   eval(fs.readFileSync(path.join(raiz, f), "utf8"));
 
 const niv = {};

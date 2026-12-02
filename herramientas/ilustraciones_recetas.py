@@ -331,6 +331,15 @@ RECETAS = {
         + rodaja_pepino(40, 57, 4) + rodaja_pepino(48, 58, 4) + rodaja_pepino(70, 53, 4) + rodaja_pepino(78, 54, 4) + '<g fill="#5d8f3c"><circle cx="44" cy="55" r=".8"/><circle cx="74" cy="51" r=".8"/></g>',
     "batido-fresa": vaso(40, 40, 22, "#fbe1e5", "#ecc7cd") + '<path d="M42.6 34L77.4 34L74 77Q73 79 70 79L50 79Q47 79 46 77Z" fill="#f4a7b4"/>'
         + '<rect x="64" y="8" width="4" height="34" rx="2" fill="#5bb0c9" transform="rotate(12 66 25)"/>' + fresa(44, 26, .9) + rodaja_platano(78, 26, 6),
+    # De tu diario
+    "tortitas-maiz-pavo": plato() + tortita_arroz(44, 60, 17, 7.5) + tortita_arroz(76, 56, 17, 7.5)
+        + '<path d="M32 57Q38 50 46 54Q54 50 56 57Q50 62 42 61Q35 62 32 57Z" fill="#f2b8b0"/><path d="M64 53Q70 46 78 50Q86 46 88 53Q82 58 74 57Q67 58 64 53Z" fill="#f2b8b0"/>'
+        + '<g fill="none" stroke="#e39b92" stroke-width="1"><path d="M37 56Q44 53 51 56"/><path d="M69 52Q76 49 83 52"/></g>' + tomate_cherry(60, 70, 5),
+    "bizcocho-maiz": plato() + '<path d="M34 62L34 44Q34 38 40 38L80 38Q86 38 86 44L86 62Z" fill="#d9952f"/>'
+        + '<path d="M36 46Q36 41 41 41L79 41Q84 41 84 46L84 61L36 61Z" fill="#f6cf5c"/>'
+        + '<path d="M34 44Q40 34 60 34Q80 34 86 44Q80 40 60 40Q40 40 34 44Z" fill="#b8741f"/>'
+        + '<g fill="#e8b643"><circle cx="46" cy="50" r="1.2"/><circle cx="58" cy="54" r="1.2"/><circle cx="70" cy="48" r="1.2"/><circle cx="76" cy="56" r="1.2"/><circle cx="52" cy="57" r="1.2"/></g>'
+        + limon(94, 66, 20),
     "natillas": cuenco("#f6efe2", "#e8dcc6", "#f7d77a", "#fbf6ec") + '<g fill="#b07a3d"><circle cx="50" cy="48" r=".9"/><circle cx="58" cy="46" r=".9"/><circle cx="66" cy="49" r=".9"/><circle cx="62" cy="51" r=".9"/><circle cx="54" cy="51" r=".9"/></g>'
         + '<g transform="rotate(-25 92 30)"><rect x="76" y="26" width="34" height="7" rx="3.5" fill="#8a5428"/></g>' + '<ellipse cx="60" cy="48" rx="7" ry="3" fill="#f3e6c0"/>',
     "yogur-coco-frutos-rojos": cuenco("#ffffff", "#ebe5d8", "#fbfaf6") + "".join(arandano(x, y) for x, y in [(46, 47), (52, 50), (70, 47)]) + frambuesa(60, 46) + frambuesa(76, 50)

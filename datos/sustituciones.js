@@ -146,6 +146,9 @@ window.SUSTITUCIONES = {
     "huevo-bastones": { f: ["Huevos"] },
     "tortitas-arroz-queso": { p: ["Copos de arroz y tortitas de arroz", "Queso fresco de cabra"] },
     "batido-fresa": { p: ["Bebida de almendra", "Fresa"] },
+    // De tu diario
+    "tortitas-maiz-pavo": { f: ["Copos de maíz (sin malta de cebada) y tortitas de maíz"], p: ["Pavo"] },
+    "bizcocho-maiz": { f: ["Harina de maíz", "Huevos"] },
     "natillas": { f: ["Huevos"], p: ["Productos sin lactosa (p. ej. leche, yogur, quark)"] },
     "yogur-coco-frutos-rojos": { p: ["Yogur de coco"] },
     "fresas-chocolate": { f: ["Fresa", "Chocolate negro"] },

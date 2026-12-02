@@ -148,6 +148,12 @@ alimentos** (semáforo verde / amarillo / rojo).
   (texto escrito → nombre(s) exactos; `[]` = revisado sin datos). Después:
   comprobador, subir `VERSION` de `sw.js`, commit y push.
 
+- **Recetas «De tu diario»** (`datos/recetas-diario.js`, `origen: "diario"`,
+  etiqueta 📓): solo platos COMBINADOS (2 o más ingredientes) que Enrique
+  repite (apuntados en al menos 2 días distintos); un alimento suelto no es
+  receta (lo pidió así: «tortita de maíz con pavo» sí, «tortita de maíz» no).
+  Solo si son aptos (ningún ingrediente rojo). Las añade la revisión semanal,
+  con ilustración, entrada en sustituciones.js y comprobador sin errores.
 - **Informe semanal**: la misma rutina analiza la semana anterior y escribe
   `informe.json` (y una copia en `informes/AAAA-MM-DD.json`) en el repo
   PRIVADO; es lo único que escribe allí. `api/informe.js` lo lee y el Diario

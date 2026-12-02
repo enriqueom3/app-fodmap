@@ -281,6 +281,7 @@
   .hist-fila .link{font-size:.8rem;margin-top:6px;color:var(--muted)}
   .btn.grabando{background:var(--alto);border-color:var(--alto);color:#fff}
   .aviso-pend{display:block}
+  .tag-diario{color:var(--ink);background:var(--line)}
   .informe{border-left:4px solid var(--ink);margin-top:14px}
   .inf-mas{margin-top:10px}
   .inf-mas summary{list-style:none;cursor:pointer;font-size:.9rem;min-height:32px;display:flex;align-items:center}
@@ -351,6 +352,7 @@
 <script src="datos/alimentos.js"></script>
 <script src="datos/recetas.js"></script>
 <script src="datos/recetas-caseras.js"></script>
+<script src="datos/recetas-diario.js"></script>
 <script src="datos/sustituciones.js"></script>
 <script src="datos/equivalencias.js"></script>
 <script>
@@ -966,6 +968,7 @@
           <div class="tile-name">${esc(r.nombre)}</div>
           <div class="tile-meta">${r.raciones} ración${r.raciones === 1 ? "" : "es"} · ${esc(r.tiempo)}</div>
           ${adaptar(r).cambios.length ? `<div class="adapt-tag">✎ ${adaptar(r).cambios.every(c => c.motivo === "lleva lactosa") ? "Adaptada sin lactosa" : "Adaptada para ti"}</div>` : ""}
+          ${r.origen === "diario" ? `<div class="adapt-tag tag-diario">📓 De tu diario</div>` : ""}
           ${etiquetaHist(historial().re[r.id], true, "r:" + r.id)}
         </div>
       </button>`;
@@ -1023,7 +1026,7 @@
       ${r.consejos ? `<div class="callout tip"><b>Consejo</b>${esc(r.consejos)}</div>` : ""}
       ${r.fuente
         ? `<a class="fuente-receta" href="${r.fuente}" target="_blank" rel="noopener">Receta original: Monash University (en inglés) ↗</a>`
-        : `<p class="fuente-receta">Receta casera montada solo con alimentos de la lista.</p>`}`;
+        : `<p class="fuente-receta">${r.origen === "diario" ? "Plato de tu diario, montado solo con alimentos de la lista." : "Receta casera montada solo con alimentos de la lista."}</p>`}`;
   }
 
   // ---------- Diario: vista del día ----------

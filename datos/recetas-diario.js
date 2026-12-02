@@ -1,0 +1,56 @@
+// Recetas de platos que Enrique ha apuntado en su diario («De tu diario»).
+// Las añade la revisión semanal cuando un plato nuevo es apto bajo en FODMAP.
+// Mismas reglas que recetas-caseras.js: cada ingrediente con a: (nombre EXACTO de alimentos.js)
+// o n: (nivel a mano); ninguno rojo; los amarillos con nota de ración.
+// Cada receta necesita su ilustración (herramientas/ilustraciones_recetas.py) y su entrada en
+// datos/sustituciones.js. Comprobar con: node herramientas/comprobar_recetas.js
+
+(() => {
+  const ACEITE = "Todos los aceites vegetales", SIN_LACTOSA = "Productos sin lactosa (p. ej. leche, yogur, quark)";
+
+  const delDiario = [
+    {
+      id: "tortitas-maiz-pavo", tipo: "desayuno", nombre: "Tortitas de maíz con pavo",
+      raciones: 1, tiempo: "5 min",
+      ingredientes: [
+        { t: "Tortitas de maíz, 3", a: "Copos de maíz (sin malta de cebada) y tortitas de maíz", nota: "Mira que sean solo de maíz (sin trigo ni centeno)" },
+        { t: "Pechuga de pavo en lonchas, 60 g", a: "Pavo", nota: "En fiambre, elige uno sin ajo, cebolla ni lactosa en los ingredientes" },
+        { t: "Un hilo de aceite de oliva (opcional)", a: ACEITE },
+        { t: "Tomate en rodajas (opcional)", a: "Tomate", nota: "Hasta medio tomate por ración" }
+      ],
+      pasos: [
+        "Pon las tortitas en un plato y, si quieres, échales un hilo de aceite.",
+        "Reparte encima las lonchas de pavo y, si te apetece, unas rodajas de tomate.",
+        "Cómelas al momento para que no se ablanden."
+      ],
+      consejos: "El fiambre de pavo es lo único a vigilar: muchos llevan cebolla, ajo en polvo o lactosa. La pechuga de pavo a la plancha hecha en casa es la opción más segura."
+    },
+    {
+      id: "bizcocho-maiz", tipo: "postre", nombre: "Bizcocho de maíz casero",
+      raciones: 8, tiempo: "50 min",
+      ingredientes: [
+        { t: "Harina de maíz fina, 200 g", a: "Harina de maíz" },
+        { t: "Maicena, 50 g", a: "Maicena (almidón de maíz)" },
+        { t: "Huevos, 3", a: "Huevos" },
+        { t: "Azúcar, 150 g", a: "Azúcar blanco, moreno y de caña" },
+        { t: "Aceite de girasol, 100 ml", a: ACEITE },
+        { t: "Leche sin lactosa, 120 ml", a: SIN_LACTOSA },
+        { t: "Levadura química (polvo de hornear), 1 sobre de 16 g", n: "bajo" },
+        { t: "Ralladura de 1 limón (opcional)", a: "Limones" }
+      ],
+      pasos: [
+        "Precalienta el horno a 180 °C y engrasa un molde alargado con un poco de aceite.",
+        "Bate los huevos con el azúcar hasta que blanqueen y doblen su volumen.",
+        "Añade el aceite, la leche sin lactosa y la ralladura de limón, y mezcla.",
+        "Tamiza encima la harina de maíz, la maicena y la levadura, e intégralas con movimientos suaves.",
+        "Vierte en el molde y hornea 35-40 minutos, hasta que al pinchar con un palillo salga limpio.",
+        "Deja templar 10 minutos antes de desmoldar."
+      ],
+      consejos: "Una ración es una porción normal (1/8 del bizcocho). Es sin trigo; si eres celíaco, mira que la levadura y la harina de maíz digan «sin gluten».",
+      adaptada: "Versión típica de bizcocho de maíz montada con alimentos de la lista. Si tu receta lleva otra cosa (harina de trigo, yogur, mantequilla…), dilo y se ajusta."
+    }
+  ];
+
+  for (const r of delDiario) r.origen = "diario";
+  window.RECETAS.recetas.unshift(...delDiario);
+})();
