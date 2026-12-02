@@ -315,6 +315,7 @@
   .inf-cifras b{color:var(--ink)}
   .inf-lista li{background:var(--bg)}
   .aviso-pend b{color:var(--ink)}
+  .chip-otro{border-style:dashed;color:var(--muted)}
   .aviso-pend summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
   .tab{min-width:0}
   @media (max-width:400px){ .tab-ico{width:48px} .tab{font-size:.72rem} }
@@ -449,6 +450,7 @@
 <script src="datos/recetas-diario.js"></script>
 <script src="datos/sustituciones.js"></script>
 <script src="datos/equivalencias.js"></script>
+<script src="datos/sintomas.js"></script>
 <script>
 (() => {
   const D = window.ALIMENTOS, R = window.RECETAS;
@@ -840,7 +842,21 @@
     { id: "retortijones", n: "Retortijones" }, { id: "urgencia", n: "Urgencia por ir al baño" },
     { id: "nauseas", n: "Náuseas" }, { id: "reflujo", n: "Ardor o reflujo" }, { id: "cansancio", n: "Cansancio" }
   ];
+  // Síntomas escritos a mano: los ya revisados están en datos/sintomas.js (nuevos en «extra», o equivalen a uno de la lista)
+  const SD = window.SINTOMAS_DATOS || {};
+  (SD.extra || []).forEach(x => { if (x && x.id && !SINTOMAS.some(s => s.id === x.id)) SINTOMAS.push(x); });
   const sintPorId = Object.fromEntries(SINTOMAS.map(s => [s.id, s]));
+  const EQS = {};
+  for (const [k, v] of Object.entries(SD.equivalencias || {})) EQS[norm(k.trim())] = v;
+  for (const s of SINTOMAS) EQS[norm(s.n)] = s.id; // escribir el nombre de uno que ya existe = ese
+  const idSint = s => sintPorId[s] ? s : EQS[norm(s.trim())] || s;
+  const nombreSint = s => (sintPorId[idSint(s)] || { n: mayus(s) }).n;
+  const sintPendiente = s => !sintPorId[s] && !(norm(s.trim()) in EQS);
+  function sintomasPendientes() {
+    const m = new Map();
+    for (const e of entradas()) if (e.tipo === "sintoma") (e.sintomas || []).forEach(x => { if (sintPendiente(x.s)) m.set(norm(x.s.trim()), x.s.trim()); });
+    return [...m.values()];
+  }
   const INTENS = { 1: "Leve", 2: "Moderado", 3: "Fuerte" };
   const MOMENTOS = [
     { id: "desayuno", n: "Desayuno" }, { id: "media", n: "Media mañana" }, { id: "comida", n: "Comida" },
@@ -1345,7 +1361,7 @@
   // Un plato es tan «rojo» como su peor ingrediente
   const puntoPeor = ns => { const ls = ns.map(n => nivelIng({ a: n })).filter(Boolean);
     const s = ["alto", "poco", "bajo"].find(l => ls.includes(l)); return s ? `<span class="dot d-${s}"></span>` : ""; };
-  const textoSintomas = ss => ss.map(s => `${(sintPorId[s.s] || { n: s.s }).n} (${INTENS[s.i].toLowerCase()})`).join(", ");
+  const textoSintomas = ss => ss.map(s => `${nombreSint(s.s)} (${INTENS[s.i].toLowerCase()})`).join(", ");
 
   const conLleva = (e, clave, html) => {
     const l = e.lleva && e.lleva[clave];
@@ -1404,7 +1420,7 @@
     }).join("");
     const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6);
     const delDia = (porDia[state.dia] || []).filter(e => e.tipo !== "estres").sort((a, b) => a.t - b.t);
-    const pend = pendientes();
+    const pend = pendientes(), pendS = sintomasPendientes(), nPend = pend.length + pendS.length;
     // Aviso de informe nuevo (una línea; el informe está en su pestaña)
     const inf = leerInforme();
     const infNuevo = inf && inf.resumen && ls.get(K_INF_VISTO) !== firmaInforme(inf)
@@ -1426,8 +1442,10 @@
       ${estresHtml()}
       ${delDia.length ? `<div class="lista-dia">${delDia.map(tarjetaEntrada).join("")}</div>`
         : `<div class="empty" style="padding:28px 0">Nada apuntado este día.</div>`}
-      ${pend.length ? `<details class="aviso aviso-pend"><summary><b>⏳ ${pend.length} pendiente${pend.length === 1 ? "" : "s"} de clasificar</b></summary>
-        <p style="margin:6px 0 0">${esc(pend.join(", "))}.</p><p style="margin:6px 0 0">Lo que no está en la lista se revisa una vez a la semana y pasa a la lista de alimentos; desde entonces cuenta en tu historial.</p></details>` : ""}
+      ${nPend ? `<details class="aviso aviso-pend"><summary><b>⏳ ${nPend} pendiente${nPend === 1 ? "" : "s"} de clasificar</b></summary>
+        ${pend.length ? `<p style="margin:6px 0 0"><b>Comidas:</b> ${esc(pend.join(", "))}.</p>` : ""}
+        ${pendS.length ? `<p style="margin:6px 0 0"><b>Síntomas:</b> ${esc(pendS.map(mayus).join(", "))}.</p>` : ""}
+        <p style="margin:6px 0 0">Lo que no está en la lista se revisa una vez a la semana y pasa a donde corresponda; desde entonces cuenta en tu historial.</p></details>` : ""}
       ${!nube.clave && entradas().length ? `<div class="aviso"><span>El diario se guarda solo en este dispositivo. <a href="#/ajustes">Conéctalo a GitHub</a> para no perderlo.</span></div>` : ""}`;
   }
 
@@ -1483,7 +1501,7 @@
         episodios++;
         for (const s of e.sintomas || []) {
           x.sint = Math.max(x.sint, s.i);
-          const t = tipos[s.s] || (tipos[s.s] = { n: 0, f: 0 }); t.n++; if (s.i === 3) t.f++;
+          const t = tipos[idSint(s.s)] || (tipos[idSint(s.s)] = { n: 0, f: 0 }); t.n++; if (s.i === 3) t.f++;
           if (s.i === 3) fuertes++;
         }
       } else if (e.tipo === "heces" && e.bristol) bristol[BRISTOL[e.bristol - 1].g]++;
@@ -1575,7 +1593,7 @@
       ${p.semanas.length <= 14 ? tarjeta("Cada día", "Toca un día para verlo en el diario.", calendarioHtml(p)) : ""}
       ${p.semanas.length > 1 ? tarjeta("Días con síntomas por semana", "De 0 a 7 días.", barrasSemanas(p)) : ""}
       ${tarjeta("Qué síntomas", "Veces que apuntaste cada uno en el período.", tipos.length
-        ? tipos.map(([s, x]) => filaBarra((sintPorId[s] || { n: s }).n, x.n, maxTipo, `${x.n}${x.f ? ` · ${x.f} fuerte${x.f === 1 ? "" : "s"}` : ""}`)).join("")
+        ? tipos.map(([s, x]) => filaBarra(nombreSint(s), x.n, maxTipo, `${x.n}${x.f ? ` · ${x.f} fuerte${x.f === 1 ? "" : "s"}` : ""}`)).join("")
         : `<p class="ayuda">Ningún síntoma apuntado en este período.</p>`)}
       ${tarjeta("Estrés y síntomas", "Porcentaje de días con síntomas según el estrés de ese día.", diasEstres >= 5
         ? grupos.map(g => filaBarra(g.n, g.d ? g.s / g.d : 0, 1, g.d ? `${pct(g.s / g.d)} de ${g.d} día${g.d === 1 ? "" : "s"}` : "sin días", "i-estres")).join("")
@@ -1617,10 +1635,10 @@
       const e = diario[rt.editar];
       Object.assign(b, { id: e.id, t: aLocal(e.t), momento: e.momento || "", lugar: e.lugar || "", nota: e.nota || "", bristol: e.bristol || 0,
         items: itemsDeEntrada(e), de: e.de, trasOrig: e.tras });
-      if (e.tipo === "sintoma") (e.sintomas || []).forEach(s => b.sint[s.s] = s.i);
+      if (e.tipo === "sintoma") (e.sintomas || []).forEach(s => b.sint[idSint(s.s)] = s.i);
       if (e.tipo === "comida") {
         const ligado = entradas().find(x => x.de === e.id);
-        if (ligado) { (ligado.sintomas || []).forEach(s => b.sint[s.s] = s.i); b.tras = ligado.tras || "1-3"; b.ligado = ligado.id; }
+        if (ligado) { (ligado.sintomas || []).forEach(s => b.sint[idSint(s.s)] = s.i); b.tras = ligado.tras || "1-3"; b.ligado = ligado.id; }
       }
       return b;
     }
@@ -1752,10 +1770,27 @@
     $("f-sel").innerHTML = selHtml();
   }
   function sintomasHtml() {
-    const b = borrador, elegidos = SINTOMAS.filter(s => b.sint[s.id]);
-    return `<div class="chips">${SINTOMAS.map(s => `<button type="button" class="chip" data-sint="${s.id}" aria-pressed="${!!b.sint[s.id]}">${esc(s.n)}</button>`).join("")}</div>
-      ${elegidos.map(s => `<div class="intens"><span>${esc(s.n)}</span><div class="seg">${[1, 2, 3].map(i =>
-        `<button type="button" data-int="${s.id}|${i}" aria-pressed="${b.sint[s.id] === i}">${INTENS[i]}</button>`).join("")}</div></div>`).join("")}`;
+    const b = borrador;
+    // Los de la lista + los que escribiste a mano otras veces (aún sin revisar) + los de este apunte
+    const propios = new Set();
+    for (const e of entradas()) if (e.tipo === "sintoma") (e.sintomas || []).forEach(x => { if (!sintPorId[idSint(x.s)]) propios.add(idSint(x.s)); });
+    Object.keys(b.sint).forEach(x => { if (!sintPorId[x]) propios.add(x); });
+    const lista = [...SINTOMAS, ...[...propios].map(x => ({ id: x, n: nombreSint(x) }))];
+    const elegidos = lista.filter(x => b.sint[x.id]);
+    return `<div class="chips">${lista.map(x => `<button type="button" class="chip" data-sint="${esc(x.id)}" aria-pressed="${!!b.sint[x.id]}">${esc(x.n)}</button>`).join("")}
+        ${b.otroSint ? "" : `<button type="button" class="chip chip-otro" id="f-otro-sint">＋ Otro</button>`}</div>
+      ${b.otroSint ? `<div class="p-edit" style="margin-top:8px"><input class="inp" id="f-sint-txt" maxlength="40" placeholder="Ej.: dolor de cabeza" enterkeyhint="done" aria-label="Otro síntoma">
+        <button type="button" class="btn" id="f-sint-ok">Añadir</button></div>
+        <p class="ayuda">Si no está en la lista, se revisa en la pasada semanal y pasa a donde corresponda.</p>` : ""}
+      ${elegidos.map(x => `<div class="intens"><span>${esc(x.n)}</span><div class="seg">${[1, 2, 3].map(i =>
+        `<button type="button" data-int="${esc(x.id)}|${i}" aria-pressed="${b.sint[x.id] === i}">${INTENS[i]}</button>`).join("")}</div></div>`).join("")}`;
+  }
+  function anadirSintoma() {
+    const b = borrador, t = $("f-sint-txt");
+    const v = t ? t.value.replace(/\|/g, " ").replace(/\s+/g, " ").trim().toLowerCase() : "";
+    b.otroSint = false;
+    if (v) b.sint[idSint(v)] = 1;
+    render();
   }
   // Sección plegable del formulario: una fila con su resumen; al tocarla se abre
   const pliegue = (id, ico, titulo, resumen, cuerpo) => {
@@ -1796,8 +1831,8 @@
           <input id="f-q" class="inp" type="search" placeholder="Busca una receta o un alimento…" value="${esc(b.q)}"
             autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
           <div id="f-res">${resultadosHtml()}</div></div>`;
-      const elegidos = SINTOMAS.filter(x => b.sint[x.id]);
-      const resSint = elegidos.length ? esc(elegidos.map(x => x.n + (b.sint[x.id] > 1 ? ` (${INTENS[b.sint[x.id]].toLowerCase()})` : "")).join(", ")) : `<span class="opc">No</span>`;
+      const elegidos = Object.keys(b.sint).filter(x => b.sint[x]);
+      const resSint = elegidos.length ? esc(elegidos.map(x => nombreSint(x) + (b.sint[x] > 1 ? ` (${INTENS[b.sint[x]].toLowerCase()})` : "")).join(", ")) : `<span class="opc">No</span>`;
       h += `<div class="pliegues">
         ${pliegue("lugar", "📍", "Dónde", b.lugar ? lugarTexto[b.lugar] : `<span class="opc">Opcional</span>`,
           `<div class="chips">${LUGARES.map(l => `<button type="button" class="chip" data-lugar="${l.id}" aria-pressed="${b.lugar === l.id}">${l.n}</button>`).join("")}</div>`)}
@@ -1830,7 +1865,7 @@
   }
   function guardarBorrador() {
     const b = borrador, ahora = Date.now(), t = deLocal(b.t);
-    const sintomas = SINTOMAS.filter(s => b.sint[s.id]).map(s => ({ s: s.id, i: b.sint[s.id] }));
+    const sintomas = Object.entries(b.sint).filter(([, i]) => i).map(([s, i]) => ({ s, i }));
     if (b.tipo === "comida" && !b.items.length) return avisar("Añade al menos una cosa que hayas comido", null);
     if (b.tipo === "sintoma" && !sintomas.length) return avisar("Elige al menos un síntoma", null);
     if (b.tipo === "heces" && !b.bristol) return avisar("Elige cómo eran", null);
@@ -2159,6 +2194,7 @@
   $("vista").addEventListener("keydown", e => {
     if (e.target.id === "f-q" && e.key === "Enter") e.target.blur();
     if (e.target.id === "f-ptxt" && e.key === "Enter") { e.preventDefault(); guardarTextoP(); }
+    if (e.target.id === "f-sint-txt" && e.key === "Enter") { e.preventDefault(); anadirSintoma(); }
   });
   $("vista").addEventListener("click", e => {
     const el = e.target.closest("button"); if (!el) return;
@@ -2226,6 +2262,8 @@
     else if (el.id === "f-cambiar-hora") { b.verHora = true; render(); const t = $("f-t"); if (t) t.focus(); }
     else if (d.sint) { b.sint[d.sint] ? delete b.sint[d.sint] : b.sint[d.sint] = 1; render(); }
     else if (d.int) { const [s, i] = d.int.split("|"); b.sint[s] = Number(i); render(); }
+    else if (el.id === "f-otro-sint") { b.otroSint = true; render(); const t = $("f-sint-txt"); if (t) t.focus(); }
+    else if (el.id === "f-sint-ok") anadirSintoma();
     else if (d.tras) { b.tras = d.tras; render(); }
     else if (d.bristol) { b.bristol = Number(d.bristol); render(); }
     else if (el.id === "f-voz-abrir") { b.vozAbierta = true; render(); const ta = $("f-voz"); if (ta) ta.focus(); if (SR) dictar(); }

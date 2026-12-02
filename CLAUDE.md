@@ -194,6 +194,14 @@ alimentos** (semáforo verde / amarillo / rojo).
   comida anterior» solo sale si aún no hay nada añadido. Dictar es el cuarto
   botón del Diario.
 
+- **Síntomas escritos a mano** (2026-12-02): chip «＋ Otro» en la lista de
+  síntomas (comida y síntoma). Se guarda el texto tal cual en `sintomas[].s`
+  (minúsculas, máx. 40). Si coincide con el nombre de uno de la lista, se usa
+  ese. Los que no están salen como pendientes en el Diario y como chip en
+  próximos apuntes. La revisión semanal los clasifica en `datos/sintomas.js`:
+  `extra` (síntoma nuevo `{id, n}` que pasa a la lista) y `equivalencias`
+  (texto → id fijo o de extra; `""` = revisado, se queda tal cual).
+
 ## Pendiente de decidir
 
 - Para quién es (uso personal o producto público). La lista de datos viene
