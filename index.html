@@ -1213,8 +1213,13 @@
       h += `<div class="campo"><div class="lbl">Momento</div><div class="chips">${MOMENTOS.map(m =>
           `<button type="button" class="chip" data-momento="${m.id}" aria-pressed="${b.momento === m.id}">${m.n}</button>`).join("")}</div>
           ${HORA_MOMENTO[b.momento] != null && !b.verHora
-            ? `<p class="ayuda">Hacia las ${hora(deLocal(b.t))}, ${esc(fechaLarga(claveDia(deLocal(b.t))).replace(/^./, m => m.toLowerCase()))}.
-                <button type="button" class="link" id="f-cambiar-hora">Cambiar hora</button></p>`
+            ? (() => {
+                const t = deLocal(b.t), dHora = new Date(t), esLaDelMomento = dHora.getHours() === HORA_MOMENTO[b.momento] && dHora.getMinutes() === 0;
+                const dia = esc(fechaLarga(claveDia(t)).replace(/^./, m => m.toLowerCase()));
+                return `<p class="ayuda">${esLaDelMomento ? "Hacia" : "A"} las ${hora(t)}, ${dia}.
+                  ${esLaDelMomento ? "" : `<button type="button" class="link" id="f-hora-momento">Poner las ${HORA_MOMENTO[b.momento]}:00</button> ·`}
+                  <button type="button" class="link" id="f-cambiar-hora">Cambiar hora</button></p>`;
+              })()
             : `<p class="ayuda">${b.momento ? "" : "Elige el momento y pondré la hora aproximada, o deja la hora de ahora."}</p>`}</div>
         ${HORA_MOMENTO[b.momento] != null && !b.verHora ? "" : campoHora}
         <div class="campo"><div class="lbl">Dónde <span class="opc">Opcional</span></div><div class="chips">${LUGARES.map(l =>
@@ -1566,6 +1571,7 @@
     }
     else if (d.lugar) { b.lugar = b.lugar === d.lugar ? "" : d.lugar; render(); }
     else if (d.momento) { ponerMomento(b, b.momento === d.momento ? "" : d.momento); render(); }
+    else if (el.id === "f-hora-momento") { ponerMomento(b, b.momento); render(); }
     else if (el.id === "f-cambiar-hora") { b.verHora = true; render(); const t = $("f-t"); if (t) t.focus(); }
     else if (d.sint) { b.sint[d.sint] ? delete b.sint[d.sint] : b.sint[d.sint] = 1; render(); }
     else if (d.int) { const [s, i] = d.int.split("|"); b.sint[s] = Number(i); render(); }
