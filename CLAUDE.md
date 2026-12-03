@@ -130,7 +130,8 @@ alimentos** (semáforo verde / amarillo / rojo).
   entra en el análisis («síntomas solo cuando comes fuera») y en el diario
   sale la comparación casa/fuera a partir de 3 comidas de cada.
 - Historial: una comida cuenta «con síntomas» si se apuntaron con ella o hay
-  síntomas (o heces Bristol 6-7) en las 8 h siguientes. Etiquetas en alimentos
+  síntomas (o heces Bristol 6-7) en las 8 h siguientes (con la regla «leña al
+  fuego», ver abajo). Etiquetas en alimentos
   y recetas a partir de 3 veces, comparando con/sin; si un alimento solo da
   síntomas cuando va con otro, se señala al otro. «No me sienta bien»
   (`sientaMal`, sincronizado en ajustes.json) oculta y adapta recetas igual
@@ -171,33 +172,53 @@ alimentos** (semáforo verde / amarillo / rojo).
 - **Informe semanal**: la misma rutina analiza la semana anterior y escribe
   `informe.json` (y una copia en `informes/AAAA-MM-DD.json`) en el repo
   PRIVADO; es lo único que escribe allí. `api/informe.js` lo lee y se muestra
-  en la pestaña **Informe** (el Diario solo avisa en una línea si hay uno nuevo). Formato: `{ semana: {desde, hasta}, creado, resumen,
+  en la pestaña **Stats** (el Diario solo avisa en una línea si hay uno nuevo). Formato: `{ semana: {desde, hasta}, creado, resumen,
   cifras: [{n, v}], patrones: [{titulo, detalle, confianza: baja|media|alta}],
   sugerencias: [texto], aviso }`. Nunca va al repo público.
 
-## Pestaña Informe, estrés y formulario limpio (2026-12-02)
+## Diseño, Stats y formulario sencillo (2026-12-03)
 
-- Segunda pestaña **Informe** (`#/informe`), con tres vistas (`state.infVista`):
-  **Semana** (informe de Claude: cifras de esa semana calculadas del diario con
-  `datosRango`, tira de 7 días, resumen con «Leer todo», «Lo que ha visto» =
-  patrones plegables con barritas de confianza, «Para esta semana» numerado y
-  las cifras en texto de Claude plegadas); **Evolución** (período 4 semanas /
-  3 meses / Todo: cifras, calendario, barras por semana, qué síntomas,
-  deposiciones, estrés y síntomas desde 5 días marcados, casa o fuera);
-  **Qué me sienta** (semáforo con los recuentos y las listas mal / vigilar /
-  bien con TODO el historial, `veredicto`).
-- **Diario, vista de mes**: el nombre del mes sobre la tira de la semana es un
-  botón que despliega el mes entero (con ‹ › para cambiar de mes); al tocar un
-  día se elige y se vuelve a plegar en su semana.
+- **Estilo** (pedido: «less is more», referencias de apps limpias): tema claro
+  mediterráneo (fondo arena `#f3efe7`, tarjetas `#fffdf9` sin borde y con
+  sombra suave `--sh`, acento oliva `#4e5a2c`; semáforo oliva / ocre / terracota
+  en `--bajo/--poco/--alto`). Solo tema claro (sin modo oscuro). Botones y
+  chips en píldora, barra de pestañas flotante. El bloque «Tema» va al final
+  del `<style>`.
+- **Diario**: icono de calendario arriba a la derecha (`#cab-accion`,
+  `state.mesAbierto`) que despliega el mes encima de la tira de la semana
+  (días como círculos; oscuro = con apuntes, oliva = elegido). Cada comida sale
+  plegada (hora, momento, puntos de color por alimento, nombres en una línea,
+  ⚡ si tuvo síntomas); al tocarla se despliega con el detalle y «✎ Editar»
+  (`state.entAbiertas`).
+- **Formulario de comida**: «Dónde» = casa por defecto siempre. «Repetir
+  <momento> anterior» solo sale tras elegir el momento y sin nada añadido, con
+  las 3 últimas comidas distintas de ese momento (`ultimasDelMomento`). «Lo que
+  más comes» ya no está en el formulario: pasó a Stats.
+- Segunda pestaña **Stats** (antes «Informe»; rutas internas siguen siendo
+  `#/informe…`). `#/informe`: Semana / Mes / Año (`state.statsPer` 7/30/365);
+  «Cómo has estado» = línea en tres franjas (bien = sin síntomas, regular =
+  solo leves, mal = algún moderado o fuerte; días sin apuntes = hueco; en Año
+  un punto por semana); tarjeta oscura del informe de Claude; Síntomas (filas
+  que abren el detalle); Qué te sienta (semáforo); Lo que más comes;
+  Deposiciones; Estrés (desde 5 días). Subvistas: `#/informe/claude` (informe
+  semanal completo), `#/informe/sienta` (listas mal / vigilar / bien + casa o
+  fuera) y `#/informe/s/<id>` (un síntoma: veces, fuertes, horas desde la
+  comida, intensidad, qué había comido antes frente a lo normal, a qué hora
+  aparece y la lista de cada vez con lo comido y la nota).
+- **Regla «echar leña al fuego»** (Enrique: a veces algo sienta mal solo porque
+  ya estaba mal; «cuenta solo si después hay recaída o síntomas más fuertes»):
+  si hubo síntomas en las 6 h ANTES de una comida (que no sean de esa comida),
+  solo cuenta «con síntomas» si después (8 h o apuntados con ella) hay uno más
+  fuerte que el mayor de antes, o uno que llega 4 h o más después del último de
+  antes (recaída). Si no, va a `yaMal`: no cuenta ni a favor ni en contra de los
+  alimentos y en el Diario sale «ya venías con molestias». Constantes en
+  `historial()`: `VENTANA` 8 h, `PREVIA` 6 h, `RECAIDA` 4 h. La rutina semanal
+  aplica la misma regla.
+
 - **Estrés del día**: fila plegable bajo la fecha en el Diario; nivel 1-5 (nada,
   poco, algo, bastante, mucho) y nota opcional. Se guarda como apunte
   `{ tipo: "estres", id: "estres-AAAA-MM-DD", t: mediodía, estres, nota }`
   (uno por día; quitar = borrado). La rutina semanal también lo analiza.
-- Formulario de comida más limpio (lo pidió Enrique: «que no se haga bola»):
-  Momento (con «🎤 Dictar» pequeño) y Qué has comido a la vista; Dónde,
-  ¿Te sentó mal? y Nota en secciones plegables con su resumen. «Repetir una
-  comida anterior» solo sale si aún no hay nada añadido. Dictar es el cuarto
-  botón del Diario.
 
 - **Síntomas escritos a mano** (2026-12-02): chip «＋ Otro» en la lista de
   síntomas (comida y síntoma). Se guarda el texto tal cual en `sintomas[].s`

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f3ec">
+<meta name="theme-color" content="#f3efe7">
 <title>FODMAP</title>
 <meta name="description" content="Consulta si un alimento es bajo, moderado o alto en FODMAP.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,16 +15,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root{
-    --bg:#f6f3ec; --card:#fffdf8; --ink:#22201b; --muted:#77716a; --line:#e6e0d4;
-    --bajo:#2f8a4c; --bajo-bg:#e3f1e6;
-    --poco:#b8820f; --poco-bg:#faefd2;
-    --alto:#c2412f; --alto-bg:#f8e1dc;
-    --radius:16px; --tile-mix:100%;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#171614; --card:#211f1c; --ink:#f1ede5; --muted:#a39d93; --line:#34312c;
-      --bajo-bg:#1d3324; --poco-bg:#3a2f14; --alto-bg:#3d201b;
-      --bajo:#6cc98a; --poco:#e7b545; --alto:#ef7d6a; --tile-mix:30%; }
+    /* Mediterráneo: arena, olivo, ocre y terracota */
+    --bg:#f3efe7; --card:#fffdf9; --ink:#2b2c23; --muted:#8a8475; --line:#e8e2d5;
+    --acc:#4e5a2c; --acc-bg:#e7ead6;
+    --bajo:#6a7a36; --bajo-bg:#e8ecd8;
+    --poco:#c1913a; --poco-bg:#f5ead1;
+    --alto:#bf5b3d; --alto-bg:#f4e0d6;
+    --radius:22px; --tile-mix:100%;
+    --sh:0 1px 2px rgba(70,60,40,.05),0 8px 24px rgba(70,60,40,.07);
+    color-scheme:light;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -168,7 +167,6 @@
   .b-lac-sin{background:#dcebf7;color:#2c6aa0}
   .b-lac-poca{background:var(--poco-bg);color:var(--poco)}
   .b-lac-con{background:var(--alto-bg);color:var(--alto)}
-  @media (prefers-color-scheme: dark){ .b-lac-sin{background:#1c2f42;color:#8cbfe8} }
   li.no-apto .name{opacity:.6}
   .nube-form{display:flex;gap:8px;margin-top:12px}
   details.grupo{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:8px;overflow:hidden}
@@ -445,12 +443,127 @@
   .pila-ley span{display:flex;align-items:center;gap:5px}
   .pila-ley b{color:var(--ink)}
   .pila-ley i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+  /* ===== Tema mediterráneo (menos es más): tarjetas sin borde, sombra suave, píldoras ===== */
+  header{position:relative}
+  header h1{font-size:2rem;font-weight:750;letter-spacing:-.03em;margin:6px 0 2px;padding-right:56px}
+  header p:empty{display:none}
+  h2.sec{font-size:1.05rem;font-weight:700;margin:26px 2px 10px}
+  .cab-accion{position:absolute;top:2px;right:0;width:46px;height:46px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sh);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+  .cab-accion svg{width:22px;height:22px}
+  .cab-accion[aria-expanded="true"]{background:var(--acc);color:#fff}
+  li,.ajuste,.ent,.accion,.pliegues,.pliegue.estres,details.grupo,.res,.bri,.mes,.tile,.kpi,.pista,.sugs li,.cifras > div,.aviso-inf,.callout{
+    border-color:transparent;box-shadow:var(--sh)}
+  details.grupo li,.inf-lista li{box-shadow:none}
+  .tile:hover{box-shadow:0 10px 28px rgba(70,60,40,.12)}
+  .search,.inp{border-color:transparent;box-shadow:var(--sh);border-radius:16px}
+  .search:focus,.inp:focus{border-color:var(--acc)}
+  .btn{background:var(--acc);border-color:var(--acc);color:#fff;border-radius:999px}
+  .btn.sec{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .chip{border-color:var(--line)}
+  .chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+  .seg{border:0;background:#e7e1d3;border-radius:999px;padding:4px;gap:2px}
+  .seg button{background:none;border-radius:999px;border:0!important;color:var(--muted);font-weight:600}
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(70,60,40,.12)}
+  .accion{border-radius:20px;min-height:70px}
+  .aviso{border-color:var(--line)}
+  .mini{border-color:var(--line)}
+  .switch input:checked + i{background:var(--acc)}
+  /* Semana: círculos */
+  .semana{margin:10px 0 6px}
+  .dia{border:0;min-height:70px;padding:2px 0;gap:4px}
+  .dias{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+  .semana .flecha{width:28px}
+  .dia{min-width:0}
+  .rep-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dia b{width:100%;max-width:38px;height:auto;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);box-shadow:var(--sh);font-size:.95rem;font-weight:650}
+  .dia.con b{background:var(--ink);color:var(--bg)}
+  .dia[aria-pressed="true"]{background:none;color:inherit} .dia[aria-pressed="true"] small{color:var(--ink)}
+  .dia[aria-pressed="true"] b{background:var(--acc);color:#fff;box-shadow:0 0 0 3px var(--acc-bg)}
+  .dia.hoy small{color:var(--acc)}
+  .dia:disabled b{background:none;box-shadow:none}
+  .md.con b{background:var(--ink);color:var(--bg)}
+  .md b{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .md{border:0;min-height:44px}
+  .md[aria-pressed="true"]{background:none;color:inherit} .md[aria-pressed="true"] b{background:var(--acc);color:#fff}
+  .mes{border-radius:var(--radius);padding:10px 10px 12px;margin:8px 0 2px}
+  .mes-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .mes-nav b{font-size:.98rem}
+  /* Apuntes del día */
+  .ent{border-left:0!important;border-radius:18px;box-shadow:inset 4px 0 0 var(--bajo),var(--sh)}
+  .ent.e-sintoma{box-shadow:inset 4px 0 0 var(--alto),var(--sh)} .ent.e-heces{box-shadow:inset 4px 0 0 var(--poco),var(--sh)}
+  .lista-dia{grid-template-columns:minmax(0,1fr)}
+  .ent.e-comida{display:block;padding:0;cursor:default}
+  .ent-cab{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:12px 14px;cursor:pointer}
+  .ent-cab .ent-tit{display:flex;justify-content:flex-start;gap:6px;align-items:center}
+  .ent-mal{color:var(--alto);font-size:.85rem}
+  .ent-res{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ent-res > span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  .ent-cab .ent-cuerpo{display:block;overflow:hidden}
+  .ent-dots{flex:none;display:inline-flex;gap:3px}
+  .ent-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+  .ent-dots i.d-bajo{background:var(--bajo)} .ent-dots i.d-poco{background:var(--poco)} .ent-dots i.d-alto{background:var(--alto)}
+  .ent.abierta .ent-cab .chev{transform:rotate(-135deg);margin-top:4px}
+  .ent-det{padding:0 14px 12px 70px}
+  .ent-ed{margin-top:8px}
+  .ya-mal{display:inline-block;margin-top:6px;font-size:.78rem;font-weight:600;color:var(--poco);background:var(--poco-bg);padding:3px 9px;border-radius:999px}
+  /* Barra de pestañas flotante */
+  .tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(520px, calc(100% - 20px));bottom:calc(10px + env(safe-area-inset-bottom));
+    border:0;border-radius:30px;box-shadow:0 10px 30px rgba(60,50,30,.16);padding:6px;background:color-mix(in srgb, var(--card) 94%, transparent)}
+  .tab{min-height:52px;font-size:.7rem}
+  .tab[aria-current="page"]{color:var(--acc)}
+  .tab[aria-current="page"] .tab-ico{background:var(--acc);color:#fff}
+  .tab-ico{height:32px}
+  .tab svg{width:22px;height:22px}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);border-radius:18px}
+  /* Stats */
+  .sub-cab{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .sub-cab h1{margin:0;font-size:1.55rem;letter-spacing:-.02em;line-height:1.15}
+  .volver-sub{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sh);font-size:1.4rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .estado-cab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .estado-cab h3{margin:0;font-size:1rem}
+  .zonas-n{display:flex;gap:10px;font-size:.8rem;color:var(--muted)}
+  .zonas-n b{font-size:.95rem;margin-right:2px}
+  .zonas-n .z0 b{color:var(--bajo)} .zonas-n .z1 b{color:var(--poco)} .zonas-n .z2 b{color:var(--alto)}
+  .linea{width:100%;height:auto;display:block}
+  .linea .zona{opacity:.55} .linea .z-0{fill:var(--bajo-bg)} .linea .z-1{fill:var(--poco-bg)} .linea .z-2{fill:var(--alto-bg)}
+  .linea .zona-t{font-size:9px;font-weight:600;fill:var(--muted)}
+  .linea .eje{font-size:9px;fill:var(--muted)}
+  .linea .tramo{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .linea .hueco{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:2 4;opacity:.7}
+  .linea .p0{fill:var(--bajo)} .linea .p1{fill:var(--poco)} .linea .p2{fill:var(--alto)}
+  .linea circle{stroke:var(--card);stroke-width:1.5}
+  .claude-card{width:100%;text-align:left;border:0;border-radius:var(--radius);padding:16px 18px;margin-top:12px;cursor:pointer;font:inherit;
+    background:var(--acc);color:#f4f1e8;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;box-shadow:var(--sh)}
+  .claude-card .cc-eti{grid-column:1;font-size:.74rem;font-weight:650;text-transform:uppercase;letter-spacing:.05em;opacity:.75}
+  .claude-card .cc-eti em{font-style:normal;background:#f4f1e8;color:var(--acc);border-radius:999px;padding:1px 8px;margin-left:6px;letter-spacing:0;opacity:1}
+  .claude-card b{grid-column:1;font-size:1.12rem}
+  .claude-card .cc-txt{grid-column:1;font-size:.86rem;opacity:.85;line-height:1.35}
+  .claude-card .cc-flecha{grid-column:2;grid-row:1 / span 3;width:42px;height:42px;border-radius:50%;background:#f4f1e8;color:var(--acc);
+    display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+  .fila-s{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 72px auto 10px;gap:12px;align-items:center;border:0;background:var(--card);
+    border-radius:16px;padding:12px 14px;margin-top:8px;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:var(--sh)}
+  .fila-s .fs-n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fila-s .fs-v{font-size:.82rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .fila-s .hb-col{height:8px}
+  .fila-s .chev{transform:rotate(-45deg);margin:0}
+  .semaforo .kpi{cursor:pointer;font:inherit;text-align:left;box-shadow:none}
+  .vez{width:100%;text-align:left;border:0;background:var(--card);border-radius:16px;padding:12px 14px;margin-top:8px;font:inherit;color:inherit;cursor:pointer;box-shadow:var(--sh)}
+  .vez-cab{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .vez-cab b{font-size:.92rem}
+  .vez .note{color:var(--muted)}
+  .i-1{background:var(--poco-bg);color:var(--poco)} .i-2{background:var(--poco);color:#fff} .i-3{background:var(--alto);color:#fff}
+  .top-com{display:grid;gap:2px}
+  .top-com .hb-n .dot{width:8px;height:8px;margin:0 6px 1px 0;vertical-align:middle}
+  .hb-col i.i-ok{background:var(--acc)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header id="cabecera">
     <h1 id="titulo"></h1>
+    <button type="button" class="cab-accion" id="cab-accion" hidden aria-label="Elegir mes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
     <p id="subtitulo"></p>
     <p class="ocultos-link" id="ocultos-link" hidden></p>
   </header>
@@ -492,7 +605,7 @@
   </button>
   <button class="tab" data-tab="informe">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V7M17 16v-6"/></svg></span>
-    Informe
+    Stats
   </button>
   <button class="tab" data-tab="alimentos">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1.5-1.6-4.6-1.9-6.3 0-2 2.3-1.5 6.6.6 9.6 1.4 2 3 3.4 4.4 2.9.6-.2.9-.4 1.3-.4s.7.2 1.3.4c1.4.5 3-.9 4.4-2.9 2.1-3 2.6-7.3.6-9.6-1.7-1.9-4.8-1.6-6.3 0Z"/><path d="M12 7c0-1.8.8-3.3 2.5-4"/></svg></span>
@@ -567,7 +680,7 @@
     return s.has("bajo") ? "bajo" : s.has("poco") ? "poco" : "alto";
   };
 
-  const state = { q: "", nivel: "", tipo: "", periodo: 28, infVista: "semana", mesAbierto: false, mes: "", estresAbierto: false, estresNota: null };
+  const state = { q: "", nivel: "", tipo: "", periodo: 28, statsPer: 30, mesAbierto: false, mes: "", entAbiertas: new Set(), estresAbierto: false, estresNota: null };
   const gruposAbiertos = new Set(); // desplegables abiertos en Ajustes → Lo que no te gusta
 
   // ---------- No me gusta (se guarda en este móvil) ----------
@@ -873,6 +986,9 @@
     if (h.startsWith("#/d/voz")) return { tab: "diario", form: "comida", voz: true };
     if ((m = h.match(/^#\/d\/(comida|sintoma|heces)(?:\/([\w-]+))?/))) return { tab: "diario", form: m[1], receta: recPorId[m[2]] ? m[2] : null };
     if ((m = h.match(/^#\/d\/e\/([\w-]+)/)) && diario[m[1]] && !diario[m[1]].borrado) return { tab: "diario", form: diario[m[1]].tipo, editar: m[1] };
+    if ((m = h.match(/^#\/informe\/s\/(.+)/))) return { tab: "informe", sint: decodeURIComponent(m[1]) };
+    if (h.startsWith("#/informe/claude")) return { tab: "informe", sub: "claude" };
+    if (h.startsWith("#/informe/sienta")) return { tab: "informe", sub: "sienta" };
     if (h.startsWith("#/informe")) return { tab: "informe" };
     if (h.startsWith("#/alimentos")) return { tab: "alimentos" };
     if (h.startsWith("#/recetas")) return { tab: "recetas" };
@@ -943,6 +1059,9 @@
   ];
   const GRUPO_BRISTOL = { estr: "Tiende a estreñimiento", normal: "Normal", diarr: "Tiende a diarrea" };
   const VENTANA = 8 * 3600e3; // síntomas en las 8 h siguientes a una comida cuentan para esa comida
+  const PREVIA = 6 * 3600e3;   // «ya estabas mal»: síntomas en las 6 h antes de comer
+  const RECAIDA = 4 * 3600e3;  // si vuelven tras 4 h sin síntomas, es recaída y sí cuenta
+  const nivelMal = s => s.tipo === "sintoma" ? Math.max(1, ...(s.sintomas || []).map(x => x.i || 1)) : 2; // diarrea = moderado
   const MIN_VECES = 3;        // por debajo de esto no se saca conclusión
 
   // ---------- Diario: fechas ----------
@@ -982,15 +1101,26 @@
     const es = entradas();
     const comidas = es.filter(e => e.tipo === "comida");
     const malas = es.filter(e => e.tipo === "sintoma" || (e.tipo === "heces" && e.bristol >= 6));
-    const conSint = new Set();
+    // Síntomas después de cada comida (los apuntados con una comida cuentan solo para esa)
+    const post = new Map(), mete = (id, s) => (post.get(id) || post.set(id, []).get(id)).push(s);
     for (const s of malas) {
-      // Los síntomas apuntados con una comida cuentan solo para esa comida
-      if (s.de && diario[s.de] && !diario[s.de].borrado) { conSint.add(s.de); continue; }
-      for (const c of comidas) if (c.t < s.t && s.t - c.t <= VENTANA) conSint.add(c.id);
+      if (s.de && diario[s.de] && !diario[s.de].borrado) { mete(s.de, s); continue; }
+      for (const c of comidas) if (c.t < s.t && s.t - c.t <= VENTANA) mete(c.id, s);
+    }
+    // «Leña al fuego»: si ya estabas mal al comer (síntomas en las 6 h de antes), esa comida solo cuenta en contra
+    // si después hay síntomas más fuertes o vuelven tras 4 h sin ellos (recaída); si no, no cuenta ni a favor ni en contra
+    const conSint = new Set(), yaMal = new Set();
+    for (const c of comidas) {
+      const ps = post.get(c.id); if (!ps) continue;
+      const prev = malas.filter(s => s.t < c.t && c.t - s.t <= PREVIA && s.de !== c.id);
+      if (!prev.length) { conSint.add(c.id); continue; }
+      const maxPrev = Math.max(...prev.map(nivelMal)), ultPrev = Math.max(...prev.map(s => s.t));
+      if (ps.some(s => nivelMal(s) > maxPrev || s.t - ultPrev >= RECAIDA)) conSint.add(c.id); else yaMal.add(c.id);
     }
     const al = {}, re = {}, lu = {}, lista = [];
     const sumar = (o, k, mal) => { const x = o[k] || (o[k] = { n: 0, k: 0 }); x.n++; if (mal) x.k++; };
     for (const c of comidas) {
+      if (yaMal.has(c.id)) continue;
       const mal = conSint.has(c.id), set = alimentosDe(c, true);
       (c.recetas || []).filter(id => recPorId[id]).forEach(id => set.add("r:" + id));
       if (c.lugar) set.add("l:" + c.lugar);
@@ -1002,7 +1132,7 @@
       if (c.lugar) sumar(lu, c.lugar, mal);
       lista.push({ set, mal });
     }
-    return cacheHist = { v: verDiario, al, re, lu, conSint, comidas: lista, culpa: {} };
+    return cacheHist = { v: verDiario, al, re, lu, conSint, yaMal, comidas: lista, culpa: {} };
   }
   // ¿Los síntomas con X salen solo cuando va acompañado de otra cosa? (huevos con arroz: solo los días con tomate frito)
   function culpable(clave) {
@@ -1432,6 +1562,7 @@
       const ligados = entradas().filter(x => x.de === e.id);
       if (ligados.length) cuerpo += `<div class="note">Después (${esc(((trasPorId[ligados[0].tras] || {}).n || "").toLowerCase())}): ${esc(textoSintomas(ligados.flatMap(x => x.sintomas || [])))}</div>`;
       else if (hs.conSint.has(e.id)) cuerpo += `<div class="note">Hubo síntomas en las 8 h siguientes</div>`;
+      if (hs.yaMal.has(e.id)) cuerpo += `<span class="ya-mal">Ya venías con molestias: no cuenta en contra de lo que comiste</span>`;
     } else if (e.tipo === "sintoma") {
       tit = "Síntomas";
       cuerpo = `<div class="ent-txt">${esc(mayus(textoSintomas(e.sintomas || [])))}</div>`;
@@ -1442,6 +1573,25 @@
       cuerpo = `<div class="ent-txt"><span class="badge g-${b.g}">Tipo ${b.n}</span> ${esc(b.t)}</div>`;
     }
     if (e.nota) cuerpo += `<div class="note">${esc(e.nota)}</div>`;
+    if (e.tipo === "comida") {
+      const ab = state.entAbiertas.has(e.id), sinR = new Set(e.sin || []);
+      const peor = ls => ["alto", "poco", "bajo"].find(l => ls.includes(l)) || "";
+      const conL = (clave, l) => e.lleva && e.lleva[clave] && llevaAlto(e.lleva[clave]) ? "alto" : l;
+      const piezas = [
+        ...(e.recetas || []).filter(id => recPorId[id]).map(id => [recPorId[id].nombre,
+          peor(recPorId[id].ingredientes.filter(i => i.a && !sinR.has(id + "|" + i.a)).map(i => nivelIng({ a: i.a })))]),
+        ...(e.alimentos || []).map(n => [corto(n), conL("a:" + n, nivelIng({ a: n }) || "")]),
+        ...(e.propios || []).map(p => [mayus(p), conL("p:" + p, resolver(p) ? peor(resolver(p).map(n => nivelIng({ a: n }))) : "")])
+      ];
+      return `<div class="ent e-comida${ab ? " abierta" : ""}">
+        <button type="button" class="ent-cab" data-plegar="${e.id}" aria-expanded="${ab}">
+          <span class="ent-hora">${hora(e.t)}</span>
+          <span class="ent-cuerpo"><span class="ent-tit">${esc(tit)}${hs.conSint.has(e.id) ? `<span class="ent-mal" title="Hubo síntomas después">⚡</span>` : ""}</span>
+            <span class="ent-res"><span class="ent-dots">${piezas.map(([, l]) => `<i class="${l ? "d-" + l : ""}"></i>`).join("")}</span><span>${esc(piezas.map(x => x[0]).join(", "))}</span></span></span>
+          <span class="chev"></span></button>
+        ${ab ? `<div class="ent-det">${cuerpo}<button type="button" class="mini ent-ed" data-ir="#/d/e/${e.id}">✎ Editar</button></div>` : ""}
+      </div>`;
+    }
     return `<button class="ent e-${e.tipo}" data-ir="#/d/e/${e.id}">
       <span class="ent-hora">${hora(e.t)}</span>
       <span class="ent-cuerpo"><span class="ent-tit">${esc(tit)}<span class="ent-editar">✎ Editar</span></span>${cuerpo}</span>
@@ -1460,14 +1610,13 @@
         const es = porDia[k] || [];
         const marcas = ["comida", "sintoma", "heces"].filter(t => es.some(e => e.tipo === t))
           .map(t => `<i class="m-${t === "sintoma" ? "sint" : t}"></i>`).join("");
-        celdas.push(`<button class="md${k === hoyK ? " hoy" : ""}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
+        celdas.push(`<button class="md${k === hoyK ? " hoy" : ""}${es.length ? " con" : ""}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
           <b>${d.getDate()}</b><span class="marcas">${marcas}</span></button>`);
       }
       d.setDate(d.getDate() + 1);
     }
-    return `<div class="mes"><div class="mes-sem">${DIAS.map(x => `<span>${x}</span>`).join("")}</div>
-      <div class="mes-grid">${celdas.join("")}</div>
-      <div class="cal-ley mes-ley"><span><i class="m-comida"></i>Comida</span><span><i class="m-sint"></i>Síntoma</span><span><i class="m-heces"></i>Heces</span></div></div>`;
+    return `<div class="mes-sem">${DIAS.map(x => `<span>${x}</span>`).join("")}</div>
+      <div class="mes-grid">${celdas.join("")}</div>`;
   }
 
   function vistaDiario() {
@@ -1481,7 +1630,7 @@
       const k = claveDia(d), es = porDia[k] || [];
       const marcas = ["comida", "sintoma", "heces"].filter(t => es.some(e => e.tipo === t))
         .map(t => `<i class="m-${t === "sintoma" ? "sint" : t}"></i>`).join("");
-      return `<button class="dia${k === hoyK ? " hoy" : ""}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
+      return `<button class="dia${k === hoyK ? " hoy" : ""}${es.some(e => e.tipo !== "estres") ? " con" : ""}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
         <small>${l}</small><b>${d.getDate()}</b><span class="marcas">${marcas}</span></button>`;
     }).join("");
     const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6);
@@ -1490,22 +1639,20 @@
     // Aviso de informe nuevo (una línea; el informe está en su pestaña)
     const inf = leerInforme();
     const infNuevo = inf && inf.resumen && ls.get(K_INF_VISTO) !== firmaInforme(inf)
-      ? `<button class="aviso aviso-inf" data-ir="#/informe"><span>📋 <b>Nuevo informe semanal</b> · Ver</span><span class="chev-d">›</span></button>` : "";
+      ? `<button class="aviso aviso-inf" data-ir="#/informe/claude"><span>📋 <b>Nuevo informe semanal</b> · Ver</span><span class="chev-d">›</span></button>` : "";
     const mesVer = state.mesAbierto ? state.mes || state.dia.slice(0, 7) : state.dia.slice(0, 7);
     const [my, mm] = mesVer.split("-").map(Number);
     const nomMes = mayus(new Date(my, mm - 1, 1).toLocaleDateString("es-ES", { month: "long", year: "numeric" }));
     return `
-      <div class="mes-cab">
-        ${state.mesAbierto ? `<button class="flecha-m" data-mes="-1" aria-label="Mes anterior">‹</button>` : ""}
-        <button type="button" class="mes-tog${state.mesAbierto ? " abierto" : ""}" id="mes-abrir" aria-expanded="${!!state.mesAbierto}">
-          <span>📅</span><span class="mes-nom">${esc(nomMes)}</span><span class="chev"></span></button>
-        ${state.mesAbierto ? `<button class="flecha-m" data-mes="1" aria-label="Mes siguiente" ${mesVer >= hoyK.slice(0, 7) ? "disabled" : ""}>›</button>` : ""}
-      </div>
-      ${state.mesAbierto ? mesHtml(my, mm, porDia, hoyK) : `<div class="semana">
+      ${state.mesAbierto ? `<div class="mes"><div class="mes-nav">
+          <button class="flecha-m" data-mes="-1" aria-label="Mes anterior">‹</button><b>${esc(nomMes)}</b>
+          <button class="flecha-m" data-mes="1" aria-label="Mes siguiente" ${mesVer >= hoyK.slice(0, 7) ? "disabled" : ""}>›</button></div>
+        ${mesHtml(my, mm, porDia, hoyK)}</div>` : ""}
+      <div class="semana">
         <button class="flecha" data-semana="-1" aria-label="Semana anterior">‹</button>
         <div class="dias">${dias}</div>
         <button class="flecha" data-semana="1" aria-label="Semana siguiente" ${claveDia(domingo) >= hoyK ? "disabled" : ""}>›</button>
-      </div>`}
+      </div>
       <div class="acciones">
         <button class="accion" data-ir="#/d/comida"><span>🍽️</span>Comida</button>
         <button class="accion" data-ir="#/d/sintoma"><span>⚡</span>Síntoma</button>
@@ -1561,10 +1708,10 @@
     else ini = deClaveDia(claveDia(Math.min(Date.now(), ...es.map(e => e.t))));
     return datosRango(ini, deClaveDia(hoy()));
   }
-  function datosRango(ini, fin) {
+  function datosRango(ini, fin, alinear = true) {
     const es = entradas();
     ini = new Date(ini);
-    ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7)); // semanas completas, de lunes a domingo
+    if (alinear) ini.setDate(ini.getDate() - ((ini.getDay() + 6) % 7)); // semanas completas, de lunes a domingo
     const finT = new Date(fin); finT.setHours(23, 59, 59, 999);
     const dias = {}, semanas = [];
     for (const d = new Date(ini); d <= fin || semanas.length && semanas[semanas.length - 1].length < 7; d.setDate(d.getDate() + 1)) {
@@ -1642,7 +1789,6 @@
     };
     return { mal, bien, vigilar, fila };
   }
-  const INF_VISTAS = [{ id: "semana", n: "Semana" }, { id: "evolucion", n: "Evolución" }, { id: "comida", n: "Qué me sienta" }];
   const tarjetaInf = (titulo, sub, cuerpo, extra) => `<section class="ajuste graf${extra ? " " + extra : ""}"><h3>${titulo}</h3>${sub ? `<p class="graf-sub">${sub}</p>` : ""}${cuerpo}</section>`;
   // Tira de 7 días de una semana (color por síntomas del día)
   function tiraSemana(sem) {
@@ -1698,38 +1844,6 @@
         <dl class="inf-dl">${cif.map(c => `<div><dt>${esc(mayus(c.n))}</dt><dd>${esc(c.v)}</dd></div>`).join("")}</dl></details>` : ""}
       ${inf.aviso ? `<p class="ayuda" style="margin-top:14px">⚠️ ${esc(inf.aviso)}</p>` : ""}`;
   }
-  function vistaEvolucion() {
-    const per = PERIODOS.find(x => x.d === state.periodo) || PERIODOS[0];
-    const p = datosPeriodo(per.d);
-    const diasAp = Object.values(p.dias).filter(x => x.apunt && !x.futuro);
-    const diasSint = diasAp.filter(x => x.sint).length;
-    const grupos = [{ n: "Nada o poco", f: e => e <= 2 }, { n: "Algo", f: e => e === 3 }, { n: "Bastante o mucho", f: e => e >= 4 }]
-      .map(g => { const ds = diasAp.filter(x => x.estres && g.f(x.estres)); return { ...g, d: ds.length, s: ds.filter(x => x.sint).length }; });
-    const diasEstres = grupos.reduce((a, g) => a + g.d, 0);
-    const tipos = Object.entries(p.tipos).sort((a, b) => b[1].n - a[1].n);
-    const maxTipo = tipos.length ? tipos[0][1].n : 0;
-    const totB = p.bristol.estr + p.bristol.normal + p.bristol.diarr;
-    const lu = historial().lu, cf = lu.casa, ff = lu.fuera;
-    return `<div class="chips periodos">${PERIODOS.map(x => `<button type="button" class="chip" data-periodo="${x.d}" aria-pressed="${x === per}">${x.n}</button>`).join("")}</div>
-      <div class="kpis kpis-3">
-        ${kpi(`${diasSint}<small>/${diasAp.length}</small>`, "días con síntomas", diasAp.length ? diasSint / diasAp.length : 0, "i-alto")}
-        ${kpi(p.episodios, `episodios${p.fuertes ? ` · ${p.fuertes} fuerte${p.fuertes === 1 ? "" : "s"}` : ""}`)}
-        ${kpi(p.comidas ? pct(p.comidasMal / p.comidas) : "—", `de ${p.comidas} comidas con síntomas`, p.comidas ? p.comidasMal / p.comidas : null, "i-alto")}
-      </div>
-      ${p.semanas.length <= 14 ? tarjetaInf("Cada día", "Toca un día para verlo en el diario.", calendarioHtml(p)) : ""}
-      ${p.semanas.length > 1 ? tarjetaInf("Días con síntomas por semana", "De 0 a 7 días.", barrasSemanas(p)) : ""}
-      ${tarjetaInf("Qué síntomas", "Veces que apuntaste cada uno.", tipos.length
-        ? tipos.map(([s, x]) => filaBarra(nombreSint(s), x.n, maxTipo, `${x.n}${x.f ? ` · ${x.f} fuerte${x.f === 1 ? "" : "s"}` : ""}`)).join("")
-        : `<p class="ayuda">Ningún síntoma apuntado en este período.</p>`)}
-      ${totB ? tarjetaInf("Deposiciones", `${totB} apuntada${totB === 1 ? "" : "s"} (escala de Bristol).`, `<div class="pila">${["estr", "normal", "diarr"].filter(g => p.bristol[g]).map(g =>
-          `<i class="g-${g}" style="flex:${p.bristol[g]}" title="${GRUPO_BRISTOL[g]}: ${p.bristol[g]}"></i>`).join("")}</div>
-          <div class="pila-ley">${["estr", "normal", "diarr"].map(g => `<span><i class="g-${g}"></i>${GRUPO_BRISTOL[g]}: <b>${p.bristol[g]}</b></span>`).join("")}</div>`) : ""}
-      ${tarjetaInf("Estrés y síntomas", "Días con síntomas según el estrés de ese día.", diasEstres >= 5
-        ? grupos.map(g => filaBarra(g.n, g.d ? g.s / g.d : 0, 1, g.d ? `${pct(g.s / g.d)} de ${g.d} día${g.d === 1 ? "" : "s"}` : "sin días", "i-estres")).join("")
-        : `<p class="ayuda">Marca el estrés en el Diario unos cuantos días${diasEstres ? ` (llevas ${diasEstres} de 5)` : ""} y aquí verás si coincide con los síntomas.</p>`)}
-      ${cf && ff && cf.n >= MIN_VECES && ff.n >= MIN_VECES ? tarjetaInf("En casa o fuera", "Comidas con síntomas, con todo tu historial.",
-          filaBarra("🏠 En casa", cf.k / cf.n, 1, `${pct(cf.k / cf.n)} de ${cf.n}`) + filaBarra("🍴 Fuera", ff.k / ff.n, 1, `${pct(ff.k / ff.n)} de ${ff.n}`)) : ""}`;
-  }
   function vistaQueMeSienta() {
     const v = listaVeredictos();
     return `<div class="kpis kpis-3 semaforo">
@@ -1746,15 +1860,175 @@
       ${v.bien.length ? `<details class="grupo"><summary><span class="g-nombre">🟢 Te sienta bien</span><span class="g-num">${v.bien.length}</span></summary>
         <ul>${v.bien.map(v.fila).join("")}</ul></details>` : ""}`;
   }
-  function vistaInforme() {
+  // ---------- Stats: cómo has estado (línea en 3 zonas), síntomas, lo que más comes ----------
+  const PER_STATS = [{ d: 7, n: "Semana" }, { d: 30, n: "Mes" }, { d: 365, n: "Año" }];
+  const ZONA_N = ["Bien", "Regular", "Mal"];
+  // Un día: sin síntomas = bien; solo leves = regular; alguno moderado o fuerte = mal (sin apuntes: hueco)
+  const zonaDia = x => !x.apunt ? null : x.sint >= 2 ? 2 : x.sint === 1 ? 1 : 0;
+  function ultimosDias(n) {
+    const fin = deClaveDia(hoy()), ini = new Date(fin); ini.setDate(ini.getDate() - n + 1);
+    const p = datosRango(ini, fin, false), iniK = claveDia(ini);
+    p.lista = Object.values(p.dias).filter(x => x.k >= iniK && !x.futuro).sort((a, b) => a.k < b.k ? -1 : 1);
+    p.desde = ini;
+    return p;
+  }
+  function graficaEstado(lista, n) {
+    let pts;
+    if (n === 365) { // por semanas: media de los días apuntados
+      const sem = new Map();
+      for (const x of lista) {
+        const d = new Date(x.fecha); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        const k = claveDia(d); (sem.get(k) || sem.set(k, []).get(k)).push(x);
+      }
+      pts = [...sem.entries()].map(([k, xs]) => {
+        const zs = xs.map(zonaDia).filter(z => z != null);
+        return { k, fecha: deClaveDia(k), v: zs.length ? zs.reduce((a, b) => a + b, 0) / zs.length : null };
+      });
+    } else pts = lista.map(x => ({ k: x.k, fecha: x.fecha, v: zonaDia(x) }));
+    const W = 320, H = 168, T = 4, B = 20, L = 6, R = 6, alto = H - T - B, m = pts.length;
+    const X = i => L + (m <= 1 ? (W - L - R) / 2 : i * (W - L - R) / (m - 1));
+    const Y = v => T + alto / 6 + v * alto / 3;
+    const bandas = [0, 1, 2].map(z => `<rect class="zona z-${z}" x="0" y="${T + z * alto / 3}" width="${W}" height="${alto / 3}" rx="${z === 0 ? 0 : 0}"/>
+      <text class="zona-t" x="6" y="${T + z * alto / 3 + 12}">${ZONA_N[z]}</text>`).join("");
+    const con = pts.map((p, i) => ({ ...p, i })).filter(p => p.v != null);
+    const hueco = con.length > 1 ? `<path class="hueco" d="${con.map((p, j) => (j ? "L" : "M") + X(p.i).toFixed(1) + " " + Y(p.v).toFixed(1)).join("")}"/>` : "";
+    let tramos = "", prev = null;
+    for (const p of con) { if (prev && p.i === prev.i + 1) tramos += `M${X(prev.i).toFixed(1)} ${Y(prev.v).toFixed(1)}L${X(p.i).toFixed(1)} ${Y(p.v).toFixed(1)}`; prev = p; }
+    const r = m > 40 ? 2.6 : m > 10 ? 3.4 : 4.6;
+    const puntos = con.map(p => `<circle class="p${Math.round(p.v)}" cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${r}"><title>${esc((n === 365 ? "Semana del " + fCorta(p.fecha) : fechaLarga(p.k)) + ": " + ZONA_N[Math.round(p.v)].toLowerCase())}</title></circle>`).join("");
+    const etiquetas = pts.map((p, i) => {
+      let t = "";
+      if (n === 7) t = DIAS[(p.fecha.getDay() + 6) % 7];
+      else if (n === 30) t = (m - 1 - i) % 7 === 0 ? fCorta(p.fecha) : "";
+      else if (i === 0 || p.fecha.getMonth() !== pts[i - 1].fecha.getMonth()) t = p.fecha.toLocaleDateString("es-ES", { month: "short" }).replace(".", "");
+      return t ? `<text class="eje" x="${X(i).toFixed(1)}" y="${H - 5}" text-anchor="${i === 0 && n !== 7 ? "start" : i === m - 1 && n !== 7 ? "end" : "middle"}">${esc(t)}</text>` : "";
+    }).join("");
+    return `<svg class="linea" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cómo has estado: bien, regular o mal">${bandas}${hueco}<path class="tramo" d="${tramos}"/>${puntos}${etiquetas}</svg>`;
+  }
+  // Lo que más comes en un período (con su color)
+  function masComido(desde, max) {
+    const cuenta = new Map();
+    for (const e of entradas()) if (e.tipo === "comida" && e.t >= desde.getTime())
+      itemsDeEntrada(e).forEach(x => { const k = x.k + ":" + x.v; cuenta.set(k, (cuenta.get(k) || 0) + 1); });
+    return [...cuenta.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, n]) => {
+      const i = k.indexOf(":"), x = { k: k.slice(0, i), v: k.slice(i + 1) };
+      const punto = x.k === "a" ? puntoNivel(x.v) : x.k === "r" ? puntoPeor((recPorId[x.v] || { ingredientes: [] }).ingredientes.filter(g => g.a).map(g => g.a))
+        : resolver(x.v) ? puntoPeor(resolver(x.v)) : "";
+      return { x, n, punto };
+    });
+  }
+  const cabSub = titulo => `<div class="sub-cab"><button type="button" class="volver-sub" data-ir="#/informe" aria-label="Volver a Stats">‹</button><h1>${esc(titulo)}</h1></div>`;
+  function vistaStats() {
+    const per = PER_STATS.find(x => x.d === state.statsPer) || PER_STATS[1];
+    const seg = `<div class="seg inf-seg">${PER_STATS.map(x => `<button type="button" data-statsper="${x.d}" aria-pressed="${x === per}">${x.n}</button>`).join("")}</div>`;
+    const inf = leerInforme();
+    const claude = inf && inf.resumen ? (() => {
+      const f = k => deClaveDia(k).toLocaleDateString("es-ES", { day: "numeric", month: "short" }).replace(".", "");
+      const nuevo = ls.get(K_INF_VISTO) !== firmaInforme(inf);
+      const frase = inf.resumen.split(/(?<=\.)\s+/)[0];
+      return `<button type="button" class="claude-card" data-ir="#/informe/claude">
+        <span class="cc-eti">Informe de Claude${nuevo ? "<em>Nuevo</em>" : ""}</span>
+        <b>${inf.semana ? `Semana del ${esc(f(inf.semana.desde))} al ${esc(f(inf.semana.hasta))}` : "Última semana"}</b>
+        <span class="cc-txt">${esc(frase.length > 110 ? frase.slice(0, 108) + "…" : frase)}</span><span class="cc-flecha">→</span></button>`;
+    })() : "";
+    if (!entradas().some(e => e.tipo !== "estres"))
+      return seg + claude + `<div class="empty" style="padding:28px 0">Cuando apuntes comidas y síntomas en el Diario, aquí verás cómo vas.</div>`;
+    const p = ultimosDias(per.d);
+    const zs = [0, 1, 2].map(z => p.lista.filter(x => zonaDia(x) === z).length);
+    const tipos = Object.entries(p.tipos).sort((a, b) => b[1].n - a[1].n), maxT = tipos.length ? tipos[0][1].n : 0;
+    const v = listaVeredictos();
+    const top = masComido(p.desde, 6), maxC = top.length ? top[0].n : 0;
+    const totB = p.bristol.estr + p.bristol.normal + p.bristol.diarr;
+    return `${seg}
+      <section class="ajuste graf"><div class="estado-cab"><h3>Cómo has estado</h3>
+        <span class="zonas-n">${zs.map((n, z) => `<span class="z${z}"><b>${n}</b>${ZONA_N[z].toLowerCase()}</span>`).join("")}</span></div>
+        ${zs[0] + zs[1] + zs[2] ? graficaEstado(p.lista, per.d) : `<p class="ayuda">Nada apuntado en este período.</p>`}
+        <p class="graf-sub" style="margin:8px 0 0">Bien: sin síntomas · Regular: solo leves · Mal: alguno moderado o fuerte.${per.d === 365 ? " Cada punto es una semana." : ""}</p></section>
+      ${claude}
+      <h2 class="sec">Síntomas<small>${tipos.length ? tipos.reduce((a, [, x]) => a + x.n, 0) + " veces" : ""}</small></h2>
+      ${tipos.length ? tipos.map(([s, x]) => `<button type="button" class="fila-s" data-ir="#/informe/s/${encodeURIComponent(s)}">
+          <span class="fs-n">${esc(nombreSint(s))}</span><span class="hb-col"><i style="width:${Math.max(x.n / maxT * 100, 4)}%"></i></span>
+          <span class="fs-v">${x.n}${x.f ? ` · ${x.f} fuerte${x.f === 1 ? "" : "s"}` : ""}</span><span class="chev"></span></button>`).join("")
+        : `<p class="ayuda">Ningún síntoma en este período. 🎉</p>`}
+      <h2 class="sec">Qué te sienta</h2>
+      <div class="kpis kpis-3 semaforo">
+        <button type="button" class="kpi k-mal" data-ir="#/informe/sienta"><b>${v.mal.length}</b><span>te sientan mal</span></button>
+        <button type="button" class="kpi k-vig" data-ir="#/informe/sienta"><b>${v.vigilar.length}</b><span>para vigilar</span></button>
+        <button type="button" class="kpi k-bien" data-ir="#/informe/sienta"><b>${v.bien.length}</b><span>te sientan bien</span></button>
+      </div>
+      ${top.length ? `<h2 class="sec">Lo que más comes</h2><section class="ajuste top-com">${top.map(t =>
+        `<div class="hb"><span class="hb-n">${t.punto}${esc(nombreItem(t.x))}</span><span class="hb-col"><i class="i-ok" style="width:${t.n / maxC * 100}%"></i></span><span class="hb-v">${t.n} ${t.n === 1 ? "vez" : "veces"}</span></div>`).join("")}</section>` : ""}
+      ${totB ? `<h2 class="sec">Deposiciones<small>${totB}</small></h2><section class="ajuste"><div class="pila">${["estr", "normal", "diarr"].filter(g => p.bristol[g]).map(g =>
+          `<i class="g-${g}" style="flex:${p.bristol[g]}" title="${GRUPO_BRISTOL[g]}: ${p.bristol[g]}"></i>`).join("")}</div>
+          <div class="pila-ley">${["estr", "normal", "diarr"].map(g => `<span><i class="g-${g}"></i>${GRUPO_BRISTOL[g]}: <b>${p.bristol[g]}</b></span>`).join("")}</div></section>` : ""}
+      ${estresHtmlStats(p)}`;
+  }
+  function estresHtmlStats(p) {
+    const diasAp = p.lista.filter(x => x.apunt);
+    const grupos = [{ n: "Nada o poco", f: e => e <= 2 }, { n: "Algo", f: e => e === 3 }, { n: "Bastante o mucho", f: e => e >= 4 }]
+      .map(g => { const ds = diasAp.filter(x => x.estres && g.f(x.estres)); return { ...g, d: ds.length, s: ds.filter(x => x.sint).length }; });
+    const n = grupos.reduce((a, g) => a + g.d, 0);
+    if (n < 5) return "";
+    return `<h2 class="sec">Estrés y síntomas</h2><section class="ajuste"><p class="graf-sub">Días con síntomas según el estrés de ese día.</p>
+      ${grupos.map(g => filaBarra(g.n, g.d ? g.s / g.d : 0, 1, g.d ? `${pct(g.s / g.d)} de ${g.d} día${g.d === 1 ? "" : "s"}` : "sin días", "i-estres")).join("")}</section>`;
+  }
+  function vistaClaude() {
     const inf = leerInforme();
     if (inf && inf.resumen) ls.set(K_INF_VISTO, firmaInforme(inf));
-    const vista = INF_VISTAS.find(x => x.id === state.infVista) || INF_VISTAS[0];
-    const vacio = !entradas().some(e => e.tipo !== "estres");
-    return `<div class="seg inf-seg">${INF_VISTAS.map(x => `<button type="button" data-infvista="${x.id}" aria-pressed="${x === vista}">${x.n}</button>`).join("")}</div>
-      ${vista.id === "semana" ? vistaSemana(inf)
-        : vacio ? `<div class="empty" style="padding:28px 0">Cuando apuntes comidas y síntomas en el Diario, aquí verás gráficas y lo que parece sentarte mal.</div>`
-        : vista.id === "evolucion" ? vistaEvolucion() : vistaQueMeSienta()}`;
+    return cabSub("Informe semanal") + vistaSemana(inf);
+  }
+  function vistaSienta() {
+    const lu = historial().lu, cf = lu.casa, ff = lu.fuera;
+    return cabSub("Qué te sienta") + vistaQueMeSienta() + (cf && ff && cf.n >= MIN_VECES && ff.n >= MIN_VECES
+      ? `<h2 class="sec">En casa o fuera</h2><section class="ajuste">${filaBarra("🏠 En casa", cf.k / cf.n, 1, `${pct(cf.k / cf.n)} de ${cf.n}`) + filaBarra("🍴 Fuera", ff.k / ff.n, 1, `${pct(ff.k / ff.n)} de ${ff.n}`)}</section>` : "");
+  }
+  // Ficha de un síntoma: cuándo, cuánto y qué habías comido antes, con todo el historial
+  function vistaSintoma(id) {
+    const nombre = nombreSint(id);
+    const es = entradas().slice().sort((a, b) => a.t - b.t);
+    const comidas = es.filter(e => e.tipo === "comida");
+    const malas = es.filter(e => e.tipo === "sintoma" || (e.tipo === "heces" && e.bristol >= 6));
+    const eps = es.filter(e => e.tipo === "sintoma" && (e.sintomas || []).some(x => idSint(x.s) === id)).map(e => {
+      const i = Math.max(...e.sintomas.filter(x => idSint(x.s) === id).map(x => x.i || 1));
+      const antes = e.de && diario[e.de] && !diario[e.de].borrado ? [diario[e.de]] : comidas.filter(c => c.t < e.t && e.t - c.t <= VENTANA);
+      const previo = malas.some(m => m !== e && m.t < e.t && e.t - m.t <= PREVIA);
+      return { e, i, antes, previo };
+    });
+    if (!eps.length) return cabSub(nombre) + `<div class="empty">No has apuntado este síntoma.</div>`;
+    const dias = new Set(eps.map(x => claveDia(x.e.t))).size, fuertes = eps.filter(x => x.i === 3).length;
+    const ints = [1, 2, 3].map(i => eps.filter(x => x.i === i).length);
+    // Qué había antes: en cuántas de las veces aparece cada alimento, frente a lo normal en tus comidas
+    const conAntes = eps.filter(x => x.antes.length), cuenta = new Map(), base = new Map();
+    conAntes.forEach(x => { const set = new Set(); x.antes.forEach(c => alimentosDe(c).forEach(n => set.add(n))); set.forEach(n => cuenta.set(n, (cuenta.get(n) || 0) + 1)); });
+    comidas.forEach(c => alimentosDe(c).forEach(n => base.set(n, (base.get(n) || 0) + 1)));
+    const sosp = [...cuenta.entries()].map(([n, k]) => ({ n, k, r: k / conAntes.length, b: (base.get(n) || 0) / Math.max(comidas.length, 1) }))
+      .filter(x => x.k >= 2 || conAntes.length < 3).sort((a, b) => (b.r - b.b) - (a.r - a.b) || b.k - a.k).slice(0, 6);
+    // Momento del día y horas desde la comida
+    const franjas = [{ n: "Madrugada (0-6 h)", f: h => h < 6 }, { n: "Mañana (6-12 h)", f: h => h >= 6 && h < 12 }, { n: "Tarde (12-20 h)", f: h => h >= 12 && h < 20 }, { n: "Noche (20-24 h)", f: h => h >= 20 }]
+      .map(f => ({ ...f, k: eps.filter(x => f.f(new Date(x.e.t).getHours())).length }));
+    const horas = conAntes.map(x => (x.e.t - Math.max(...x.antes.map(c => c.t))) / 36e5).sort((a, b) => a - b);
+    const mediana = horas.length ? horas[Math.floor(horas.length / 2)] : null;
+    const previos = eps.filter(x => x.previo).length;
+    return `${cabSub(nombre)}
+      <div class="kpis kpis-3">
+        ${kpi(eps.length, `${eps.length === 1 ? "vez" : "veces"} en ${dias} día${dias === 1 ? "" : "s"}`)}
+        ${kpi(fuertes, `fuerte${fuertes === 1 ? "" : "s"}`, eps.length ? fuertes / eps.length : 0, "i-alto")}
+        ${kpi(mediana != null ? (mediana < 1 ? "<1" : Math.round(mediana)) + "<small> h</small>" : "—", "desde la comida (lo habitual)")}
+      </div>
+      <section class="ajuste graf"><h3>Intensidad</h3><div class="pila" style="margin-top:10px">${ints.map((k, i) => k ? `<i class="i-${i + 1}" style="flex:${k}"></i>` : "").join("")}</div>
+        <div class="pila-ley">${["Leve", "Moderado", "Fuerte"].map((t, i) => `<span><i class="i-${i + 1}"></i>${t}: <b>${ints[i]}</b></span>`).join("")}</div></section>
+      ${sosp.length ? `<section class="ajuste graf"><h3>Qué habías comido antes</h3>
+        <p class="graf-sub">En las 8 h anteriores. Entre paréntesis, lo normal en todas tus comidas.</p>
+        ${sosp.map(x => filaBarra(corto(x.n), x.r, 1, `${x.k} de ${conAntes.length} (${pct(x.b)})`)).join("")}
+        ${conAntes.length < 3 ? `<p class="ayuda">Aún son pocas veces para sacar conclusiones.</p>` : ""}</section>` : ""}
+      <section class="ajuste graf"><h3>Cuándo aparece</h3>${franjas.map(f => filaBarra(f.n, f.k, eps.length, String(f.k), "i-estres")).join("")}
+        ${previos ? `<p class="ayuda">${previos} de ${eps.length} veces ya venías con molestias de antes.</p>` : ""}</section>
+      <h2 class="sec">Cada vez<small>${eps.length}</small></h2>
+      ${eps.slice().reverse().map(x => `<button type="button" class="vez" data-irdia="${claveDia(x.e.t)}">
+        <span class="vez-cab"><b>${esc(fechaLarga(claveDia(x.e.t)))} · ${hora(x.e.t)}</b><span class="badge i-${x.i}">${INTENS[x.i]}</span></span>
+        ${x.antes.length ? `<div class="note">Antes: ${esc(x.antes.map(c => `${(momPorId[c.momento] || { n: "comida" }).n.toLowerCase()} (${itemsDeEntrada(c).map(nombreItem).join(", ")})`).join(" · "))}</div>` : `<div class="note">Sin comidas apuntadas en las 8 h de antes</div>`}
+        ${x.previo ? `<span class="ya-mal">Ya venías con molestias</span>` : ""}
+        ${x.e.nota ? `<div class="note">${esc(x.e.nota.length > 140 ? x.e.nota.slice(0, 138) + "…" : x.e.nota)}</div>` : ""}</button>`).join("")}`;
   }
 
   // ---------- Diario: apuntar o editar ----------
@@ -1791,6 +2065,7 @@
     d.setHours(ahora.getHours(), ahora.getMinutes());
     b.t = aLocal(d.getTime());
     b.momento = ""; // sin momento: hora actual; al elegir uno, su hora aproximada
+    if (b.tipo === "comida") b.lugar = "casa";
     if (rt.receta) b.items = itemsReceta(rt.receta);
     b.vozAbierta = !!rt.voz;
     return b;
@@ -1806,37 +2081,27 @@
     b.verHora = false;
   }
 
-  // Lo que más comes y tus últimas comidas, para apuntar rápido
-  function sugerencias() {
-    const cuenta = new Map();
-    const comidas = entradas().filter(e => e.tipo === "comida").sort((a, b) => b.t - a.t);
-    for (const e of comidas) itemsDeEntrada(e).forEach(x => {
-      const k = x.k + ":" + x.v;
-      cuenta.set(k, (cuenta.get(k) || 0) + 1);
-    });
-    const ya = new Set(borrador.items.map(x => x.k + ":" + x.v));
-    const frecuentes = [...cuenta.entries()].filter(([k]) => !ya.has(k)).sort((a, b) => b[1] - a[1]).slice(0, 8)
-      .map(([k]) => { const i = k.indexOf(":"); return { k: k.slice(0, i), v: k.slice(i + 1) }; });
+  // Las 3 últimas comidas distintas del mismo momento (desayuno, comida…), para repetir una
+  function ultimasDelMomento() {
+    const comidas = entradas().filter(e => e.tipo === "comida" && e.momento === borrador.momento).sort((a, b) => b.t - a.t);
     const vistas = new Set(), ultimas = [];
     for (const e of comidas) {
       if (e.id === borrador.id) continue;
       const firma = JSON.stringify([e.recetas, e.alimentos, e.propios, e.sin]);
       if (vistas.has(firma)) continue;
       vistas.add(firma); ultimas.push(e);
-      if (ultimas.length === 4) break;
+      if (ultimas.length === 3) break;
     }
-    return { frecuentes, ultimas };
+    return ultimas;
   }
   function resultadosHtml() {
     const b = borrador, q = norm(b.q.trim());
     if (!q) {
-      const { frecuentes, ultimas } = sugerencias();
+      const ultimas = b.momento && !b.items.length ? ultimasDelMomento() : [];
       let h = "";
-      if (ultimas.length && !b.items.length) h += `<div class="lbl2">Repetir una comida anterior</div><div class="res-lista">${ultimas.map(e =>
-        `<button type="button" class="res" data-repetir="${e.id}"><span>↻</span><span>${esc(itemsDeEntrada(e).map(nombreItem).join(" · "))}
+      if (ultimas.length) h += `<div class="lbl2">Repetir ${esc((momPorId[b.momento] || { n: "" }).n.toLowerCase())} anterior</div><div class="res-lista">${ultimas.map(e =>
+        `<button type="button" class="res" data-repetir="${e.id}"><span>↻</span><span><span class="rep-txt">${esc(itemsDeEntrada(e).map(nombreItem).join(" · "))}</span>
           <small>${esc((momPorId[e.momento] || { n: "" }).n)} · ${esc(fechaLarga(claveDia(e.t)))}</small></span></button>`).join("")}</div>`;
-      if (frecuentes.length) h += `<div class="lbl2">Lo que más comes</div><div class="chips">${frecuentes.map(x =>
-        `<button type="button" class="chip" data-add="${x.k}:${esc(x.v)}">＋ ${esc(nombreItem(x))}</button>`).join("")}</div>`;
       return h || `<p class="ayuda">Busca recetas de la app o alimentos de la lista. Si algo no está, puedes añadirlo igualmente.</p>`;
     }
     const palabras = q.split(/\s+/);
@@ -2171,6 +2436,7 @@
   }
 
   // ---------- Pintado general ----------
+  const enDiarioTab = rt => rt.tab === "diario";
   function render() {
     const rt = ruta();
     const det = rt.cat || rt.rec;
@@ -2179,7 +2445,9 @@
       if (t.dataset.tab === rt.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
 
-    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor;
+    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub;
+    $("cab-accion").hidden = !(enDiarioTab(rt) && !rt.form);
+    $("cab-accion").setAttribute("aria-expanded", !!state.mesAbierto);
     $("ocultos-link").hidden = !(rt.tab === "alimentos" && !det && nOcultos());
     $("ocultos-link").innerHTML = `${nOcultos()} alimento${nOcultos() === 1 ? "" : "s"} oculto${nOcultos() === 1 ? "" : "s"} · <a class="link" href="#/ajustes">Ver en Ajustes</a>`;
     $("cabecera-det").hidden = !det;
@@ -2196,6 +2464,7 @@
 
     if (enDiario) {
       $("pie").innerHTML = `<p>Una comida cuenta «con síntomas» si los apuntas con ella o aparecen en las 8 horas siguientes.
+        Si ya venías con molestias al comer, solo cuenta si después empeoras o vuelven tras 4 horas sin ellas.
         Hacen falta al menos ${MIN_VECES} veces para sacar conclusiones, y coincidir no demuestra que sea la causa:
         los FODMAP se suman entre comidas y el estrés o el sueño también influyen. Es una pista para hablar con tu dietista.</p>`;
       if (rt.form) {
@@ -2205,15 +2474,15 @@
       } else {
         borrador = null;
         $("titulo").textContent = "Diario";
-        $("subtitulo").textContent = "Apunta lo que comes y cómo te sienta. Con el tiempo verás qué te sienta bien y qué no.";
+        $("subtitulo").textContent = "";
         $("vista").innerHTML = vistaDiario();
       }
     } else if (rt.tab === "informe") {
-      $("titulo").textContent = "Informe";
-      $("subtitulo").textContent = "Tu resumen semanal y cómo vas con más tiempo.";
+      $("titulo").textContent = "Stats";
+      $("subtitulo").textContent = "";
       $("pie").innerHTML = `<p>Coincidir no demuestra que algo sea la causa: los FODMAP se suman entre comidas y el estrés o el sueño también influyen.
         Hacen falta al menos ${MIN_VECES} veces para sacar conclusiones. Es una pista para hablar con tu dietista.</p>`;
-      $("vista").innerHTML = vistaInforme();
+      $("vista").innerHTML = rt.sint ? vistaSintoma(rt.sint) : rt.sub === "claude" ? vistaClaude() : rt.sub === "sienta" ? vistaSienta() : vistaStats();
     } else if (ajustes) {
       $("titulo").textContent = "Ajustes";
       $("subtitulo").textContent = nube.clave ? "Se guardan en este dispositivo y en tu GitHub privado." : "Se guardan solo en este dispositivo.";
@@ -2340,17 +2609,18 @@
     if (e.target.id === "f-ptxt" && e.key === "Enter") { e.preventDefault(); guardarTextoP(); }
     if (e.target.id === "f-sint-txt" && e.key === "Enter") { e.preventDefault(); anadirSintoma(); }
   });
+  $("cab-accion").addEventListener("click", () => { state.mesAbierto = !state.mesAbierto; state.mes = state.dia.slice(0, 7); render(); });
   $("vista").addEventListener("click", e => {
     const el = e.target.closest("button"); if (!el) return;
     const d = el.dataset, b = borrador;
     const cerrarEstres = () => { state.estresAbierto = false; state.estresNota = null; };
     if (d.dia) { state.dia = d.dia; state.mesAbierto = false; cerrarEstres(); render(); return; }
-    if (el.id === "mes-abrir") { state.mesAbierto = !state.mesAbierto; state.mes = state.dia.slice(0, 7); render(); return; }
+    if (d.plegar) { const a = state.entAbiertas; a.has(d.plegar) ? a.delete(d.plegar) : a.add(d.plegar); render(); return; }
+    if (d.statsper) { state.statsPer = Number(d.statsper); render(); return; }
     if (d.mes) {
       const [y, m] = (state.mes || state.dia.slice(0, 7)).split("-").map(Number), f = new Date(y, m - 1 + Number(d.mes), 1);
       state.mes = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}`; render(); return;
     }
-    if (d.infvista) { state.infVista = d.infvista; render(); window.scrollTo(0, 0); return; }
     if (d.semana) {
       const f = deClaveDia(state.dia); f.setDate(f.getDate() + 7 * Number(d.semana));
       state.dia = claveDia(Math.min(f.getTime(), Date.now())); cerrarEstres(); render(); return;
