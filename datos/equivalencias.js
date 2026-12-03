@@ -68,4 +68,7 @@ window.EQUIVALENCIAS = {
   "ropa vieja": ["Garbanzos (secos, cocidos en casa)", "Ternera", "Patatas", "Zanahorias"],
   "zumo de frutas": "Zumo de manzana, pera, mango y multifrutas",
   "aquarius": [],
+  // Revisión semanal 2026-12-03: composición habitual (ingredientes básicos ya clasificados en la lista)
+  "pollo plancha con oregano": ["Pollo", "Todas las hierbas aromáticas (frescas y secas)"],
+  "estofado de carne patatas y zanahoria": ["Ternera", "Patatas", "Zanahorias", "Todos los aceites vegetales"],
 };

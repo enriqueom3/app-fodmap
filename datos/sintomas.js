@@ -10,5 +10,5 @@
 
 window.SINTOMAS_DATOS = {
   extra: [{ id: "dolordecabeza", n: "Dolor de cabeza" }],
-  equivalencias: { "dolor de cabeza": "dolordecabeza" }
+  equivalencias: { "dolor de cabeza": "dolordecabeza", "ardor en garganta": "reflujo" }
 };
