@@ -262,12 +262,31 @@ alimentos** (semáforo verde / amarillo / rojo).
   de cada alimento en la pestaña Alimentos, «Ver informe ›» en cada receta y el
   Diario.
 
+## Medicación (2026-12-03)
+
+- Botón «Medicina» (💊) en el Diario → `#/d/medicacion`. Apunte
+  `{ tipo: "medicacion", t, meds: ["Spasmoctyl"], nota }`: `t` es cuándo se tomó;
+  `meds` admite varios. Lista = `MEDS_BASE` (Spasmoctyl = bromuro de otilonio,
+  Omeprazol) + los nombres ya usados; «＋ Otra» añade uno escrito a mano. Punto azul
+  (`--med`) en la semana y el mes.
+- Una toma NO hace que el día cuente como «apuntado» (sigue siendo «bien»
+  provisional si no hay más) ni mueve el primer día del historial.
+- Stats: sección plegable «Medicación» (tomas y días por medicamento en el período).
+  Informe de cada uno en `#/informe/m/<nombre>` (`vistaMed`): tomas, hora habitual,
+  veces con molestias en las 4 h antes y si en las 6 h después fue mejor / igual /
+  peor, días con y sin tomarlo (desde la primera toma, con 3 o más de cada) y cada
+  toma. Nunca sugiere cambiar la medicación.
+- Rutina: analiza la medicación en la Parte B y en Notion la copia en el Diario
+  (Tipo «Medicación», propiedad «Medicación») y en la base **Medicación**
+  (`collection://42babf33-c612-81c4-a7da-000be800ad18`: Nombre, Principio activo,
+  Para qué, Cómo lo tomo, Tomas, Última toma, Nota).
+
 ## Notion: página «FODMAP APP» (2026-12-02)
 
-- En Notion (SALUD › ANÁLISIS DIGESTIVO › FODMAP APP) hay tres bases: **Diario**
-  (`collection://42aabf33-c612-8198-ab76-000b0e167e78`), **Alimentos**
-  (`collection://42aabf33-c612-8148-845c-000b666a20d7`) y **Recetas**
-  (`collection://42aabf33-c612-81f8-9473-000baa101af8`). Son una copia para
+- En Notion (SALUD › ANÁLISIS DIGESTIVO › FODMAP APP) hay cuatro bases: **Diario**
+  (`collection://42aabf33-c612-8198-ab76-000b0e167e78`), **Alimentos**,
+  (`collection://42aabf33-c612-8148-845c-000b666a20d7`), **Recetas**
+  (`collection://42aabf33-c612-81f8-9473-000baa101af8`) y **Medicación** (ver arriba). Son una copia para
   consultar; la fuente sigue siendo la app (`diario.json` del repo privado).
   Cada fila del Diario lleva «ID app» para no duplicar al volver a volcar.
 - Volcado inicial hecho a mano desde Claude. Desde el 2026-12-02 la rutina semanal

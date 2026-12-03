@@ -618,6 +618,13 @@
   .ajuste .sub{display:block;color:var(--muted);font-size:.86rem;margin-top:4px}
   .ajuste .btn{margin-top:12px}
   li.clic{cursor:pointer}
+  /* v33: medicación */
+  :root{--med:#5f7f9e}
+  .m-med{background:var(--med)}
+  .ent.e-medicacion{box-shadow:inset 4px 0 0 var(--med),var(--sh)}
+  .acciones.n5{grid-template-columns:repeat(5,1fr)}
+  .acciones.n5 .accion{font-size:.74rem}
+  .hb-col i.i-med{background:var(--med)}
 </style>
 </head>
 <body>
@@ -1052,9 +1059,10 @@
     if ((m = h.match(/^#\/r\/([\w-]+)/)) && recPorId[m[1]]) return { tab: "recetas", rec: recPorId[m[1]] };
     if ((m = h.match(/^#\/re\/([\w-]+)/)) && (m[1] === "nueva" || recPorId[m[1]])) return { tab: "recetas", editor: m[1] };
     if (h.startsWith("#/d/voz")) return { tab: "diario", form: "comida", voz: true };
-    if ((m = h.match(/^#\/d\/(comida|sintoma|heces)(?:\/([\w-]+))?/))) return { tab: "diario", form: m[1], receta: recPorId[m[2]] ? m[2] : null };
+    if ((m = h.match(/^#\/d\/(comida|sintoma|heces|medicacion)(?:\/([\w-]+))?/))) return { tab: "diario", form: m[1], receta: recPorId[m[2]] ? m[2] : null };
     if ((m = h.match(/^#\/d\/e\/([\w-]+)/)) && diario[m[1]] && !diario[m[1]].borrado) return { tab: "diario", form: diario[m[1]].tipo, editar: m[1] };
     if ((m = h.match(/^#\/informe\/s\/(.+)/))) return { tab: "informe", sint: decodeURIComponent(m[1]) };
+    if ((m = h.match(/^#\/informe\/m\/(.+)/))) return { tab: "informe", med: decodeURIComponent(m[1]) };
     if ((m = h.match(/^#\/informe\/([ar])\/(.+)/))) return { tab: "informe", item: { k: m[1], v: decodeURIComponent(m[2]) } };
     if ((m = h.match(/^#\/informe\/claude(?:\/(mes|anio))?/))) return { tab: "informe", sub: "claude", modo: m[1] || "semana" };
     if (h.startsWith("#/informe/sienta")) return { tab: "informe", sub: "sienta" };
@@ -1064,6 +1072,17 @@
     if (h.startsWith("#/ajustes") || h.startsWith("#/ocultos")) return { tab: "ajustes" };
     return { tab: "diario" };
   }
+
+  // ---------- Medicación ----------
+  const MEDS_BASE = ["Spasmoctyl", "Omeprazol"];
+  const urlMed = n => "#/informe/m/" + encodeURIComponent(n);
+  function listaMeds() {
+    const vistos = new Map();
+    for (const n of MEDS_BASE) vistos.set(norm(n), n);
+    for (const e of entradas()) if (e.tipo === "medicacion") (e.meds || []).forEach(n => { if (!vistos.has(norm(n))) vistos.set(norm(n), n); });
+    return [...vistos.values()];
+  }
+  const tomasDe = nombre => entradas().filter(e => e.tipo === "medicacion" && (e.meds || []).some(n => norm(n) === norm(nombre))).sort((a, b) => a.t - b.t);
 
   // ---------- Diario: datos fijos ----------
   const SINTOMAS = [
@@ -1679,6 +1698,9 @@
       tit = "Síntomas";
       cuerpo = `<div class="ent-txt">${esc(mayus(textoSintomas(e.sintomas || [])))}</div>`;
       if (e.de && diario[e.de] && !diario[e.de].borrado) cuerpo += `<div class="note">Apuntado con la comida de las ${hora(diario[e.de].t)}</div>`;
+    } else if (e.tipo === "medicacion") {
+      tit = "Medicación";
+      cuerpo = `<div class="ent-txt">${(e.meds || []).map(n => `<b>${esc(n)}</b>`).join(", ")}</div>`;
     } else {
       const b = BRISTOL[(e.bristol || 4) - 1];
       tit = "Heces";
@@ -1731,8 +1753,8 @@
       if (d.getMonth() !== m - 1) celdas.push(`<span></span>`);
       else {
         const es = porDia[k] || [];
-        const marcas = ["comida", "sintoma", "heces"].filter(t => es.some(e => e.tipo === t))
-          .map(t => `<i class="m-${t === "sintoma" ? "sint" : t}"></i>`).join("");
+        const marcas = ["comida", "sintoma", "heces", "medicacion"].filter(t => es.some(e => e.tipo === t))
+          .map(t => `<i class="m-${t === "sintoma" ? "sint" : t === "medicacion" ? "med" : t}"></i>`).join("");
         celdas.push(`<button class="md${k === hoyK ? " hoy" : ""}${es.length ? " con" : ""}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
           <b>${d.getDate()}</b><span class="marcas">${marcas}</span></button>`);
       }
@@ -1751,8 +1773,8 @@
     const dias = DIAS.map((l, i) => {
       const d = new Date(lunes); d.setDate(lunes.getDate() + i);
       const k = claveDia(d), es = porDia[k] || [];
-      const marcas = ["comida", "sintoma", "heces"].filter(t => es.some(e => e.tipo === t))
-        .map(t => `<i class="m-${t === "sintoma" ? "sint" : t}"></i>`).join("");
+      const marcas = ["comida", "sintoma", "heces", "medicacion"].filter(t => es.some(e => e.tipo === t))
+        .map(t => `<i class="m-${t === "sintoma" ? "sint" : t === "medicacion" ? "med" : t}"></i>`).join("");
       return `<button class="dia${k === hoyK ? " hoy" : ""}${es.some(e => e.tipo !== "estres") ? " con" : ""}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
         <small>${l}</small><b>${d.getDate()}</b><span class="marcas">${marcas}</span></button>`;
     }).join("");
@@ -1775,10 +1797,11 @@
         <div class="dias">${dias}</div>
         <button class="flecha" data-semana="1" aria-label="Semana siguiente" ${claveDia(domingo) >= hoyK ? "disabled" : ""}>›</button>
       </div>
-      <div class="acciones${dictarOn ? "" : " n3"}">
+      <div class="acciones${dictarOn ? " n5" : ""}">
         <button class="accion" data-ir="#/d/comida"><span>🍽️</span>Comida</button>
         <button class="accion" data-ir="#/d/sintoma"><span>⚡</span>Síntoma</button>
         <button class="accion" data-ir="#/d/heces"><span>🚽</span>Heces</button>
+        <button class="accion" data-ir="#/d/medicacion"><span>💊</span>Medicina</button>
         ${dictarOn ? `<button class="accion" data-ir="#/d/voz"><span>🎤</span>Dictar</button>` : ""}
       </div></div>
       ${infNuevo}
@@ -1842,7 +1865,7 @@
     let episodios = 0, fuertes = 0;
     for (const e of es) {
       const x = dias[claveDia(e.t)]; if (!x) continue;
-      x.apunt = true;
+      if (e.tipo !== "medicacion") x.apunt = true;
       if (e.tipo === "sintoma") {
         episodios++;
         for (const s of e.sintomas || []) {
@@ -2003,7 +2026,7 @@
   function ultimosDias(n) {
     const fin = deClaveDia(hoy()), ini = new Date(fin); ini.setDate(ini.getDate() - n + 1);
     const p = datosRango(ini, fin, false), iniK = claveDia(ini), hoyK = hoy();
-    const ts = entradas().filter(e => e.tipo !== "estres").map(e => e.t), primero = ts.length ? claveDia(Math.min(...ts)) : hoyK;
+    const ts = entradas().filter(e => e.tipo !== "estres" && e.tipo !== "medicacion").map(e => e.t), primero = ts.length ? claveDia(Math.min(...ts)) : hoyK;
     p.lista = Object.values(p.dias).filter(x => x.k >= iniK && !x.futuro).sort((a, b) => a.k < b.k ? -1 : 1);
     p.lista.forEach(x => { x.prov = !x.apunt && x.k >= primero && x.k < hoyK; });
     p.desde = ini;
@@ -2147,7 +2170,75 @@
         ${zs[0] + zs[1] + zs[2] + nProv ? graficaEstado(p.lista, per.d) : `<p class="ayuda">Nada apuntado en este período.</p>`}
         <p class="graf-sub" style="margin:8px 0 0">Bien: sin síntomas · Regular: solo leves · Mal: alguno moderado o fuerte.${per.d === 365 ? " Cada punto es una semana." : ""}${nProv ? ` Días sin apuntes: «bien» provisional (punto hueco), ${nProv}.` : ""}</p></section>
       ${claude}
-      ${sintomas}${sienta}${comes}${depos}${estresHtmlStats(p)}`;
+      ${sintomas}${medsHtmlStats(p)}${sienta}${comes}${depos}${estresHtmlStats(p)}`;
+  }
+  function medsHtmlStats(p) {
+    const desde = p.desde.getTime(), cuenta = new Map();
+    for (const e of entradas()) if (e.tipo === "medicacion" && e.t >= desde)
+      (e.meds || []).forEach(n => { const k = norm(n), c = cuenta.get(k) || { n, t: 0, dias: new Set() }; c.t++; c.dias.add(claveDia(e.t)); cuenta.set(k, c); });
+    const l = [...cuenta.values()].sort((a, b) => b.t - a.t);
+    if (!l.length) return "";
+    const tot = l.reduce((a, x) => a + x.t, 0), max = l[0].t;
+    return plegable("meds", "💊", "Medicación", `${tot} ${tot === 1 ? "toma" : "tomas"}`,
+      `<p class="graf-sub">Tomas en este período. Toca una para ver si te ayuda.</p>
+      ${l.map(x => `<button type="button" class="fila-s" data-ir="${urlMed(x.n)}">
+        <span class="fs-n">${esc(x.n)}</span><span class="hb-col"><i class="i-med" style="width:${Math.max(x.t / max * 100, 4)}%"></i></span>
+        <span class="fs-v">${x.t} · ${x.dias.size} día${x.dias.size === 1 ? "" : "s"}</span><span class="chev"></span></button>`).join("")}`);
+  }
+  // Informe de un medicamento: cuándo lo tomas, cómo estabas antes y cómo después
+  const MED_ANTES = 4 * 36e5, MED_DESP = 6 * 36e5;
+  function vistaMed(nombre) {
+    const tomas = tomasDe(nombre);
+    const nom = (tomas.length && (tomas[0].meds || []).find(n => norm(n) === norm(nombre))) || nombre;
+    if (!tomas.length) return cabSub(nom, true) + `<div class="empty">Aún no has apuntado ninguna toma. Apúntala en el Diario con el botón «Medicina».</div>`;
+    const malas = entradas().filter(e => e.tipo === "sintoma" || (e.tipo === "heces" && e.bristol >= 6));
+    const peor = ls => ls.length ? Math.max(...ls.map(nivelMal)) : 0;
+    const ss = ls => ls.flatMap(s => s.tipo === "heces" ? [{ s: "Heces Bristol " + s.bristol, i: 2 }] : s.sintomas || []);
+    const veces = tomas.map(m => {
+      const antes = malas.filter(s => s.t <= m.t && m.t - s.t <= MED_ANTES), desp = malas.filter(s => s.t > m.t && s.t - m.t <= MED_DESP);
+      const a = peor(antes), d = peor(desp);
+      return { m, antes, desp, a, d, res: !a ? (d ? "salen" : "nada") : d < a ? "mejor" : d === a ? "igual" : "peor" };
+    });
+    // Hora habitual (mediana)
+    const mins = tomas.map(m => { const d = new Date(m.t); return d.getHours() * 60 + d.getMinutes(); }).sort((a, b) => a - b);
+    const med = mins[Math.floor(mins.length / 2)], horaH = `${String(Math.floor(med / 60)).padStart(2, "0")}:${String(med % 60).padStart(2, "0")}`;
+    const conA = veces.filter(x => x.a), sinA = veces.filter(x => !x.a);
+    const nMejor = conA.filter(x => x.res === "mejor").length, nIgual = conA.filter(x => x.res === "igual").length, nPeor = conA.filter(x => x.res === "peor").length;
+    // Días con y sin: desde la primera toma, solo días con algo apuntado
+    const diasCon = new Set(tomas.map(m => claveDia(m.t))), dias = new Map();
+    const primero = claveDia(tomas[0].t);
+    for (const e of entradas()) {
+      if (e.tipo === "estres" || e.tipo === "medicacion") continue;
+      const k = claveDia(e.t); if (k < primero) continue;
+      const x = dias.get(k) || { s: false }; if (e.tipo === "sintoma" || (e.tipo === "heces" && e.bristol >= 6)) x.s = true; dias.set(k, x);
+    }
+    const dC = [...dias.entries()].filter(([k]) => diasCon.has(k)), dS = [...dias.entries()].filter(([k]) => !diasCon.has(k));
+    const pC = dC.length ? dC.filter(([, x]) => x.s).length / dC.length : 0, pS = dS.length ? dS.filter(([, x]) => x.s).length / dS.length : 0;
+    const comp = dC.length >= 3 && dS.length >= 3 ? `<section class="ajuste graf"><h3>Días que lo tomas y días que no</h3>
+        <p class="graf-sub">Días con síntomas, desde la primera toma (solo días con algo apuntado).</p>
+        ${filaBarra("Con " + nom, pC, 1, `${pct(pC)} de ${dC.length} días`, "i-med")}${filaBarra("Sin tomarlo", pS, 1, `${pct(pS)} de ${dS.length} días`)}</section>` : "";
+    const ayuda = conA.length ? `<section class="ajuste graf"><h3>Cuando lo tomas con molestias</h3>
+        <p class="graf-sub">${conA.length} ${conA.length === 1 ? "vez" : "veces"} había síntomas en las 4 h antes. Lo comparo con las 6 h después.</p>
+        ${filaBarra("Mejor después", nMejor, conA.length, `${nMejor}`, "i-ok")}${filaBarra("Igual", nIgual, conA.length, `${nIgual}`, "i-estres")}${filaBarra("Peor", nPeor, conA.length, `${nPeor}`, "i-alto")}
+        <p class="ayuda">«Mejor» = en las 6 h siguientes no hubo nada o fue más leve que lo de antes.</p></section>` : "";
+    const salen = sinA.filter(x => x.d).length;
+    const RES = { mejor: ["b-bajo", "Mejor después"], igual: ["i-2", "Igual"], peor: ["i-3", "Peor después"], salen: ["i-1", "Síntomas después"], nada: ["b-bajo", "Bien"] };
+    return `${cabSub(nom, true)}
+      <div class="kpis kpis-3">
+        ${kpi(tomas.length, `${tomas.length === 1 ? "toma" : "tomas"} en tu diario`)}
+        ${kpi(horaH.replace(/^(\d+):/, "$1<small>:</small>"), "tu hora habitual")}
+        ${kpi(`${conA.length}<small>/${tomas.length}</small>`, "con molestias antes", conA.length / tomas.length, "i-alto")}
+      </div>
+      ${ayuda}${comp}
+      ${sinA.length ? `<p class="graf-sub" style="margin:10px 2px">Sin molestias antes: ${sinA.length} ${sinA.length === 1 ? "vez" : "veces"}; ${salen ? `en ${salen} salieron síntomas en las 6 h siguientes.` : "después, nada."}</p>` : ""}
+      <p class="ayuda">Es una pista, no una prueba: muchas cosas influyen. Cualquier cambio en la medicación, háblalo con tu médico.</p>
+      <h2 class="sec">Cada toma<small>${tomas.length}</small></h2>
+      ${veces.slice().reverse().map(x => `<button type="button" class="vez" data-irdia="${claveDia(x.m.t)}">
+          <span class="vez-cab"><b>${esc(fechaLarga(claveDia(x.m.t)))} · ${hora(x.m.t)}</b><span class="badge ${RES[x.res][0]}">${RES[x.res][1]}</span></span>
+          ${(x.m.meds || []).length > 1 ? `<div class="note">Con ${esc(x.m.meds.filter(n => norm(n) !== norm(nom)).join(", "))}</div>` : ""}
+          ${x.antes.length ? `<div class="note">Antes: ${esc(textoSintomas(ss(x.antes)))}</div>` : ""}
+          ${x.desp.length ? `<div class="note">Después: ${esc(textoSintomas(ss(x.desp)))}</div>` : ""}
+          ${x.m.nota ? `<div class="note">${esc(x.m.nota)}</div>` : ""}</button>`).join("")}`;
   }
   function estresHtmlStats(p) {
     const diasAp = p.lista.filter(x => x.apunt);
@@ -2306,11 +2397,11 @@
     ].map(x => x.k === "r" ? x : { ...x, lleva: (e.lleva && e.lleva[x.k + ":" + x.v]) || [] });
   }
   function nuevoBorrador(rt) {
-    const b = { ruta: location.hash, tipo: rt.form, items: [], sint: {}, tras: "1-3", bristol: 0, nota: "", q: "", abiertas: new Set() };
+    const b = { ruta: location.hash, tipo: rt.form, items: [], sint: {}, tras: "1-3", bristol: 0, nota: "", q: "", abiertas: new Set(), meds: [] };
     if (rt.editar) {
       const e = diario[rt.editar];
       Object.assign(b, { id: e.id, t: aLocal(e.t), momento: e.momento || "", lugar: e.lugar || "", nota: e.nota || "", bristol: e.bristol || 0,
-        items: itemsDeEntrada(e), de: e.de, trasOrig: e.tras });
+        items: itemsDeEntrada(e), de: e.de, trasOrig: e.tras, meds: (e.meds || []).slice() });
       if (e.tipo === "sintoma") (e.sintomas || []).forEach(s => b.sint[idSint(s.s)] = s.i);
       if (e.tipo === "comida") {
         const ligado = entradas().find(x => x.de === e.id);
@@ -2452,6 +2543,16 @@
       ${elegidos.map(x => `<div class="intens"><span>${esc(x.n)}</span><div class="seg">${[1, 2, 3].map(i =>
         `<button type="button" data-int="${esc(x.id)}|${i}" aria-pressed="${b.sint[x.id] === i}">${INTENS[i]}</button>`).join("")}</div></div>`).join("")}`;
   }
+  function anadirMed() {
+    const b = borrador, t = $("f-med-txt");
+    const v = t ? t.value.replace(/\s+/g, " ").trim() : "";
+    b.otroMed = false;
+    if (v) {
+      const ya = listaMeds().find(x => norm(x) === norm(v)) || v.charAt(0).toUpperCase() + v.slice(1);
+      if (!b.meds.some(x => norm(x) === norm(ya))) b.meds.push(ya);
+    }
+    render();
+  }
   function anadirSintoma() {
     const b = borrador, t = $("f-sint-txt");
     const v = t ? t.value.replace(/\|/g, " ").replace(/\s+/g, " ").trim().toLowerCase() : "";
@@ -2510,6 +2611,17 @@
         ${nota}</div>`;
     } else if (b.tipo === "sintoma") {
       h += `<div class="campo"><div class="lbl">Qué notas</div>${sintomasHtml()}</div><div class="pliegues">${nota}</div>`;
+    } else if (b.tipo === "medicacion") {
+      const lista = listaMeds();
+      b.meds.forEach(n => { if (!lista.some(x => norm(x) === norm(n))) lista.push(n); });
+      h += `<div class="campo"><div class="lbl">Qué has tomado</div>
+        <div class="chips">${lista.map(n => `<button type="button" class="chip" data-med="${esc(n)}" aria-pressed="${b.meds.some(x => norm(x) === norm(n))}">💊 ${esc(n)}</button>`).join("")}
+          ${b.otroMed ? "" : `<button type="button" class="chip chip-otro" id="f-otro-med">＋ Otra</button>`}</div>
+        ${b.otroMed ? `<div class="p-edit" style="margin-top:8px"><input class="inp" id="f-med-txt" maxlength="40" placeholder="Nombre del medicamento" enterkeyhint="done" aria-label="Otro medicamento">
+          <button type="button" class="btn" id="f-med-ok">Añadir</button></div>` : ""}
+        <p class="ayuda">La hora de arriba es cuándo lo tomaste. La dosis, si quieres, en la nota.</p></div>
+        <div class="pliegues">${pliegue("nota", "📝", "Nota", resumenNota(b),
+          `<textarea id="f-nota" class="inp" placeholder="Dosis, si lo tomaste por algo concreto…">${esc(b.nota)}</textarea>`)}</div>`;
     } else {
       h += `<div class="campo"><div class="lbl">Cómo eran <span class="opc">(escala de Bristol)</span></div><div class="bristol">${BRISTOL.map(x =>
         `<button type="button" class="bri g-${x.g}" data-bristol="${x.n}" aria-pressed="${b.bristol === x.n}"><span class="bri-n">${x.n}</span>
@@ -2536,6 +2648,7 @@
     if (b.tipo === "comida" && !b.items.length) return avisar("Añade al menos una cosa que hayas comido", null);
     if (b.tipo === "sintoma" && !sintomas.length) return avisar("Elige al menos un síntoma", null);
     if (b.tipo === "heces" && !b.bristol) return avisar("Elige cómo eran", null);
+    if (b.tipo === "medicacion" && !b.meds.length) return avisar("Elige qué has tomado", null);
     const id = b.id || nuevoId();
     const e = { id, mod: ahora, tipo: b.tipo, t, nota: b.nota.trim() || undefined };
     if (b.tipo === "comida") {
@@ -2553,6 +2666,7 @@
         diario[sid] = { id: sid, mod: ahora, tipo: "sintoma", t: t + trasPorId[b.tras].h * 36e5, sintomas, de: id, tras: b.tras };
       } else if (b.ligado) diario[b.ligado] = { id: b.ligado, mod: ahora, borrado: true };
     } else if (b.tipo === "sintoma") Object.assign(e, { sintomas, de: b.de, tras: b.trasOrig });
+    else if (b.tipo === "medicacion") e.meds = b.meds.slice();
     else e.bristol = b.bristol;
     diario[id] = JSON.parse(JSON.stringify(e)); // sin campos vacíos
     cambioDiario();
@@ -2703,7 +2817,7 @@
       if (t.dataset.tab === rt.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
 
-    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub || !!rt.item;
+    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub || !!rt.item || !!rt.med;
     $("cab-btns").hidden = !(enDiarioTab(rt) && !rt.form);
     $("cab-hoy").innerHTML = `<small>Hoy</small><b>${new Date().getDate()}</b>`;
     if (state.dia === hoy()) $("cab-hoy").setAttribute("aria-current", "date"); else $("cab-hoy").removeAttribute("aria-current");
@@ -2729,7 +2843,7 @@
         los FODMAP se suman entre comidas y el estrés o el sueño también influyen. Es una pista para hablar con tu dietista.</p>`;
       if (rt.form) {
         if (!borrador || borrador.ruta !== location.hash) borrador = nuevoBorrador(rt);
-        $("sticky-title").textContent = (borrador.id ? "Editar: " : "") + { comida: "Comida", sintoma: "Síntomas", heces: "Heces" }[rt.form];
+        $("sticky-title").textContent = (borrador.id ? "Editar: " : "") + { comida: "Comida", sintoma: "Síntomas", heces: "Heces", medicacion: "Medicación" }[rt.form];
         $("vista").innerHTML = vistaForm();
       } else {
         borrador = null;
@@ -2742,7 +2856,7 @@
       $("subtitulo").textContent = "";
       $("pie").innerHTML = `<p>Coincidir no demuestra que algo sea la causa: los FODMAP se suman entre comidas y el estrés o el sueño también influyen.
         Hacen falta al menos ${MIN_VECES} veces para sacar conclusiones. Es una pista para hablar con tu dietista.</p>`;
-      $("vista").innerHTML = rt.item ? vistaItem(rt.item.k, rt.item.v) : rt.sint ? vistaSintoma(rt.sint) : rt.sub === "claude" ? vistaClaude(rt.modo) : rt.sub === "sienta" ? vistaSienta() : vistaStats();
+      $("vista").innerHTML = rt.med ? vistaMed(rt.med) : rt.item ? vistaItem(rt.item.k, rt.item.v) : rt.sint ? vistaSintoma(rt.sint) : rt.sub === "claude" ? vistaClaude(rt.modo) : rt.sub === "sienta" ? vistaSienta() : vistaStats();
     } else if (ajustes) {
       $("titulo").textContent = "Ajustes";
       $("subtitulo").textContent = nube.clave ? "Se guardan en este dispositivo y en tu GitHub privado." : "Se guardan solo en este dispositivo.";
@@ -2872,6 +2986,7 @@
     if (e.target.id === "f-q" && e.key === "Enter") e.target.blur();
     if (e.target.id === "f-ptxt" && e.key === "Enter") { e.preventDefault(); guardarTextoP(); }
     if (e.target.id === "f-sint-txt" && e.key === "Enter") { e.preventDefault(); anadirSintoma(); }
+    if (e.target.id === "f-med-txt" && e.key === "Enter") { e.preventDefault(); anadirMed(); }
   });
   $("cab-hoy").addEventListener("click", () => { state.dia = hoy(); state.mesAbierto = false; state.estresAbierto = false; state.estresNota = null; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   $("cab-accion").addEventListener("click", () => { state.mesAbierto = !state.mesAbierto; state.mes = state.dia.slice(0, 7); render(); });
@@ -2950,6 +3065,9 @@
     else if (d.int) { const [s, i] = d.int.split("|"); b.sint[s] = Number(i); render(); }
     else if (el.id === "f-otro-sint") { b.otroSint = true; render(); const t = $("f-sint-txt"); if (t) t.focus(); }
     else if (el.id === "f-sint-ok") anadirSintoma();
+    else if (d.med) { const i = b.meds.findIndex(x => norm(x) === norm(d.med)); i >= 0 ? b.meds.splice(i, 1) : b.meds.push(d.med); render(); }
+    else if (el.id === "f-otro-med") { b.otroMed = true; render(); const t = $("f-med-txt"); if (t) t.focus(); }
+    else if (el.id === "f-med-ok") anadirMed();
     else if (d.tras) { b.tras = d.tras; render(); }
     else if (d.bristol) { b.bristol = Number(d.bristol); render(); }
     else if (el.id === "f-voz-abrir") { b.vozAbierta = true; render(); const ta = $("f-voz"); if (ta) ta.focus(); if (SR) dictar(); }
