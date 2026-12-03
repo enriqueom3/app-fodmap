@@ -262,6 +262,12 @@ alimentos** (semáforo verde / amarillo / rojo).
   de cada alimento en la pestaña Alimentos, «Ver informe ›» en cada receta y el
   Diario.
 
+## Tirar hacia abajo para actualizar (2026-12-03)
+
+- Gesto propio (`#ptr`, `refrescar()` en index.html): con la página arriba del todo, tirar hacia abajo más de 72 px y soltar. No se activa en formularios del diario, en el editor de recetas ni con la hoja de estrés abierta.
+- Al soltar: `reg.update()` del service worker (si hay versión nueva, recarga la app) y `sincronizar(true)`, que espera a ajustes, diario, recetas e informes y se salta la espera de 10 min de `traerInforme`.
+- `html,body{overscroll-behavior-y:contain}` evita el refresco propio del navegador cuando se abre en Chrome y no como app.
+
 ## Medicación (2026-12-03)
 
 - Botón «Medicina» (💊) en el Diario → `#/d/medicacion`. Apunte
