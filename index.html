@@ -635,6 +635,10 @@
   .prod-fila .badge{justify-self:start}
   .prod-fila .chev-d{margin-left:auto}
   .foto-mini{flex:none;width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--bg);display:grid;place-items:center}
+  .foto-mini.ico{background:var(--tile)}
+  .foto-mini.ico img{width:46px;height:auto}
+  .prod-ico{width:132px;height:100px;margin:0 auto 14px;border-radius:24px;background:var(--tile);display:grid;place-items:center}
+  .prod-ico img{width:112px;height:auto}
   .fotos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
   .foto-cel{position:relative}
   .foto-g{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--bg);display:block;cursor:zoom-in}
@@ -742,7 +746,7 @@
   };
   // Color de fondo de cada ilustración
   const TONO = { fruta:"#ffe1d6", verdura:"#dcefd5", cereales:"#f6e6c6", "frutos-secos":"#efe2d0",
-    legumbres:"#dce7f7", lacteos:"#fff0bf", proteinas:"#d9eaf3", dulces:"#fbdce2",
+    legumbres:"#dce7f7", lacteos:"#fff0bf", proteinas:"#d9eaf3", dulces:"#fbdce2", postres:"#fbe6d4",
     condimentos:"#e1f0dc", bebidas:"#e9ddd0" };
   const img = c => `img/${c.id}.svg`;
   const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -1409,8 +1413,13 @@
     const deCat = todos.filter(it => !oculto(it.nombre));
     const ocultos = todos.length - deCat.length;
     const aviso = avisoOcultos(ocultos, `${ocultos} alimento${ocultos === 1 ? "" : "s"} oculto${ocultos === 1 ? "" : "s"} porque no te gusta${ocultos === 1 ? "" : "n"} o no te sienta${ocultos === 1 ? "" : "n"} bien.`);
-    if (state.q) return vistaResultados(deCat, false) + aviso;
-    return NIVELES.filter(n => !state.nivel || n === state.nivel).map(n => {
+    const tuyos = Object.entries(productos).filter(([, p]) => catProd(p) === c && (!state.nivel || p.analisis.nivel === state.nivel)
+      && (!state.q || norm(p.nombre || "").includes(norm(state.q))));
+    const secTuyos = tuyos.length ? `<h2 class="sec">📷 Tus productos<small>${tuyos.length}</small></h2>
+      <p class="sec-desc">Los que Claude ha leído de tus fotos.</p>
+      <div class="prod-lista" style="margin-bottom:18px">${tuyos.map(([k, p]) => filaProd(k, p)).join("")}</div>` : "";
+    if (state.q) return secTuyos + vistaResultados(deCat, false) + aviso;
+    return secTuyos + NIVELES.filter(n => !state.nivel || n === state.nivel).map(n => {
       const lista = deCat.filter(it => it.niveles.includes(n));
       if (!lista.length) return "";
       return `<h2 class="sec"><span class="dot d-${n}"></span>${ETIQ[n]}<small>${lista.length}</small></h2>
@@ -2398,6 +2407,23 @@
       ? alimentosDe(e).has(clave.slice(2)) : (e.propios || []).some(x => claveProd("p", x) === clave)));
     return { n: cs.length, k: cs.filter(c => hs.conSint.has(c.id)).length, ult: cs.length ? Math.max(...cs.map(c => c.t)) : 0 };
   }
+  // Icono que dibuja Claude en la revisión (SVG 120×90). Va en <img> como data URL: así no puede ejecutar nada.
+  function iconoProd(p) {
+    const s = p && p.analisis && p.analisis.icono;
+    return typeof s === "string" && /^\s*<svg[\s>]/i.test(s) && s.length < 12000
+      ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.trim()) : "";
+  }
+  const catProd = p => { const c = p && p.analisis && p.analisis.categoria; return c && catPorId[c] ? catPorId[c] : null; };
+  function filaProd(c, p) {
+    const a = p.analisis, f = (p.fotos || [])[0], ico = iconoProd(p), cat = catProd(p);
+    const estado = fotoPendiente(p) ? `<span class="badge">Pendiente de leer</span>`
+      : a ? `<span class="badge b-${["bajo", "poco", "alto"].includes(a.nivel) ? a.nivel : "bajo"}">${ETIQ[a.nivel] || "Leída"}</span>` : "";
+    const arte = ico ? `<span class="foto-mini ico" style="--tile:${cat ? TONO[cat.id] : "var(--bg)"}"><img src="${ico}" alt=""></span>`
+      : f ? `<img class="foto-mini" data-foto="${f.id}" alt="">` : `<span class="foto-mini vacia">📷</span>`;
+    return `<button type="button" class="prod-fila" data-ir="#/producto/${encodeURIComponent(c)}">${arte}
+      <span class="pf-txt"><b>${esc(mayus(p.nombre || c.slice(2)))}</b>${a && a.lleva && a.lleva.length ? `<small class="${llevaAlto(a.lleva) ? "txt-alto" : ""}">${esc(textoLleva(a.lleva))}</small>` : ""}${estado}</span>
+      <span class="chev-d">›</span></button>`;
+  }
   const fotoPendiente = p => (p.fotos || []).some(f => !(p.analisis && (p.analisis.fotos || []).includes(f.id)));
   function vistaProductos() {
     const lista = Object.entries(productos).sort((a, b) => (b[1].mod || 0) - (a[1].mod || 0));
@@ -2417,15 +2443,7 @@
         ${nube.clave ? "" : `<p class="ayuda">Las fotos se guardan en tu GitHub privado: <a href="#/ajustes">conéctalo en Ajustes</a>.</p>`}
       </section>
       ${lista.length ? `<h2 class="sec">Con foto<small>${lista.length}</small></h2>
-        <div class="prod-lista">${lista.map(([c, p]) => {
-          const a = p.analisis, f = (p.fotos || [])[0];
-          const estado = fotoPendiente(p) ? `<span class="badge">Pendiente de leer</span>`
-            : a ? `<span class="badge b-${["bajo", "poco", "alto"].includes(a.nivel) ? a.nivel : "bajo"}">${ETIQ[a.nivel] || "Leída"}</span>` : "";
-          return `<button type="button" class="prod-fila" data-ir="#/producto/${encodeURIComponent(c)}">
-            ${f ? `<img class="foto-mini" data-foto="${f.id}" alt="">` : `<span class="foto-mini vacia">📷</span>`}
-            <span class="pf-txt"><b>${esc(mayus(p.nombre || c.slice(2)))}</b>${a && a.lleva && a.lleva.length ? `<small class="${llevaAlto(a.lleva) ? "txt-alto" : ""}">${esc(textoLleva(a.lleva))}</small>` : ""}${estado}</span>
-            <span class="chev-d">›</span></button>`;
-        }).join("")}</div>` : ""}
+        <div class="prod-lista">${lista.map(([c, p]) => filaProd(c, p)).join("")}</div>` : ""}
       ${sinFoto.length ? `<h2 class="sec">De tu diario, sin foto<small>${sinFoto.length}</small></h2>
         <p class="sec-desc">Lo que has escrito a mano. Toca uno para añadirle la foto.</p>
         <div class="chips-item">${sinFoto.map(([c, x]) => `<button type="button" class="chip" data-ir="#/producto/${encodeURIComponent(c)}">${esc(mayus(x))}</button>`).join("")}</div>` : ""}`;
@@ -2445,7 +2463,10 @@
       </section>` : "";
     const espera = fotos.length && (pend || !a) ? `<div class="aviso"><span>Claude leerá ${fotos.length > 1 && !a ? "las fotos" : "la foto nueva"} en la próxima revisión del lunes. Si no quieres esperar, <a href="#/ajustes">pide la revisión en Ajustes</a>.</span></div>` : "";
     const enLista = clave.startsWith("a:") && items.some(x => x.nombre === clave.slice(2));
+    const ico = iconoProd(p), cat = catProd(p);
     return `${cabSub(mayus(nombre), true)}
+      ${ico ? `<div class="prod-ico" style="--tile:${cat ? TONO[cat.id] : "var(--bg)"}"><img src="${ico}" alt=""></div>` : ""}
+      ${cat ? `<p class="ayuda" style="text-align:center;margin:-6px 0 12px">En <button class="link" data-ir="#/c/${cat.id}">${esc(cat.nombre)}</button></p>` : ""}
       ${analisis}${espera}
       <section class="ajuste">
         <h3>Fotos de la etiqueta</h3>
@@ -2722,7 +2743,8 @@
         ? `<span class="p-edit"><input class="inp" id="f-ptxt" value="${esc(x.v)}" enterkeyhint="done" aria-label="Qué has comido"><button type="button" class="btn" data-pok="${ix}">OK</button></span>`
         : x.k === "p" ? `<button type="button" class="p-nombre" data-peditar="${ix}">${punto}${esc(nombreItem(x))} <span class="p-lapiz">✎</span></button>`
         : `${punto}${esc(nombreItem(x))}`;
-      return `<li style="flex-wrap:wrap">${primero ? `<img src="${img(primero.cat)}" alt="">` : ""}
+      const icoP = x.k === "p" ? iconoProd(productos[claveProd("p", x.v)]) : "";
+      return `<li style="flex-wrap:wrap">${icoP ? `<img src="${icoP}" alt="">` : primero ? `<img src="${img(primero.cat)}" alt="">` : ""}
         <span>${nombre}${sub ? `<small>${esc(sub)}</small>` : ""}
           ${botonLleva(lleva, `data-abrir="l${ix}"`, abierta)}</span>
         <button type="button" class="quitar" data-quitar="${ix}" aria-label="Quitar">×</button>

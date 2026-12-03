@@ -271,6 +271,10 @@ alimentos** (semáforo verde / amarillo / rojo).
 - `api/diario.js` acepta ya los apuntes `medicacion` con `meds` (antes el servidor los descartaba y se quedaban solo en el móvil).
 - «Repetir … anterior» en el formulario de comida no repite dos comidas con lo mismo (compara los nombres normalizados, sin importar orden, mayúsculas ni espacios).
 
+## Icono de cada producto y categoría Dulces (2026-12-03, v37)
+- La revisión de Claude escribe en `analisis` dos campos más: `icono` (SVG 120×90 dibujado en el estilo de img/, del producto, no de la etiqueta) y `categoria` (id de una categoría de alimentos.js). La app pinta el icono como `<img src="data:image/svg+xml,...">` (no ejecuta nada; se ignora si no empieza por `<svg` o pasa de 12 000 caracteres): en «Tus productos», arriba de la ficha, en el diario (lo escrito a mano con producto) y en la sección «📷 Tus productos» dentro de su categoría. Sin icono se ve la foto, como antes.
+- Nueva categoría `postres` «Dulces, galletas y postres» (img/postres.svg) entre Azúcares y Condimentos. No viene de FODCORNER: criterio Monash (trigo según cantidad; miel, siropes, inulina y polioles = alto). Los chocolates pasaron de «Azúcares y edulcorantes» a esta.
+
 ## Tirar hacia abajo para actualizar (2026-12-03)
 
 - Gesto propio (`#ptr`, `refrescar()` en index.html): con la página arriba del todo, tirar hacia abajo más de 72 px y soltar. No se activa en formularios del diario, en el editor de recetas ni con la hoja de estrés abierta.
