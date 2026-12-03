@@ -172,7 +172,7 @@ alimentos** (semáforo verde / amarillo / rojo).
 - **Informe semanal**: la misma rutina analiza la semana anterior y escribe
   `informe.json` (y una copia en `informes/AAAA-MM-DD.json`) en el repo
   PRIVADO; es lo único que escribe allí. `api/informe.js` lo lee y se muestra
-  en la pestaña **Stats** (el Diario solo avisa en una línea si hay uno nuevo). Formato: `{ semana: {desde, hasta}, creado, resumen,
+  en la pestaña **Stats** (el Diario solo avisa en una línea si hay uno nuevo). Formato: `{ semana: {desde, hasta}, creado, resumen, mes: {...}, anio: {...},
   cifras: [{n, v}], patrones: [{titulo, detalle, confianza: baja|media|alta}],
   sugerencias: [texto], aviso }`. Nunca va al repo público.
 
@@ -227,6 +227,40 @@ alimentos** (semáforo verde / amarillo / rojo).
   próximos apuntes. La revisión semanal los clasifica en `datos/sintomas.js`:
   `extra` (síntoma nuevo `{id, n}` que pasa a la lista) y `equivalencias`
   (texto → id fijo o de extra; `""` = revisado, se queda tal cual).
+
+## Diario, Stats y Ajustes, segunda vuelta (2026-12-03)
+
+- **Diario**: arriba a la derecha, botón «Hoy» (número del día; vuelve a hoy) junto
+  al calendario. Semana, mes y botones de apuntar van dentro de un panel blanco
+  (`.panel-dia`); debajo, la fecha con una raya y los apuntes del día. Los
+  síntomas también salen plegados (puntos por intensidad: ocre leve, naranja
+  moderado, terracota fuerte). En una comida abierta, recetas y alimentos son
+  enlaces a su informe.
+- **Dictar**: apagado por defecto; se enciende en Ajustes › Diario
+  (`localStorage fodmap.dictar`). Apagado, no sale ni el botón del Diario ni el
+  «🎤 Dictar» del formulario (la ruta `#/d/voz` sigue funcionando).
+- **Ajustes**: la explicación de lactosa va plegada. Sección «Revisión de
+  Claude»: lo pendiente de clasificar (antes en el Diario) y «Pedir revisión
+  ahora» → `POST /api/peticion` escribe `peticiones/ultima.json` en el repo
+  PRIVADO (máximo una vez cada 20 min); un disparador de GitHub de la rutina
+  (push que toca `peticiones/**`) la lanza. Si el disparador no salta, puede
+  faltar la app de GitHub de Claude en app-fodmap-datos.
+- **Stats**: días sin apuntes, desde el primer apunte y antes de hoy, cuentan
+  como «bien» provisional (punto hueco; no suman en el recuento bien/regular/mal).
+  El informe de Claude va con el período: Semana = campos de arriba de
+  informe.json; Mes = `informe.mes`; Año = `informe.anio` (misma forma, con
+  `desde`/`hasta`); rutas `#/informe/claude`, `/mes`, `/anio`. Secciones
+  plegables (`details.st`, `state.stAbiertas`): Síntomas (personita con zonas
+  cabeza / pecho / estómago / tripa / bajo vientre / todo el cuerpo en verde,
+  amarillo o rojo, y debajo la lista), Qué te sienta, Lo que más comes,
+  Deposiciones, Estrés. En un síntoma, «Cuánto tarda en aparecer» (horas desde
+  la comida por tramos) sustituye a la hora del día.
+- **Informe de cada alimento o receta**: `#/informe/a/<nombre>` y
+  `#/informe/r/<id>` (`vistaItem`): veces, con síntomas después, horas hasta los
+  síntomas, veredicto, qué síntomas salen, con qué se suele comer y cada vez. Se
+  abre desde Qué te sienta, Lo que más comes, el detalle de un síntoma, el nombre
+  de cada alimento en la pestaña Alimentos, «Ver informe ›» en cada receta y el
+  Diario.
 
 ## Notion: página «FODMAP APP» (2026-12-02)
 
