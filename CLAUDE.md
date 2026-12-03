@@ -262,6 +262,15 @@ alimentos** (semáforo verde / amarillo / rojo).
   de cada alimento en la pestaña Alimentos, «Ver informe ›» en cada receta y el
   Diario.
 
+## Fotos de la etiqueta de los productos (2026-12-03)
+
+- Alimentos → «Tus productos» (`#/productos`) y la ficha de cada uno (`#/producto/<clave>`); también se llega desde el informe de un alimento («📷 Foto de la etiqueta»). Clave: `a:<nombre de alimentos.js>` o `p:<texto normalizado con norm()>`.
+- `api/productos.js` guarda la foto en `fotos/<id>.jpg` del repo PRIVADO y la lista en `productos.json` (`{ productos: { clave: { nombre, fotos: [{ id, subida }], mod, analisis? } } }`); GET `?foto=<id>` devuelve la imagen en base64; DELETE quita una foto. Máximo 6 por producto. La app reduce la foto a 1600 px en JPEG antes de subirla. Sin conexión no se puede subir.
+- El `analisis` (`ingredientes`, `lleva`, `altos`, `nivel`, `resumen`, `fecha`, `fotos` ya leídas) lo escribe la revisión de Claude (Parte A0 del prompt). La app lo enseña y usa `analisis.lleva` en los análisis (`llevaFoto` en `historial()` y como valor por defecto en `llevaRecordado`) cuando ese día no se marcó a mano qué lleva.
+- Notion: columna «Etiqueta (foto)» en la base Alimentos.
+- `api/diario.js` acepta ya los apuntes `medicacion` con `meds` (antes el servidor los descartaba y se quedaban solo en el móvil).
+- «Repetir … anterior» en el formulario de comida no repite dos comidas con lo mismo (compara los nombres normalizados, sin importar orden, mayúsculas ni espacios).
+
 ## Tirar hacia abajo para actualizar (2026-12-03)
 
 - Gesto propio (`#ptr`, `refrescar()` en index.html): con la página arriba del todo, tirar hacia abajo más de 72 px y soltar. No se activa en formularios del diario, en el editor de recetas ni con la hoja de estrés abierta.

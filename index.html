@@ -621,6 +621,32 @@
   /* v33: medicación */
   :root{--med:#5f7f9e}
   html,body{overscroll-behavior-y:contain}
+  .prod-entrada{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);
+    border-radius:var(--radius);background:var(--card);box-shadow:var(--sh);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .prod-entrada .pe-ico{font-size:1.5rem}
+  .prod-entrada small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+  .prod-entrada .chev-d{margin-left:auto}
+  .prod-add{display:grid;gap:10px}
+  .prod-add input{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+  .prod-lista{display:grid;gap:8px}
+  .prod-fila{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .prod-fila .pf-txt{display:grid;gap:3px;min-width:0}
+  .prod-fila .pf-txt small{font-size:.8rem;color:var(--muted)}
+  .prod-fila .badge{justify-self:start}
+  .prod-fila .chev-d{margin-left:auto}
+  .foto-mini{flex:none;width:52px;height:52px;border-radius:12px;object-fit:cover;background:var(--bg);display:grid;place-items:center}
+  .fotos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+  .foto-cel{position:relative}
+  .foto-g{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--bg);display:block;cursor:zoom-in}
+  .foto-x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.1rem;line-height:1;cursor:pointer}
+  .plegable-simple summary{cursor:pointer;font-weight:600;font-size:.92rem;padding:4px 0}
+  .ing-foto{margin:8px 0 0;padding-left:18px;font-size:.9rem;line-height:1.45}
+  .prod-an p{margin:8px 0}
+  #vista .ing-foto{list-style:disc}
+  #vista .ing-foto li{display:list-item;list-style:disc;background:none;border:0;box-shadow:none;padding:3px 0;margin:0;min-height:0;border-radius:0;grid-template-columns:none}
+  .visor{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .visor img{max-width:100%;max-height:100%;object-fit:contain}
+  .visor button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:1.4rem}
   #ptr{position:fixed;left:50%;top:env(safe-area-inset-top);z-index:20;width:40px;height:40px;border-radius:50%;
     background:var(--card);color:var(--muted);box-shadow:var(--sh);display:grid;place-items:center;
     transform:translate(-50%,-48px);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease,color .15s}
@@ -873,7 +899,7 @@
     } catch { nube.error = textoError(0); }
     nube.trabajando = false;
     pintarSiAjustes();
-    await Promise.all([sincronizarDiario(), mis.sincronizar(), traerInforme(forzar)]);
+    await Promise.all([sincronizarDiario(), mis.sincronizar(), traerInforme(forzar), traerProductos()]);
   }
   // Informe semanal (lo escribe la rutina de Claude cada lunes en el repo privado)
   const K_INF = "fodmap.informe";
@@ -886,6 +912,23 @@
       if (r.status !== 200) return;
       const nuevo = r.data ? JSON.stringify(r.data) : null;
       if (nuevo !== ls.get(K_INF)) { ls.set(K_INF, nuevo); repintar(); }
+    } catch {}
+  }
+  // Productos con foto de la etiqueta (productos.json del repo privado; Claude escribe el análisis)
+  const K_PROD = "fodmap.productos";
+  let productos = {};
+  try { productos = (JSON.parse(ls.get(K_PROD) || "null") || {}).productos || {}; } catch { productos = {}; }
+  function ponerProductos(data) {
+    const nuevo = JSON.stringify(data || { productos: {} });
+    if (nuevo === ls.get(K_PROD)) return false;
+    ls.set(K_PROD, nuevo); productos = (data && data.productos) || {}; cacheHist = null;
+    return true;
+  }
+  async function traerProductos() {
+    if (!nube.clave || !navigator.onLine) return;
+    try {
+      const r = await llamarApi("GET", null, nube.clave, "productos");
+      if (r.status === 200 && ponerProductos(r.data)) repintar();
     } catch {}
   }
   const leerInforme = () => { try { return JSON.parse(ls.get(K_INF) || "null"); } catch { return null; } };
@@ -1074,6 +1117,8 @@
     if ((m = h.match(/^#\/informe\/claude(?:\/(mes|anio))?/))) return { tab: "informe", sub: "claude", modo: m[1] || "semana" };
     if (h.startsWith("#/informe/sienta")) return { tab: "informe", sub: "sienta" };
     if (h.startsWith("#/informe")) return { tab: "informe" };
+    if (h.startsWith("#/productos")) return { tab: "alimentos", prods: true };
+    if ((m = h.match(/^#\/producto\/(.+)/))) return { tab: "alimentos", prod: normClave(decodeURIComponent(m[1])) };
     if (h.startsWith("#/alimentos")) return { tab: "alimentos" };
     if (h.startsWith("#/recetas")) return { tab: "recetas" };
     if (h.startsWith("#/ajustes") || h.startsWith("#/ocultos")) return { tab: "ajustes" };
@@ -1133,8 +1178,13 @@
   function llevaRecordado(clave) {
     let mejor = null;
     for (const e of Object.values(diario)) if (!e.borrado && e.lleva && e.lleva[clave] && (!mejor || e.t > mejor.t)) mejor = e;
-    return mejor ? mejor.lleva[clave].slice() : [];
+    return mejor ? mejor.lleva[clave].slice() : llevaFoto(clave).slice();
   }
+  // Clave de producto: "a:<nombre de la lista>" o "p:<texto normalizado>"
+  const claveProd = (k, v) => k === "a" ? "a:" + v : "p:" + norm(String(v).trim());
+  const normClave = c => c.startsWith("p:") ? claveProd("p", c.slice(2)) : c;
+  // Lo que Claude leyó en la foto de la etiqueta
+  const llevaFoto = clave => { const p = productos[normClave(clave)]; return (p && p.analisis && Array.isArray(p.analisis.lleva)) ? p.analisis.lleva.filter(l => llevaPorId[l]) : []; };
   const LUGARES = [{ id: "casa", n: "🏠 En casa" }, { id: "fuera", n: "🍴 Fuera / restaurante" }];
   const lugarTexto = { casa: "En casa", fuera: "Fuera" };
   // Hora aproximada de cada momento (el picoteo no tiene: se queda la hora de ahora)
@@ -1220,6 +1270,9 @@
       (c.recetas || []).filter(id => recPorId[id]).forEach(id => set.add("r:" + id));
       if (c.lugar) set.add("l:" + c.lugar);
       Object.values(c.lleva || {}).forEach(ls => ls.forEach(l => set.add("x:" + l)));
+      // Lo que lleva según la foto de su etiqueta, si ese día no se marcó a mano
+      (c.alimentos || []).forEach(n => { if (!(c.lleva && c.lleva["a:" + n])) llevaFoto("a:" + n).forEach(l => set.add("x:" + l)); });
+      (c.propios || []).forEach(n => { if (!(c.lleva && c.lleva["p:" + n])) llevaFoto("p:" + n).forEach(l => set.add("x:" + l)); });
       for (const id of c.recetas || []) (recPorId[id] ? recPorId[id].ingredientes : []).forEach(i => (i.lleva || []).forEach(l => set.add("x:" + l)));
       sumar(al, "", mal); // total de comidas (para comparar «con» y «sin» cada alimento)
       for (const id of c.recetas || []) if (recPorId[id]) sumar(re, id, mal);
@@ -1317,7 +1370,10 @@
   }
 
   function vistaCategorias() {
-    return `<div class="grid">${D.categorias.map(c => {
+    const nP = Object.keys(productos).length;
+    return `<button type="button" class="prod-entrada" data-ir="#/productos"><span class="pe-ico">📷</span>
+      <span><b>Tus productos</b><small>${nP ? `${nP} con foto de sus ingredientes` : "Haz una foto de los ingredientes y Claude la lee"}</small></span><span class="chev-d">›</span></button>
+      <div class="grid">${D.categorias.map(c => {
       const n = NIVELES.map(k => c[k].length), total = n[0] + n[1] + n[2];
       return `<button class="tile" data-ir="#/c/${c.id}" style="--tile:${TONO[c.id]}">
         <div class="art"><img src="${img(c)}" alt=""></div>
@@ -2325,13 +2381,173 @@
         ${x.e.nota ? `<div class="note">${esc(x.e.nota.length > 140 ? x.e.nota.slice(0, 138) + "…" : x.e.nota)}</div>` : ""}</button>`).join("")}`;
   }
   // ---------- Informe de un alimento (k = "a") o de una receta (k = "r") ----------
+  // ---------- Tus productos: foto de los ingredientes ----------
+  const fotoCache = new Map();
+  let fotoDestino = null, subiendoFoto = null;
+  function nombreProd(clave) {
+    const p = productos[clave];
+    if (p && p.nombre) return p.nombre;
+    if (clave.startsWith("a:")) return clave.slice(2);
+    for (const e of entradas()) for (const x of e.propios || []) if (claveProd("p", x) === clave) return x.trim();
+    return clave.slice(2);
+  }
+  // Veces que lo has comido (y cuántas con síntomas)
+  function usoProd(clave) {
+    const hs = historial();
+    const cs = entradas().filter(e => e.tipo === "comida" && (clave.startsWith("a:")
+      ? alimentosDe(e).has(clave.slice(2)) : (e.propios || []).some(x => claveProd("p", x) === clave)));
+    return { n: cs.length, k: cs.filter(c => hs.conSint.has(c.id)).length, ult: cs.length ? Math.max(...cs.map(c => c.t)) : 0 };
+  }
+  const fotoPendiente = p => (p.fotos || []).some(f => !(p.analisis && (p.analisis.fotos || []).includes(f.id)));
+  function vistaProductos() {
+    const lista = Object.entries(productos).sort((a, b) => (b[1].mod || 0) - (a[1].mod || 0));
+    // Lo escrito a mano en el diario que aún no tiene foto (lo más reciente primero)
+    const vistos = new Map();
+    entradas().filter(e => e.tipo === "comida").sort((a, b) => b.t - a.t).forEach(e => (e.propios || []).forEach(x => {
+      const c = claveProd("p", x); if (!productos[c] && !vistos.has(c)) vistos.set(c, x.trim()); }));
+    const sinFoto = [...vistos.entries()].slice(0, 12);
+    const sugerencias = [...new Set([...vistos.values()])].slice(0, 40);
+    return `${cabSub("Tus productos", true)}
+      <p class="sec-desc">Haz una foto de la lista de ingredientes (galletas, salsas, fiambre…). En la revisión, Claude la lee, te dice qué lleva y lo tiene en cuenta en tus informes.</p>
+      <section class="ajuste prod-add">
+        <label for="prod-nombre"><b>Nuevo producto</b></label>
+        <input id="prod-nombre" type="text" list="prod-sug" placeholder="Nombre, p. ej. galletas Digestive" autocomplete="off" maxlength="120">
+        <datalist id="prod-sug">${sugerencias.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+        <button type="button" class="btn" id="prod-nuevo" style="width:100%" ${subiendoFoto ? "disabled" : ""}>${subiendoFoto ? "Subiendo foto…" : "📷 Hacer o elegir foto"}</button>
+        ${nube.clave ? "" : `<p class="ayuda">Las fotos se guardan en tu GitHub privado: <a href="#/ajustes">conéctalo en Ajustes</a>.</p>`}
+      </section>
+      ${lista.length ? `<h2 class="sec">Con foto<small>${lista.length}</small></h2>
+        <div class="prod-lista">${lista.map(([c, p]) => {
+          const a = p.analisis, f = (p.fotos || [])[0];
+          const estado = fotoPendiente(p) ? `<span class="badge">Pendiente de leer</span>`
+            : a ? `<span class="badge b-${["bajo", "poco", "alto"].includes(a.nivel) ? a.nivel : "bajo"}">${ETIQ[a.nivel] || "Leída"}</span>` : "";
+          return `<button type="button" class="prod-fila" data-ir="#/producto/${encodeURIComponent(c)}">
+            ${f ? `<img class="foto-mini" data-foto="${f.id}" alt="">` : `<span class="foto-mini vacia">📷</span>`}
+            <span class="pf-txt"><b>${esc(mayus(p.nombre || c.slice(2)))}</b>${a && a.lleva && a.lleva.length ? `<small class="${llevaAlto(a.lleva) ? "txt-alto" : ""}">${esc(textoLleva(a.lleva))}</small>` : ""}${estado}</span>
+            <span class="chev-d">›</span></button>`;
+        }).join("")}</div>` : ""}
+      ${sinFoto.length ? `<h2 class="sec">De tu diario, sin foto<small>${sinFoto.length}</small></h2>
+        <p class="sec-desc">Lo que has escrito a mano. Toca uno para añadirle la foto.</p>
+        <div class="chips-item">${sinFoto.map(([c, x]) => `<button type="button" class="chip" data-ir="#/producto/${encodeURIComponent(c)}">${esc(mayus(x))}</button>`).join("")}</div>` : ""}`;
+  }
+  function vistaProducto(clave) {
+    const p = productos[clave] || { fotos: [] }, a = p.analisis, nombre = nombreProd(clave), u = usoProd(clave);
+    const fotos = p.fotos || [], pend = fotoPendiente(p);
+    const nivel = a && ["bajo", "poco", "alto"].includes(a.nivel) ? a.nivel : "";
+    const altos = new Set(((a && a.altos) || []).map(x => norm(x)));
+    const analisis = a ? `<section class="ajuste prod-an">
+        <h3>Lo que ha leído Claude</h3>
+        ${nivel ? `<div class="item-cab"><span class="badge b-${nivel}">${ETIQ[nivel]}</span>${a.lleva && a.lleva.length ? `<span class="${llevaAlto(a.lleva) ? "txt-alto" : ""}" style="font-size:.85rem">${esc(textoLleva(a.lleva))}</span>` : ""}</div>` : ""}
+        ${a.resumen ? `<p>${esc(a.resumen)}</p>` : ""}
+        ${a.ingredientes && a.ingredientes.length ? `<details class="plegable-simple"${a.ingredientes.length <= 8 ? " open" : ""}><summary>Ingredientes (${a.ingredientes.length})</summary>
+          <ul class="ing-foto">${a.ingredientes.map(x => `<li${altos.has(norm(x)) ? ' class="txt-alto"' : ""}>${esc(x)}${altos.has(norm(x)) ? " · alto en FODMAP" : ""}</li>`).join("")}</ul></details>` : ""}
+        ${a.fecha ? `<p class="ayuda">Leído: ${esc(fechaLarga(String(a.fecha).slice(0, 10)).replace(/^./, m => m.toLowerCase()))}. Es orientativo: la etiqueta manda.</p>` : ""}
+      </section>` : "";
+    const espera = fotos.length && (pend || !a) ? `<div class="aviso"><span>Claude leerá ${fotos.length > 1 && !a ? "las fotos" : "la foto nueva"} en la próxima revisión del lunes. Si no quieres esperar, <a href="#/ajustes">pide la revisión en Ajustes</a>.</span></div>` : "";
+    const enLista = clave.startsWith("a:") && items.some(x => x.nombre === clave.slice(2));
+    return `${cabSub(mayus(nombre), true)}
+      ${analisis}${espera}
+      <section class="ajuste">
+        <h3>Fotos de la etiqueta</h3>
+        ${fotos.length ? `<div class="fotos-grid">${fotos.map(f => `<div class="foto-cel"><img class="foto-g" data-foto="${f.id}" data-verfoto="${f.id}" alt="" aria-label="Foto de ${esc(nombre)}">
+          <button type="button" class="foto-x" data-borrafoto="${f.id}" aria-label="Quitar esta foto">×</button></div>`).join("")}</div>`
+          : `<p class="ayuda">Aún no tiene foto. Haz una de la lista de ingredientes, que se lea bien.</p>`}
+        <button type="button" class="btn${fotos.length ? " sec" : ""}" data-fotoprod="${esc(clave)}" style="width:100%" ${subiendoFoto || fotos.length >= 6 ? "disabled" : ""}>${subiendoFoto ? "Subiendo foto…" : fotos.length >= 6 ? "Máximo 6 fotos" : fotos.length ? "＋ Otra foto" : "📷 Hacer o elegir foto"}</button>
+      </section>
+      <section class="ajuste">
+        <h3>En tu diario</h3>
+        <p>${u.n ? `Lo has apuntado ${u.n} ${u.n === 1 ? "vez" : "veces"}${u.k ? `, ${u.k} con síntomas después` : ""}. Última: ${esc(fechaLarga(claveDia(u.ult)).replace(/^./, m => m.toLowerCase()))}.` : "Aún no lo has apuntado."}</p>
+        ${enLista ? `<button class="link" data-ir="${irItem("a", clave.slice(2))}">Ver cómo te sienta ›</button>` : ""}
+      </section>`;
+  }
+  // Pinta las fotos (se piden al repo privado la primera vez y se guardan en memoria)
+  function cargarFotos() {
+    document.querySelectorAll("img[data-foto]").forEach(async im => {
+      const id = im.dataset.foto;
+      if (fotoCache.has(id)) { im.src = fotoCache.get(id); return; }
+      if (!nube.clave || !navigator.onLine) return;
+      try {
+        const r = await llamarApi("GET", null, nube.clave, "productos?foto=" + encodeURIComponent(id));
+        if (r.status === 200 && r.data) { const url = "data:image/jpeg;base64," + r.data; fotoCache.set(id, url); document.querySelectorAll(`img[data-foto="${id}"]`).forEach(x => x.src = url); }
+      } catch {}
+    });
+  }
+  // Reduce la foto (lado largo 1600 px, JPEG) para que suba rápido y se siga leyendo bien
+  async function comprimirFoto(file) {
+    let src = null;
+    try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch {}
+    if (!src) src = await new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = URL.createObjectURL(file); });
+    const f = Math.min(1, 1600 / Math.max(src.width, src.height));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(src.width * f); cv.height = Math.round(src.height * f);
+    cv.getContext("2d").drawImage(src, 0, 0, cv.width, cv.height);
+    let url = "";
+    for (const q of [0.82, 0.7, 0.58]) { url = cv.toDataURL("image/jpeg", q); if (url.length < 1.4e6) break; }
+    return url;
+  }
+  const entradaFoto = document.createElement("input");
+  entradaFoto.type = "file"; entradaFoto.accept = "image/*"; entradaFoto.hidden = true;
+  document.body.appendChild(entradaFoto);
+  function pedirFoto(clave, nombre) {
+    if (!nube.clave) { avisar("Conecta la app a GitHub en Ajustes para guardar fotos", null); return; }
+    if (!navigator.onLine) { avisar("Sin conexión: la foto necesita internet", null); return; }
+    fotoDestino = { clave, nombre };
+    entradaFoto.value = ""; entradaFoto.click();
+  }
+  entradaFoto.addEventListener("change", async () => {
+    const file = entradaFoto.files && entradaFoto.files[0], dest = fotoDestino;
+    if (!file || !dest) return;
+    subiendoFoto = dest.clave; render();
+    try {
+      const url = await comprimirFoto(file);
+      fotoCache.set("_ultima", url);
+      const r = await llamarApi("POST", { clave: dest.clave, nombre: dest.nombre, imagen: url.split(",")[1] }, nube.clave, "productos");
+      if (r.status === 200 && r.data) {
+        ponerProductos(r.data);
+        const p = r.data.productos[dest.clave], f = p && p.fotos[p.fotos.length - 1];
+        if (f) fotoCache.set(f.id, url);
+        avisar("Foto guardada. Claude la leerá en la revisión", null);
+        subiendoFoto = null;
+        if (location.hash !== "#/producto/" + encodeURIComponent(dest.clave)) { location.hash = "#/producto/" + encodeURIComponent(dest.clave); return; }
+      } else avisar(r.error || textoError(r.status), null);
+    } catch { avisar("No se pudo subir la foto. Inténtalo otra vez", null); }
+    subiendoFoto = null; render();
+  });
+  async function borrarFoto(clave, id) {
+    if (!confirm("¿Quitar esta foto?")) return;
+    const r = await llamarApi("DELETE", { clave, foto: id }, nube.clave, "productos").catch(() => ({ status: 0 }));
+    if (r.status === 200 && r.data) { ponerProductos(r.data); fotoCache.delete(id); render(); avisar("Foto quitada", null); }
+    else avisar(r.error || textoError(r.status), null);
+  }
+  function verFoto(id) {
+    const url = fotoCache.get(id); if (!url) return;
+    const v = document.createElement("div");
+    v.className = "visor"; v.innerHTML = `<img src="${url}" alt=""><button type="button" aria-label="Cerrar">×</button>`;
+    v.addEventListener("click", () => v.remove());
+    document.body.appendChild(v);
+  }
+  $("vista").addEventListener("click", e => {
+    const el = e.target.closest("[data-fotoprod],[data-borrafoto],[data-verfoto],#prod-nuevo");
+    if (!el) return;
+    const rt = ruta();
+    if (el.id === "prod-nuevo") {
+      const txt = ($("prod-nombre").value || "").trim();
+      if (!txt) { avisar("Escribe primero el nombre del producto", null); $("prod-nombre").focus(); return; }
+      const k = norm(txt), clave = porNombre.has(k) ? "a:" + porNombre.get(k) : claveProd("p", txt);
+      pedirFoto(clave, txt);
+    } else if (el.dataset.fotoprod) pedirFoto(el.dataset.fotoprod, nombreProd(el.dataset.fotoprod));
+    else if (el.dataset.borrafoto && rt.prod) borrarFoto(rt.prod, el.dataset.borrafoto);
+    else if (el.dataset.verfoto) verFoto(el.dataset.verfoto);
+  });
+
   function vistaItem(k, v) {
     const esR = k === "r", r = esR ? recPorId[v] : null;
     const nombre = esR ? (r ? r.nombre : v) : mayus(corto(v));
     const it = esR ? null : items.find(x => x.nombre === v);
     const cab = esR
       ? (r ? `<div class="item-cab"><button class="link" data-ir="#/r/${r.id}">Ver la receta ›</button></div>` : "")
-      : it ? `<div class="item-cab">${NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("")}${badgeLac(it.nombre)}</div>` : "";
+      : it ? `<div class="item-cab">${NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("")}${badgeLac(it.nombre)}
+        <button class="link" data-ir="#/producto/${encodeURIComponent("a:" + v)}">📷 ${productos["a:" + v] ? "Su etiqueta" : "Foto de la etiqueta"} ›</button></div>` : "";
     const hs = historial();
     const es = entradas().slice().sort((a, b) => a.t - b.t);
     const ingR = esR && r ? new Set(r.ingredientes.filter(i => i.a).map(i => i.a)) : new Set();
@@ -2443,7 +2659,9 @@
     const vistas = new Set(), ultimas = [];
     for (const e of comidas) {
       if (e.id === borrador.id) continue;
-      const firma = JSON.stringify([e.recetas, e.alimentos, e.propios, e.sin]);
+      // Dos comidas son «la misma» si llevan lo mismo, aunque se apuntara en otro orden o con otras mayúsculas
+      const firma = itemsDeEntrada(e).map(nombreItem).map(n => norm(String(n).replace(/\s+/g, " ").trim())).sort().join("|");
+      if (!firma) continue;
       if (vistas.has(firma)) continue;
       vistas.add(firma); ultimas.push(e);
       if (ultimas.length === 3) break;
@@ -2824,7 +3042,7 @@
       if (t.dataset.tab === rt.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
 
-    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub || !!rt.item || !!rt.med;
+    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub || !!rt.item || !!rt.med || !!rt.prods || !!rt.prod;
     $("cab-btns").hidden = !(enDiarioTab(rt) && !rt.form);
     $("cab-hoy").innerHTML = `<small>Hoy</small><b>${new Date().getDate()}</b>`;
     if (state.dia === hoy()) $("cab-hoy").setAttribute("aria-current", "date"); else $("cab-hoy").removeAttribute("aria-current");
@@ -2838,7 +3056,7 @@
     $("sticky-title").hidden = !rt.rec && !rt.form && !rt.editor;
     if (rt.editor) $("cabecera-det").hidden = true;
     $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
-    document.querySelector(".sticky").hidden = ajustes || rt.tab === "informe" || (enDiario && !rt.form);
+    document.querySelector(".sticky").hidden = ajustes || rt.tab === "informe" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod;
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
     if (!rt.form && escuchando) escuchando.stop();
     if (!enDiario || rt.form) { state.estresAbierto = false; state.estresNota = null; }
@@ -2878,7 +3096,10 @@
         <span class="dot d-alto"></span>Alto: mejor evitar en la fase de eliminación.</p>
         <p>Lista orientativa: la ración manda. No sustituye el consejo de un médico o dietista.
         Datos: <a href="${D.fuente.url}" target="_blank" rel="noopener">${esc(D.fuente.nombre)}</a>.</p>`;
-      if (rt.cat) {
+      if (rt.prods || rt.prod) {
+        $("vista").innerHTML = rt.prod ? vistaProducto(rt.prod) : vistaProductos();
+        cargarFotos();
+      } else if (rt.cat) {
         $("det-art").style.setProperty("--tile", TONO[rt.cat.id]);
         $("det-art").innerHTML = `<img src="${img(rt.cat)}" alt="">`;
         $("det-nombre").textContent = rt.cat.nombre;

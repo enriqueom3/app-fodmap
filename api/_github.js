@@ -67,3 +67,44 @@ export async function escribir({ url, token }, data, sha, mensaje, bonito = true
 export function cuerpo(req) {
   return typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body;
 }
+
+// Otro archivo del mismo repo privado (p. ej. una foto)
+export function otraRuta(gh, ruta) {
+  return { ...gh, url: gh.url.replace(/\/contents\/.*$/, "/contents/" + ruta) };
+}
+
+// Lee un archivo tal cual, en base64 (para las fotos). Devuelve { b64, sha } o null si no existe.
+export async function leerBase64({ url, token }) {
+  const r = await fetch(url, { headers: cabecerasGitHub(token) });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("GitHub GET " + r.status);
+  const j = await r.json();
+  let b64 = j.content;
+  if (!b64 && j.git_url) {
+    const b = await fetch(j.git_url, { headers: cabecerasGitHub(token) });
+    if (!b.ok) throw new Error("GitHub blob " + b.status);
+    b64 = (await b.json()).content;
+  }
+  return { b64: String(b64 || "").replace(/\s/g, ""), sha: j.sha };
+}
+
+// Escribe un archivo que ya viene en base64 (fotos). Devuelve true/false como escribir().
+export async function escribirBase64({ url, token }, b64, sha, mensaje) {
+  const r = await fetch(url, {
+    method: "PUT",
+    headers: { ...cabecerasGitHub(token), "Content-Type": "application/json" },
+    body: JSON.stringify({ message: mensaje, content: b64, ...(sha ? { sha } : {}) }),
+  });
+  if (r.ok) return true;
+  if (r.status === 409 || r.status === 422) return false;
+  throw new Error("GitHub PUT " + r.status);
+}
+
+export async function borrarArchivo({ url, token }, sha, mensaje) {
+  const r = await fetch(url, {
+    method: "DELETE",
+    headers: { ...cabecerasGitHub(token), "Content-Type": "application/json" },
+    body: JSON.stringify({ message: mensaje, sha }),
+  });
+  return r.ok || r.status === 404;
+}
