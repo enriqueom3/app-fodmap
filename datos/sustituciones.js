@@ -148,6 +148,7 @@ window.SUSTITUCIONES = {
     "batido-fresa": { p: ["Bebida de almendra", "Fresa"] },
     // De tu diario
     "tortitas-maiz-pavo": { f: ["Copos de maíz (sin malta de cebada) y tortitas de maíz"], p: ["Pavo"] },
+    "pollo-plancha-patata-asada": { f: ["Patatas"], p: ["Pollo"] },
     "bizcocho-maiz": { f: ["Harina de maíz", "Huevos"] },
     "natillas": { f: ["Huevos"], p: ["Productos sin lactosa (p. ej. leche, yogur, quark)"] },
     "yogur-coco-frutos-rojos": { p: ["Yogur de coco"] },

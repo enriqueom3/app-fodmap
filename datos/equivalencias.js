@@ -71,4 +71,12 @@ window.EQUIVALENCIAS = {
   // Revisión semanal 2026-12-03: composición habitual (ingredientes básicos ya clasificados en la lista)
   "pollo plancha con oregano": ["Pollo", "Todas las hierbas aromáticas (frescas y secas)"],
   "estofado de carne patatas y zanahoria": ["Ternera", "Patatas", "Zanahorias", "Todos los aceites vegetales"],
+  // Revisión semanal 2026-12-04: composición habitual (ingredientes ya clasificados en la lista; producto con foto leída de la etiqueta)
+  "pechuga pollo plnacha con oregano": ["Pollo", "Todas las hierbas aromáticas (frescas y secas)"],
+  "pollo plancha oregano": ["Pollo", "Todas las hierbas aromáticas (frescas y secas)"],
+  "huevo duro": "Huevos",
+  "sopa de fideos judias pollo y zanahorias": ["Pasta de trigo", "Judías verdes", "Pollo", "Zanahorias"],
+  "croquetas sin gluten de cocido light": ["Ternera", "Harina de maíz", "Leche", "Cebolla", "Todos los aceites vegetales"],
+  "galleta maria sin gluten gullon": ["Harina de maíz", "Todos los aceites vegetales", "Azúcar blanco, moreno y de caña", "Harina de arroz", "Harina de soja"],
+  "galletas maria gullon sin gluten": ["Harina de maíz", "Todos los aceites vegetales", "Azúcar blanco, moreno y de caña", "Harina de arroz", "Harina de soja"],
 };

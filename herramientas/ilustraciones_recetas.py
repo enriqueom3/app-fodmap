@@ -247,6 +247,7 @@ def chocolate_bano(x, y, s=1):
 # ---------- Recetas ----------
 RECETAS = {
     "filete-ternera-patata": plato() + patatas_gajos([(82, 58, -10), (90, 66, 20), (76, 68, 5), (86, 50, 40)]) + filete_ternera(48, 62, 1.1) + romero(30, 70, -60),
+    "pollo-plancha-patata-asada": plato() + patatas_gajos([(82, 58, -10), (90, 66, 20), (76, 68, 5)]) + pechuga(46, 62, 1.05) + huevo_cocido(88, 52, 1) + hoja(30, 58, -30, "#3f9a52"),
     "pollo-plancha-arroz": plato() + arroz(80, 60, 20, 10) + pechuga(46, 62, 1.05) + hoja(84, 52, 30, "#3f9a52") + hoja(76, 54, -40, "#4aa35e") + limon(28, 58, -30),
     "salmon-horno-patatas": fuente_horno() + '<rect x="20" y="36" width="80" height="34" rx="8" fill="#f2ead8"/>' + patatas_rodajas([(32, 52), (44, 60), (34, 64)])
         + judias([(76, 44, 92, 50), (74, 52, 90, 58), (78, 60, 94, 64)]) + salmon(58, 50, 1) + limon(62, 40, 0) + hoja(48, 44, 20, "#5d8f3c", 1.6, 4),

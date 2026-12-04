@@ -48,6 +48,24 @@
       ],
       consejos: "Una ración es una porción normal (1/8 del bizcocho). Es sin trigo; si eres celíaco, mira que la levadura y la harina de maíz digan «sin gluten».",
       adaptada: "Versión típica de bizcocho de maíz montada con alimentos de la lista. Si tu receta lleva otra cosa (harina de trigo, yogur, mantequilla…), dilo y se ajusta."
+    },
+    {
+      id: "pollo-plancha-patata-asada", tipo: "plato", nombre: "Pollo a la plancha con patata asada",
+      raciones: 1, tiempo: "35 min",
+      ingredientes: [
+        { t: "Pechuga de pollo, 150 g", a: "Pollo" },
+        { t: "Patata mediana, 1", a: "Patatas" },
+        { t: "Orégano, una pizca", a: "Todas las hierbas aromáticas (frescas y secas)" },
+        { t: "Aceite de oliva, 1 cucharada", a: ACEITE },
+        { t: "Huevo duro (opcional), 1", a: "Huevos" }
+      ],
+      pasos: [
+        "Precalienta el horno a 200 °C. Lava la patata, pínchala con un tenedor y hornéala 30-40 minutos hasta que esté blanda.",
+        "Salpimienta la pechuga y espolvorea el orégano.",
+        "Caliéntala en una plancha con un poco de aceite, 4-5 minutos por lado, hasta que esté hecha por dentro.",
+        "Sirve con la patata abierta y un hilo de aceite. Si quieres, añade un huevo duro."
+      ],
+      consejos: "Usa solo orégano o hierbas sueltas: las mezclas de especias y adobos pueden llevar ajo o cebolla en polvo."
     }
   ];
 
