@@ -612,6 +612,14 @@
   .veredicto.v-mal{background:var(--alto-bg)} .veredicto.v-bien{background:var(--bajo-bg)} .veredicto.v-otro,.veredicto.v-{background:var(--card)}
   .chips-item{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .chips-item .chip{font-size:.84rem}
+  .comer-seg{margin:2px 0 12px}
+  .comer-seg button{flex:1;min-height:44px;font-weight:650}
+  .dia-res{display:flex;gap:14px;margin:-2px 2px 10px;color:var(--muted);font-size:.9rem}
+  .dia-res b{color:var(--ink)}
+  h3.franja{display:flex;align-items:center;margin:16px 2px 6px;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  h3.franja small{margin-left:6px;font-weight:500}
+  .ent.e-fila{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+  .ent.e-fila .ent-cuerpo{display:block;overflow:hidden}
   .guia-af{padding:10px 0;border-top:1px solid var(--line)}
   .guia-af:first-of-type{border-top:0}
   .guia-af p{margin:0 0 6px;line-height:1.45;font-size:.95rem}
@@ -729,19 +737,15 @@
 <nav class="tabbar" aria-label="Secciones">
   <button class="tab" data-tab="diario">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span>
-    Diario
+    Hoy
+  </button>
+  <button class="tab" data-tab="comer">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1.5-1.6-4.6-1.9-6.3 0-2 2.3-1.5 6.6.6 9.6 1.4 2 3 3.4 4.4 2.9.6-.2.9-.4 1.3-.4s.7.2 1.3.4c1.4.5 3-.9 4.4-2.9 2.1-3 2.6-7.3.6-9.6-1.7-1.9-4.8-1.6-6.3 0Z"/><path d="M12 7c0-1.8.8-3.3 2.5-4"/></svg></span>
+    Comer
   </button>
   <button class="tab" data-tab="informe">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V7M17 16v-6"/></svg></span>
-    Stats
-  </button>
-  <button class="tab" data-tab="alimentos">
-    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1.5-1.6-4.6-1.9-6.3 0-2 2.3-1.5 6.6.6 9.6 1.4 2 3 3.4 4.4 2.9.6-.2.9-.4 1.3-.4s.7.2 1.3.4c1.4.5 3-.9 4.4-2.9 2.1-3 2.6-7.3.6-9.6-1.7-1.9-4.8-1.6-6.3 0Z"/><path d="M12 7c0-1.8.8-3.3 2.5-4"/></svg></span>
-    Alimentos
-  </button>
-  <button class="tab" data-tab="recetas">
-    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17"/><path d="M5 11v4a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4v-4"/><path d="M2 11h1.5M20.5 11H22"/><path d="M9 7.5c0-1 .8-1.2.8-2.2S9 4 9 3M12.5 7.5c0-1 .8-1.2.8-2.2s-.8-1.3-.8-2.3"/></svg></span>
-    Recetas
+    Entender
   </button>
   <button class="tab" data-tab="ajustes">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span>
@@ -1401,12 +1405,14 @@
     </li>`;
   }
 
+  // «Comer» reúne alimentos y recetas: este selector va arriba de las dos listas
+  const segComer = actual => `<div class="seg comer-seg" role="group" aria-label="Comer">
+    <button type="button" data-ir="#/alimentos" aria-pressed="${actual === "alimentos"}">Alimentos</button>
+    <button type="button" data-ir="#/recetas" aria-pressed="${actual === "recetas"}">Recetas</button></div>`;
   function vistaCategorias() {
     const nP = Object.keys(productos).length;
-    return `<button type="button" class="prod-entrada" data-ir="#/productos"><span class="pe-ico">📷</span>
+    return segComer("alimentos") + `<button type="button" class="prod-entrada" data-ir="#/productos"><span class="pe-ico">📷</span>
       <span><b>Tus productos</b><small>${nP ? `${nP} con foto de sus ingredientes` : "Haz una foto de los ingredientes y Claude la lee"}</small></span><span class="chev-d">›</span></button>
-      <button type="button" class="prod-entrada" data-ir="#/guias"><span class="pe-ico">📚</span>
-      <span><b>Guías con evidencia</b><small>Reintroducción de alimentos, con las fuentes científicas</small></span><span class="chev-d">›</span></button>
       <button type="button" class="prod-entrada" data-ir="#/fichas"><span class="pe-ico">📖</span>
       <span><b>Fichas de alimentos</b><small>${Object.keys(FI.items).length} con ración segura, tipo de FODMAP y consejos</small></span><span class="chev-d">›</span></button>
       <div class="grid">${D.categorias.map(c => {
@@ -1567,7 +1573,8 @@
   }
 
   // ---------- Recetas ----------
-  function vistaRecetas() {
+  function vistaRecetas() { return (state.q || ruta().rec ? "" : segComer("recetas")) + vistaRecetasLista(); }
+  function vistaRecetasLista() {
     const palabras = state.q.split(/\s+/).filter(Boolean);
     const candidatas = R.recetas.filter(r => (!state.tipo || r.tipo === state.tipo) && palabras.every(p => r.q.includes(p)));
     const res = candidatas.filter(r => !recetaOculta(r));
@@ -1841,9 +1848,12 @@
         ${ab ? `<div class="ent-det">${cuerpo}<button type="button" class="mini ent-ed" data-ir="#/d/e/${e.id}">✎ Editar</button></div>` : ""}
       </div>`;
     }
-    return `<button class="ent e-${e.tipo}" data-ir="#/d/e/${e.id}">
+    const res = e.tipo === "heces" ? (() => { const b = BRISTOL[(e.bristol || 4) - 1]; return `<span class="badge g-${b.g}">Tipo ${b.n}</span><span>${esc(b.t)}</span>`; })()
+      : `<span>${esc((e.meds || []).join(", "))}</span>`;
+    return `<button class="ent e-${e.tipo} e-fila" data-ir="#/d/e/${e.id}">
       <span class="ent-hora">${hora(e.t)}</span>
-      <span class="ent-cuerpo"><span class="ent-tit">${esc(tit)}<span class="ent-editar">✎ Editar</span></span>${cuerpo}</span>
+      <span class="ent-cuerpo"><span class="ent-tit">${esc(tit)}${e.nota ? " 📝" : ""}</span><span class="ent-res">${res}</span></span>
+      <span class="chev-d">›</span>
     </button>`;
   }
 
@@ -1911,9 +1921,22 @@
       ${infNuevo}
       <h2 class="sec dia-cab">${esc(fechaLarga(state.dia))}<small>${delDia.length || ""}</small></h2>
       ${estresHtml()}
-      ${delDia.length ? `<div class="lista-dia">${delDia.map(tarjetaEntrada).join("")}</div>`
+      ${resumenDia(delDia)}
+      ${delDia.length ? listaDiaHtml(delDia)
         : `<div class="empty" style="padding:28px 0">Nada apuntado este día.</div>`}
       ${!nube.clave && entradas().length ? `<div class="aviso"><span>El diario se guarda solo en este dispositivo. <a href="#/ajustes">Conéctalo a GitHub</a> para no perderlo.</span></div>` : ""}`;
+  }
+
+  // Resumen de una línea y, con muchas entradas, agrupadas por franja del día
+  function resumenDia(es) {
+    const n = t => es.filter(e => e.tipo === t).length;
+    const p = [["🍽️", n("comida")], ["⚡", n("sintoma")], ["🚽", n("heces")], ["💊", n("medicacion")]].filter(x => x[1]);
+    return p.length > 1 ? `<div class="dia-res">${p.map(([i, c]) => `<span>${i} <b>${c}</b></span>`).join("")}</div>` : "";
+  }
+  function listaDiaHtml(es) {
+    if (es.length < 6) return `<div class="lista-dia">${es.map(tarjetaEntrada).join("")}</div>`;
+    const franjas = [["Mañana", e => new Date(e.t).getHours() < 12], ["Tarde", e => { const h = new Date(e.t).getHours(); return h >= 12 && h < 20; }], ["Noche", e => new Date(e.t).getHours() >= 20]];
+    return franjas.map(([n, f]) => { const l = es.filter(f); return l.length ? `<h3 class="franja">${n}<small>${l.length}</small></h3><div class="lista-dia">${l.map(tarjetaEntrada).join("")}</div>` : ""; }).join("");
   }
 
   // ---------- Estrés del día (un apunte «estres» por día, id estres-AAAA-MM-DD) ----------
@@ -2236,7 +2259,7 @@
     })() : nube.clave ? `<div class="claude-card vacia"><span class="cc-eti">Informe de Claude · ${MODO_INF[modo].n}</span>
         <span class="cc-txt">Aún no hay informe ${modo === "semana" ? "de la semana" : modo === "mes" ? "del mes" : "del año"}. Claude lo escribe cada lunes; si no quieres esperar, <a class="link" href="#/ajustes">pídelo en Ajustes</a>.</span></div>` : "";
     if (!entradas().some(e => e.tipo !== "estres"))
-      return seg + claude + `<div class="empty" style="padding:28px 0">Cuando apuntes comidas y síntomas en el Diario, aquí verás cómo vas.</div>`;
+      return seg + claude + `<div class="empty" style="padding:28px 0">Cuando apuntes comidas y síntomas en Hoy, aquí verás cómo vas.</div>` + aprenderHtml();
     const p = ultimosDias(per.d);
     const zs = [0, 1, 2].map(z => p.lista.filter(d => !d.prov && zonaDia(d) === z).length), nProv = p.lista.filter(d => d.prov).length;
     const tipos = Object.entries(p.tipos).sort((a, b) => b[1].n - a[1].n), maxT = tipos.length ? tipos[0][1].n : 0, totS = tipos.reduce((a, [, t]) => a + t.n, 0);
@@ -2274,8 +2297,12 @@
         ${zs[0] + zs[1] + zs[2] + nProv ? graficaEstado(p.lista, per.d) : `<p class="ayuda">Nada apuntado en este período.</p>`}
         <p class="graf-sub" style="margin:8px 0 0">Bien: sin síntomas · Regular: solo leves · Mal: alguno moderado o fuerte.${per.d === 365 ? " Cada punto es una semana." : ""}${nProv ? ` Días sin apuntes: «bien» provisional (punto hueco), ${nProv}.` : ""}</p></section>
       ${claude}
-      ${sintomas}${medsHtmlStats(p)}${sienta}${comes}${depos}${estresHtmlStats(p)}`;
+      ${sintomas}${medsHtmlStats(p)}${sienta}${comes}${depos}${estresHtmlStats(p)}${aprenderHtml()}`;
   }
+  // Guías con fuentes científicas: discretas, al final de Entender
+  const aprenderHtml = () => `<h2 class="sec">Aprender</h2>
+    <button type="button" class="prod-entrada" data-ir="#/guias"><span class="pe-ico">📚</span>
+      <span><b>Guías con evidencia</b><small>Reintroducción de alimentos, con las fuentes científicas</small></span><span class="chev-d">›</span></button>`;
   function medsHtmlStats(p) {
     const desde = p.desde.getTime(), cuenta = new Map();
     for (const e of entradas()) if (e.tipo === "medicacion" && e.t >= desde)
@@ -3157,12 +3184,15 @@
 
   // ---------- Pintado general ----------
   const enDiarioTab = rt => rt.tab === "diario";
+  // Pestaña de la barra que se ilumina: Alimentos y Recetas son «Comer»; las guías, «Entender»
+  const tabActiva = rt => rt.guia || rt.guias ? "informe" : rt.tab === "alimentos" || rt.tab === "recetas" ? "comer" : rt.tab;
   function render() {
     const rt = ruta();
     const det = rt.cat || rt.rec;
+    if (rt.tab === "recetas" || rt.tab === "alimentos") state.comerSub = rt.tab;
     if (!rt.editor) ed = null;
     document.querySelectorAll(".tab").forEach(t => {
-      if (t.dataset.tab === rt.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+      if (t.dataset.tab === tabActiva(rt)) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
 
     $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub || !!rt.item || !!rt.med || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas || !!rt.guia || !!rt.guias;
@@ -3200,7 +3230,7 @@
         $("vista").innerHTML = vistaDiario();
       }
     } else if (rt.tab === "informe") {
-      $("titulo").textContent = "Stats";
+      $("titulo").textContent = "Entender";
       $("subtitulo").textContent = "";
       $("pie").innerHTML = `<p>Coincidir no demuestra que algo sea la causa: los FODMAP se suman entre comidas y el estrés o el sueño también influyen.
         Hacen falta al menos ${MIN_VECES} veces para sacar conclusiones. Es una pista para hablar con tu dietista.</p>`;
@@ -3211,8 +3241,8 @@
       $("pie").innerHTML = `<p>Datos de lactosa orientativos: tabla de quesos de Lactofree/Arla y J Transl Med 2020. La tolerancia de cada persona varía; ante la duda, consulta a tu médico o dietista.</p>`;
       $("vista").innerHTML = vistaAjustes();
     } else if (rt.tab === "alimentos") {
-      $("titulo").textContent = "¿Es bajo en FODMAP?";
-      $("subtitulo").textContent = "Elige una categoría o busca un alimento. Toca el ojo tachado para ocultar lo que no te gusta." + (lactosa ? " Modo sin lactosa activado." : "");
+      $("titulo").textContent = "Comer";
+      $("subtitulo").textContent = "Busca un alimento o elige una categoría. Toca el ojo tachado para ocultar lo que no te gusta." + (lactosa ? " Modo sin lactosa activado." : "");
       $("q").placeholder = rt.cat ? `Busca en ${rt.cat.nombre.toLowerCase()}…` : "Busca: plátano, avena, queso…";
       $("pie").innerHTML = `<p><span class="dot d-bajo"></span>Bajo: apto en raciones normales ·
         <span class="dot d-poco"></span>Poca cantidad: solo raciones pequeñas ·
@@ -3237,7 +3267,7 @@
         $("vista").innerHTML = state.q ? vistaResultados(items, true) : vistaCategorias();
       }
     } else {
-      $("titulo").textContent = "Recetas bajas en FODMAP";
+      $("titulo").textContent = "Comer";
       $("subtitulo").textContent = "Revisadas ingrediente a ingrediente con la lista de alimentos.";
       $("q").placeholder = "Busca: pollo, arroz, calabaza…";
       $("pie").innerHTML = `<p>Recetas caseras montadas con la lista de alimentos y recetas del recetario de
@@ -3566,7 +3596,7 @@
   });
   document.querySelector(".tabbar").addEventListener("click", e => {
     const t = e.target.closest(".tab"); if (!t) return;
-    const destino = { recetas: "#/recetas", ajustes: "#/ajustes", alimentos: "#/alimentos", informe: "#/informe" }[t.dataset.tab] || "#/";
+    const destino = { comer: state.comerSub === "recetas" ? "#/recetas" : "#/alimentos", ajustes: "#/ajustes", informe: "#/informe" }[t.dataset.tab] || "#/";
     if (location.hash === destino || (destino === "#/" && !location.hash)) window.scrollTo({ top: 0, behavior: "smooth" });
     else location.hash = destino;
   });
