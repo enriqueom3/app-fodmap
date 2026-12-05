@@ -732,7 +732,8 @@
   body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
   header h1{letter-spacing:-.025em}
   /* Cabecera: Hoy + mes juntos en una píldora */
-  .cab-btns{gap:0;background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:4px}
+  .cab-btns{gap:8px;align-items:center}
+  .cab-pild{display:flex;background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:4px}
   .cab-btns .cab-accion{width:40px;height:40px;box-shadow:none;background:none}
   .cab-btns .cab-accion[aria-expanded="true"]{background:var(--acc);color:#fff}
   .cab-btns .cab-hoy{width:auto;padding:0 13px;border-radius:20px;flex-direction:row;gap:5px;color:var(--acc);transition:background .25s ease-out}
@@ -779,7 +780,7 @@
   .tab[aria-current="page"] .tab-n{max-width:96px;opacity:1;margin-left:8px}
   .tab:active{transform:scale(.94)}
   /* Cristal claro en la píldora de la cabecera y en los avisos */
-  .cab-btns{background:rgba(255,255,255,.62);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+  .cab-pild,.cab-btns .cab-estres{background:rgba(255,255,255,.62);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
     border:1px solid rgba(255,255,255,.8);box-shadow:var(--sh),inset 0 1px 0 #fff}
   .toast{background:rgba(38,37,31,.82);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.12)}
   /* Al cambiar de sección el contenido entra deslizándose hacia el lado al que vas */
@@ -887,7 +888,7 @@
   .lista-dia .ent-res{margin:0;font-size:.95rem;font-weight:600}
   .lista-dia .ent-det{padding:0 16px 14px 70px}
   /* Estrés: icono en la cabecera y pregunta de cada mañana */
-  .cab-btns .cab-estres{width:40px;height:40px;border-radius:20px}
+  .cab-btns .cab-estres{width:50px;height:50px;border-radius:50%}
   .cab-btns .cab-estres svg{width:21px;height:21px}
   .cab-estres.e-bajo{color:var(--bajo)} .cab-estres.e-poco{color:var(--poco)} .cab-estres.e-alto{color:var(--alto)}
   .cab-btns .cab-estres[aria-expanded="true"]{background:var(--negro);color:#fff}
@@ -922,7 +923,7 @@
   <header id="cabecera">
     <h1 id="titulo"></h1>
     <div class="cab-seg" id="cab-seg" hidden></div>
-    <div class="cab-btns" id="cab-btns" hidden><button type="button" class="cab-accion cab-estres" id="cab-estres" aria-label="Estrés del día" aria-expanded="false"></button><button type="button" class="cab-accion cab-hoy" id="cab-hoy" aria-label="Volver a hoy"></button><button type="button" class="cab-accion" id="cab-accion" aria-label="Elegir mes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></div>
+    <div class="cab-btns" id="cab-btns" hidden><button type="button" class="cab-accion cab-estres" id="cab-estres" aria-label="Estrés del día" aria-expanded="false"></button><div class="cab-pild"><button type="button" class="cab-accion cab-hoy" id="cab-hoy" aria-label="Volver a hoy"></button><button type="button" class="cab-accion" id="cab-accion" aria-label="Elegir mes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></div></div>
     <p id="subtitulo"></p>
     <p class="ocultos-link" id="ocultos-link" hidden></p>
   </header>
