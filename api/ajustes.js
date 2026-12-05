@@ -15,11 +15,24 @@ const nombres = a => Array.isArray(a)
   ? [...new Set(a.filter(x => typeof x === "string" && x.length <= 200))].slice(0, 1000)
   : [];
 
+const FASES = ["sin", "eliminacion", "reintroduccion", "personalizacion"];
+const GRUPOS = ["fructanos", "gos", "lactosa", "fructosa", "manitol", "sorbitol"];
+const dia = s => (typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null);
+// Fase de la dieta y retos de reintroducción: solo valores conocidos
+function limpiarFase(f) {
+  if (!f || typeof f !== "object" || !FASES.includes(f.f)) return undefined;
+  const retos = (Array.isArray(f.retos) ? f.retos : []).slice(0, 200)
+    .map(r => (r && GRUPOS.includes(r.g) && dia(r.ini) ? { g: r.g, ini: dia(r.ini), fin: dia(r.fin), res: ["ok", "mal", "dudoso"].includes(r.res) ? r.res : null } : null))
+    .filter(Boolean);
+  return { f: f.f, desde: dia(f.desde), retos };
+}
+
 // Solo dejamos pasar datos con la forma esperada (y de tamaño razonable)
 function limpiar(body) {
   if (!body || typeof body !== "object") return null;
   const actualizado = Number.isFinite(body.actualizado) ? body.actualizado : Date.now();
-  return { noMeGusta: nombres(body.noMeGusta), sientaMal: nombres(body.sientaMal), lactosa: body.lactosa === true, actualizado };
+  const fase = limpiarFase(body.fase);
+  return { noMeGusta: nombres(body.noMeGusta), sientaMal: nombres(body.sientaMal), lactosa: body.lactosa === true, ...(fase ? { fase } : {}), actualizado };
 }
 
 export default async function handler(req, res) {

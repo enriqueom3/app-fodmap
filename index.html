@@ -617,6 +617,22 @@
   .atajos button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);cursor:pointer}
   .atajos button:active{transform:scale(.97)}
   .atajos small{color:var(--muted);font-weight:500}
+  .fase-card{padding:10px 14px;margin:0 0 10px;font-size:.92rem}
+  .fase-card .pt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc,#c2410c);margin-right:8px}
+  .fase-linea{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 10px;padding:9px 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:inherit;font-size:.86rem;color:var(--ink);text-align:left;cursor:pointer}
+  .fase-linea .chev-d{margin-left:auto}
+  .fase-nota{background:var(--poco-bg,#fdf1d6);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:.88rem}
+  .fase-actual{display:flex;gap:14px;align-items:flex-start}
+  .fase-emo{font-size:2rem;line-height:1}
+  .fase-actual small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+  .fase-actual p,.fase-sug p{margin:6px 0 0;font-size:.92rem}
+  .fase-sug{border-color:var(--acc,#c2410c)}
+  .fase-sug .btn{margin-top:10px}
+  .fase-pasos{display:flex;flex-wrap:wrap;gap:8px}
+  .g-ej{display:block;color:var(--muted);font-size:.78rem;font-weight:500;margin-top:1px}
+  .fg-cuerpo{padding:4px 14px 14px}
+  .reto-fin{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .reto-act .link{margin-top:2px}
   .comer-seg button{flex:1;min-height:44px;font-weight:650}
   .dia-res{display:flex;gap:14px;margin:-2px 2px 10px;color:var(--muted);font-size:.9rem}
   .dia-res b{color:var(--ink)}
@@ -863,12 +879,13 @@
   // Petición de revisión a la rutina de Claude (se apunta cuándo se pidió)
   const K_PED = "fodmap.revisionPedida";
   const peticion = { trabajando: false };
-  const datosLocales = () => ({ noMeGusta: [...noMeGusta], sientaMal: [...sientaMal], lactosa, actualizado: Number(ls.get(K_ACT)) || 0 });
-  const huella = () => JSON.stringify([[...noMeGusta].sort(), [...sientaMal].sort(), lactosa]);
+  const datosLocales = () => ({ noMeGusta: [...noMeGusta], sientaMal: [...sientaMal], lactosa, fase: faseDat, actualizado: Number(ls.get(K_ACT)) || 0 });
+  const huella = () => JSON.stringify([[...noMeGusta].sort(), [...sientaMal].sort(), lactosa, faseDat]);
   function aplicarRemoto(d) {
     noMeGusta = new Set(d.noMeGusta || []);
     sientaMal = new Set(d.sientaMal || []);
     lactosa = d.lactosa === true;
+    if (d.fase && FASES[d.fase.f]) { faseDat = normFase(d.fase); ls.set(K_FASE, JSON.stringify(faseDat)); }
     ls.set(CLAVE, JSON.stringify([...noMeGusta]));
     ls.set(CLAVE_MAL, JSON.stringify([...sientaMal]));
     ls.set(CLAVE_LAC, lactosa ? "1" : "0");
@@ -1152,6 +1169,7 @@
     if ((m = h.match(/^#\/informe\/([ar])\/(.+)/))) return { tab: "informe", item: { k: m[1], v: decodeURIComponent(m[2]) } };
     if ((m = h.match(/^#\/informe\/claude(?:\/(mes|anio))?/))) return { tab: "informe", sub: "claude", modo: m[1] || "semana" };
     if (h.startsWith("#/informe/sienta")) return { tab: "informe", sub: "sienta" };
+    if (h.startsWith("#/fase")) return { tab: "informe", sub: "fase" };
     if (h.startsWith("#/informe")) return { tab: "informe" };
     if ((m = h.match(/^#\/f\/([\w-]+)/)) && FI.items[m[1]]) return { tab: "alimentos", ficha: m[1] };
     if ((m = h.match(/^#\/guia\/([\w-]+)/)) && GU.guias.some(x => x.id === m[1])) return { tab: "alimentos", guia: m[1] };
@@ -1415,7 +1433,7 @@
     <button type="button" data-ir="#/recetas" aria-pressed="${actual === "recetas"}">Recetas</button></div>`;
   function vistaCategorias() {
     const nP = Object.keys(productos).length;
-    return segComer("alimentos") + `<div class="atajos">
+    return segComer("alimentos") + faseNotaComer() + `<div class="atajos">
       <button type="button" data-ir="#/productos"><span>📷</span>Tus productos${nP ? `<small>${nP}</small>` : ""}</button>
       <button type="button" data-ir="#/fichas"><span>📖</span>Fichas<small>${Object.keys(FI.items).length}</small></button></div>
       <div class="grid">${D.categorias.map(c => {
@@ -1921,6 +1939,7 @@
         <button class="accion" data-ir="#/d/medicacion"><span>💊</span>Medicina</button>
         ${dictarOn ? `<button class="accion" data-ir="#/d/voz"><span>🎤</span>Dictar</button>` : ""}
       </div></div>
+      ${faseCardHtml()}
       ${infNuevo}
       <h2 class="sec dia-cab">${esc(fechaLarga(state.dia))}<small>${delDia.length || ""}</small></h2>
       ${estresHtml()}
@@ -2650,8 +2669,164 @@
       <p class="ayuda">${esc(g.aviso)}</p>`;
   }
 
+  // ---------- Fase de la dieta y reintroducción (v44) ----------
+  // La app propone el cambio de fase; Enrique lo confirma. Se sincroniza con GitHub junto a los ajustes.
+  const K_FASE = "fodmap.fase";
+  const FASES = {
+    sin: { n: "Sin dieta", e: "🌿", d: "Comes con normalidad y apuntas cómo te sienta. Es el punto de partida." },
+    eliminacion: { n: "Eliminación", e: "🚫", d: "Unas semanas (de 2 a 6) sin los alimentos altos en FODMAP, para ver si los síntomas bajan. No es para siempre." },
+    reintroduccion: { n: "Reintroducción", e: "🧪", d: "Pruebas un grupo de FODMAP cada vez para descubrir cuáles te sientan mal." },
+    personalizacion: { n: "Personalización", e: "🎯", d: "Comes lo más variado posible y solo evitas lo que de verdad te sienta mal." }
+  };
+  const ORDEN_FASES = ["sin", "eliminacion", "reintroduccion", "personalizacion"];
+  const GRUPOS = [
+    { id: "fructanos", n: "Fructanos", tipo: "Fructanos", ej: "trigo, cebolla, ajo", ejs: ["cebolla", "ajo", "pasta-de-trigo", "puerro", "esparragos"] },
+    { id: "gos", n: "GOS", tipo: "GOS (galactooligosacáridos)", ej: "legumbres, frutos secos", ejs: ["almendras", "anacardos", "bebida-de-avena", "castana"] },
+    { id: "lactosa", n: "Lactosa", tipo: "Lactosa", ej: "leche, yogur, queso fresco", ejs: ["yogur", "kefir", "helado"] },
+    { id: "fructosa", n: "Fructosa", tipo: "Exceso de fructosa", ej: "manzana, mango, miel", ejs: ["mango", "miel", "higo", "zumo-de-naranja", "uvas"] },
+    { id: "manitol", n: "Manitol", tipo: "Manitol", ej: "setas, coliflor, apio", ejs: ["champinones", "coliflor", "apio", "boniato"] },
+    { id: "sorbitol", n: "Sorbitol", tipo: "Sorbitol", ej: "aguacate, ciruelas, melocotón", ejs: ["aguacate", "melocoton", "ciruelas", "moras"] }
+  ];
+  const grupoDeTipo = t => GRUPOS.find(g => g.tipo === t);
+  const DIAS_RETO = 3;
+  const RES_RETO = { ok: "Lo toleras", mal: "Te sienta mal", dudoso: "Dudoso" };
+  const diasEntre = (a, b) => Math.round((deClaveDia(b) - deClaveDia(a)) / 864e5);
+  function normFase(j) {
+    const f = { f: FASES[j && j.f] ? j.f : "sin", desde: (j && j.desde) || hoy(), retos: [] };
+    for (const r of (j && j.retos) || []) if (r && GRUPOS.some(g => g.id === r.g) && r.ini) f.retos.push({ g: r.g, ini: r.ini, fin: r.fin || null, res: RES_RETO[r.res] ? r.res : null });
+    return f;
+  }
+  let faseDat;
+  try { faseDat = normFase(JSON.parse(ls.get(K_FASE) || "null")); } catch { faseDat = normFase(null); }
+  function guardarFase() { ls.set(K_FASE, JSON.stringify(faseDat)); cambioLocal(); }
+  const retoActivo = () => faseDat.retos.find(r => !r.fin) || null;
+  const estadoGrupo = id => { const l = faseDat.retos.filter(r => r.g === id && r.res); return l.length ? l[l.length - 1].res : null; };
+  const diasMalos = (a, b) => new Set(entradas().filter(e => (e.tipo === "sintoma" || (e.tipo === "heces" && e.bristol >= 6)) && e.t >= a && e.t < b).map(e => claveDia(e.t)));
+  const finDia = k => deClaveDia(k).getTime() + 864e5;
+
+  // Cómo va un reto: síntomas desde que empieza frente a la semana anterior
+  function datosReto(r) {
+    const ini = deClaveDia(r.ini).getTime(), fin = r.fin ? finDia(r.fin) : Date.now();
+    const transc = Math.max(1, Math.min(DIAS_RETO, diasEntre(r.ini, r.fin || hoy()) + 1));
+    const malos = diasMalos(ini, fin).size, base = diasMalos(ini - 7 * 864e5, ini).size / 7;
+    const dia = diasEntre(r.ini, hoy()) + 1;
+    let sug = "dudoso";
+    if (malos === 0) sug = "ok"; else if (malos >= 2 && malos / transc > base + 0.25) sug = "mal";
+    return { dia, malos, base, transc, listo: dia > DIAS_RETO || !!r.fin, sug };
+  }
+  // Qué le propone la app según el diario (o nada)
+  function sugerenciaFase() {
+    const dias = diasEntre(faseDat.desde, hoy()), t = Date.now(), d = 864e5;
+    if (faseDat.f === "sin") {
+      if (entradas().length && diasMalos(t - 14 * d, t).size >= 5)
+        return { x: "Has tenido molestias en 5 o más de los últimos 14 días. Si quieres probar la dieta de eliminación, hazlo con tu dietista.", a: "eliminacion" };
+    } else if (faseDat.f === "eliminacion" && dias >= 14) {
+      const ini = deClaveDia(faseDat.desde).getTime(), primera = diasMalos(ini, ini + 7 * d).size, ultima = diasMalos(t - 7 * d, t).size;
+      if (primera >= 2 && ultima <= primera / 2) return { x: `Los días con molestias han bajado de ${primera} a ${ultima} por semana: es buen momento de empezar a reintroducir.`, a: "reintroduccion" };
+      if (dias >= 42) return { x: "Ya llevas 6 semanas. No conviene alargar la eliminación: pasa a reintroducir si has mejorado o habla con tu dietista si no.", a: "reintroduccion" };
+      if (dias >= 21 && ultima >= primera) return { x: "Tras 3 semanas los síntomas no han bajado. Antes de seguir, comenta con tu médico o dietista si merece la pena continuar." };
+    } else if (faseDat.f === "reintroduccion") {
+      const r = retoActivo();
+      if (r && datosReto(r).listo) return { x: `Han pasado los ${DIAS_RETO} días del reto de ${GRUPOS.find(g => g.id === r.g).n.toLowerCase()}: cuéntanos cómo te fue.` };
+      if (!r && GRUPOS.every(g => estadoGrupo(g.id))) return { x: "Ya has probado los seis grupos. Puedes pasar a personalizar tu dieta.", a: "personalizacion" };
+    }
+    return null;
+  }
+  function cambiarFase(f) {
+    const antes = JSON.parse(JSON.stringify(faseDat));
+    faseDat.f = f; faseDat.desde = hoy();
+    if (f !== "reintroduccion") faseDat.retos = faseDat.retos.filter(r => r.fin || r.res);
+    guardarFase(); render();
+    avisar(`Fase: ${FASES[f].n}`, () => { faseDat = antes; guardarFase(); render(); });
+  }
+  // Tarjeta fina de Hoy
+  function faseCardHtml() {
+    const F = FASES[faseDat.f], s = sugerenciaFase(), r = retoActivo();
+    const dias = diasEntre(faseDat.desde, hoy()) + 1;
+    const l2 = r ? `Reto de ${GRUPOS.find(g => g.id === r.g).n.toLowerCase()} · día ${Math.min(datosReto(r).dia, DIAS_RETO)} de ${DIAS_RETO}`
+      : faseDat.f === "eliminacion" ? `día ${dias} (suele durar de 2 a 6 semanas)`
+      : faseDat.f === "sin" ? "elegir fase" : `desde hace ${dias} día${dias === 1 ? "" : "s"}`;
+    return `<button class="aviso aviso-inf fase-card" data-ir="#/fase"><span>${F.e} <b>${F.n}</b> · ${l2}</span><span class="chev-d">${s ? '<i class="pt" aria-label="Tienes una propuesta"></i>' : ""}›</span></button>`;
+  }
+  // Una línea en Comer según la fase
+  function faseNotaComer() {
+    if (faseDat.f === "sin") return "";
+    const r = retoActivo();
+    const t = faseDat.f === "eliminacion" ? "Evita los alimentos marcados en rojo."
+      : faseDat.f === "reintroduccion" ? (r ? `Reto en marcha: ${GRUPOS.find(g => g.id === r.g).n.toLowerCase()}.` : "Elige el siguiente grupo que probar.")
+      : "Evita solo lo que te sienta mal.";
+    return `<button type="button" class="fase-linea" data-ir="#/fase">${FASES[faseDat.f].e} <b>${FASES[faseDat.f].n}</b> · ${t} <span class="chev-d">›</span></button>`;
+  }
+  // Aviso dentro de la ficha de un alimento
+  function faseNotaFicha(f) {
+    const notas = [];
+    if (faseDat.f === "eliminacion" && f.g === "C") notas.push("En tu fase de eliminación: mejor evitarlo.");
+    else if (faseDat.f === "eliminacion" && f.g === "B") notas.push("En tu fase de eliminación: solo la ración indicada.");
+    const r = retoActivo();
+    for (const t of f.t) {
+      const g = grupoDeTipo(t); if (!g) continue;
+      if (estadoGrupo(g.id) === "mal") notas.push(`Te sentó mal ${g.n.toLowerCase()} en un reto.`);
+      else if (r && r.g === g.id) notas.push(`Es del grupo de tu reto actual (${g.n.toLowerCase()}).`);
+    }
+    return notas.length ? `<div class="fase-nota">${[...new Set(notas)].map(esc).join("<br>")}</div>` : "";
+  }
+  // Ejemplos para probar un grupo (alimentos típicos que solo llevan ese FODMAP)
+  function ejemplosGrupo(g) {
+    return g.ejs.filter(sl => FI.items[sl]).map(sl => `<a class="chip chip-t" href="#/f/${sl}">${esc(FI.items[sl].n)}</a>`).join("");
+  }
+  function vistaFase() {
+    const F = FASES[faseDat.f], dias = diasEntre(faseDat.desde, hoy()) + 1, s = sugerenciaFase(), r = retoActivo();
+    const fechaD = mayus(new Date(deClaveDia(faseDat.desde)).toLocaleDateString("es-ES", { day: "numeric", month: "long" }));
+    let h = `${cabSub("Mi fase", true)}
+      <section class="ajuste fase-actual"><div class="fase-emo">${F.e}</div><div><b>${F.n}</b>
+        <small>desde el ${esc(fechaD)} · día ${dias}</small><p>${esc(F.d)}</p></div></section>`;
+    if (s) h += `<section class="ajuste fase-sug"><b>💡 Propuesta</b><p>${esc(s.x)}</p>
+      ${s.a ? `<button class="btn" data-fase="${s.a}">Pasar a ${FASES[s.a].n}</button>` : ""}</section>`;
+    h += `<h2 class="sec">Cambiar de fase</h2><div class="fase-pasos" role="group" aria-label="Fase">${ORDEN_FASES.map(k =>
+      `<button type="button" class="chip" data-fase="${k}" aria-pressed="${k === faseDat.f}">${FASES[k].e} ${FASES[k].n}</button>`).join("")}</div>`;
+    if (faseDat.f === "reintroduccion" || faseDat.retos.length) {
+      if (r) {
+        const g = GRUPOS.find(x => x.id === r.g), d = datosReto(r);
+        h += `<h2 class="sec">Reto en marcha</h2><section class="ajuste reto-act"><b>${g.n} · día ${Math.min(d.dia, DIAS_RETO)} de ${DIAS_RETO}</b>
+          <p class="ayuda">${d.malos ? `${d.malos} día${d.malos === 1 ? "" : "s"} con molestias desde que empezaste` : "Sin molestias hasta ahora"}
+          (en la semana anterior: ${d.base ? (d.base * 7).toFixed(0) : "0"} de 7 días).</p>
+          <div class="chips-item">${ejemplosGrupo(g)}</div>
+          <p class="ayuda">${d.listo ? "Ya puedes cerrar el reto. " : "Cuando pasen los 3 días podrás cerrarlo. "}Un solo día malo no demuestra nada: si dudas, repítelo.</p>
+          <div class="reto-fin">${["ok", "mal", "dudoso"].map(k => `<button type="button" class="btn${k === d.sug && d.listo ? "" : " sec"}" data-reto-fin="${k}">${k === "ok" ? "✓ " : k === "mal" ? "✕ " : "? "}${RES_RETO[k]}${k === d.sug && d.listo ? " (sugerido)" : ""}</button>`).join("")}</div>
+          <button type="button" class="link" data-reto-cancel>Cancelar el reto</button></section>`;
+      }
+      h += `<h2 class="sec">Grupos de FODMAP</h2>${GRUPOS.map(g => {
+        const est = estadoGrupo(g.id), hist = faseDat.retos.filter(x => x.g === g.id && x.res);
+        const bad = est === "ok" ? "b-bajo" : est === "mal" ? "b-alto" : est === "dudoso" ? "b-poco" : "";
+        return `<details class="grupo" data-grupo="fg-${g.id}" ${gruposAbiertos.has("fg-" + g.id) ? "open" : ""}>
+          <summary><span class="g-nombre">${g.n}<small class="g-ej">${esc(g.ej)}</small></span>
+          ${est ? `<span class="badge ${bad}">${RES_RETO[est]}</span>` : `<span class="g-num">sin probar</span>`}</summary>
+          <div class="fg-cuerpo"><p class="ayuda">${esc((FI.tipos[g.tipo] || {}).que || "")}</p>
+            <div class="chips-item">${ejemplosGrupo(g)}</div>
+            ${hist.length ? `<p class="ayuda">Retos: ${hist.map(x => `${esc(x.ini.slice(5).split("-").reverse().join("/"))} · ${RES_RETO[x.res].toLowerCase()}`).join(" · ")}</p>` : ""}
+            ${faseDat.f === "reintroduccion" && !r ? `<button class="btn" data-reto-ini="${g.id}">${hist.length ? "Repetir el reto" : "Empezar el reto hoy"}</button>` : ""}
+          </div></details>`;
+      }).join("")}
+      <section class="ajuste"><b>Cómo se hace</b><ul class="guia-lista"><li>Un grupo cada vez, durante ${DIAS_RETO} días, con un alimento de los de ejemplo (raciones pequeñas al principio).</li>
+        <li>El resto de la dieta, igual que en eliminación; no mezcles retos.</li><li>Espera a que se pasen los síntomas antes del siguiente grupo.</li></ul>
+        <p class="ayuda">Es nuestra propuesta a partir de la guía; sigue lo que te diga tu dietista. Si aparecen síntomas fuertes, para y consulta.</p></section>`;
+    }
+    return h + `<button type="button" class="prod-entrada" data-ir="#/guia/reintroduccion"><span class="pe-ico">🧪</span>
+      <span><b>Eliminación y reintroducción</b><small>Qué dice la investigación (fuentes comprobadas)</small></span><span class="chev-d">›</span></button>`;
+  }
+  $("vista").addEventListener("click", e => {
+    const b = e.target.closest("[data-fase],[data-reto-ini],[data-reto-fin],[data-reto-cancel]"); if (!b) return;
+    const d = b.dataset;
+    if (d.fase) { if (d.fase !== faseDat.f) cambiarFase(d.fase); return; }
+    const antes = JSON.parse(JSON.stringify(faseDat));
+    if (d.retoIni) { if (retoActivo()) return; faseDat.retos.push({ g: d.retoIni, ini: hoy(), fin: null, res: null }); avisar("Reto empezado. Apunta todo en el diario.", () => { faseDat = antes; guardarFase(); render(); }); }
+    else if (d.retoFin) { const r = retoActivo(); if (!r) return; r.fin = hoy(); r.res = d.retoFin; avisar(`Reto cerrado: ${RES_RETO[d.retoFin].toLowerCase()}`, () => { faseDat = antes; guardarFase(); render(); }); }
+    else { faseDat.retos = faseDat.retos.filter(r => r.fin || r.res); avisar("Reto cancelado", () => { faseDat = antes; guardarFase(); render(); }); }
+    guardarFase(); render();
+  });
+
   // ---------- Fichas de alimentos ----------
-  const FI = window.FICHAS || { items: {}, mapa: {}, tipos: {}, niveles: {}, fuentes: [] };
+  const FI =window.FICHAS || { items: {}, mapa: {}, tipos: {}, niveles: {}, fuentes: [] };
   const fichaDe = nombre => FI.mapa[nombre] || null;
   const nombreDeFicha = {};
   for (const [n, sl] of Object.entries(FI.mapa)) if (!nombreDeFicha[sl]) nombreDeFicha[sl] = n;
@@ -2662,6 +2837,7 @@
     const niv = FI.niveles[f.g] || {}, g = claseG[f.g];
     const tp = f.t.map(t => FI.tipos[t]).filter(Boolean);
     return `<section class="ajuste ficha"><h3>📖 Ficha</h3>
+      ${faseNotaFicha(f)}
       <div class="ficha-niv"><span class="badge b-${g}">${esc(niv.n || "")}</span>${f.t.map(t => `<span class="chip chip-t">${esc(t)}</span>`).join("")}</div>
       <p class="ficha-p">${esc(niv.d || "")}</p>
       <div class="ficha-cuadro"><b>Ración</b><span>${esc(f.p)}</span></div>
@@ -3237,7 +3413,7 @@
       $("subtitulo").textContent = "";
       $("pie").innerHTML = `<p>Coincidir no demuestra que algo sea la causa: los FODMAP se suman entre comidas y el estrés o el sueño también influyen.
         Hacen falta al menos ${MIN_VECES} veces para sacar conclusiones. Es una pista para hablar con tu dietista.</p>`;
-      $("vista").innerHTML = rt.med ? vistaMed(rt.med) : rt.item ? vistaItem(rt.item.k, rt.item.v) : rt.sint ? vistaSintoma(rt.sint) : rt.sub === "claude" ? vistaClaude(rt.modo) : rt.sub === "sienta" ? vistaSienta() : vistaStats();
+      $("vista").innerHTML = rt.med ? vistaMed(rt.med) : rt.item ? vistaItem(rt.item.k, rt.item.v) : rt.sint ? vistaSintoma(rt.sint) : rt.sub === "claude" ? vistaClaude(rt.modo) : rt.sub === "sienta" ? vistaSienta() : rt.sub === "fase" ? vistaFase() : vistaStats();
     } else if (ajustes) {
       $("titulo").textContent = "Ajustes";
       $("subtitulo").textContent = nube.clave ? "Se guardan en este dispositivo y en tu GitHub privado." : "Se guardan solo en este dispositivo.";
