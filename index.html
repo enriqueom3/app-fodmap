@@ -872,6 +872,10 @@
   li.al-fila .sem-ico{width:52px;height:52px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center}
   li.al-fila .sem-ico img{width:40px;margin:0}
   li.al-fila .badges:empty{display:none}
+  /* Nombre y etiquetas en la misma línea; lo demás (notas, síntomas) usa todo el ancho de la ficha */
+  li.al-fila .al-top{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px}
+  li.al-fila .al-top .name{text-align:left}
+  li.al-fila .al-top .badges{margin-left:0;flex-direction:row;flex-wrap:wrap;flex-basis:100%;justify-content:flex-start}
   li.al-fila .sem-ico .emo{font-size:1.75rem;line-height:1}
   /* ===== Hoy «lo mínimo» ===== */
   .hoy-c{margin:6px 0 4px}
@@ -1682,11 +1686,11 @@
     return `<li class="clic al-fila${conLactosa(it.nombre) ? " no-apto" : ""}" data-ir="${irItem("a", it.nombre)}">
       <span class="sem-ico n-${["alto", "poco", "bajo"].find(l => it.niveles.includes(l)) || "bajo"}" aria-hidden="true">${emojiAlimento(it.nombre) ? `<span class="emo">${emojiAlimento(it.nombre)}</span>` : `<img src="${img(it.cat)}" alt="">`}</span>
       <div>
-        <button type="button" class="name link-item" data-ir="${irItem("a", it.nombre)}">${esc(it.nombre)}</button>
+        <div class="al-top"><button type="button" class="name link-item" data-ir="${irItem("a", it.nombre)}">${esc(it.nombre)}</button>
+          <div class="badges">${it.niveles.length > 1 ? NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("") : ""}${badgeLac(it.nombre)}</div></div>
         ${meta ? `<div class="meta">${meta}</div>` : ""}
         ${nota ? `<div class="note">${esc(nota)}</div>` : ""}${doble}${hist}
       </div>
-      <div class="badges">${it.niveles.length > 1 ? NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("") : ""}${badgeLac(it.nombre)}</div>
       ${oculto(it.nombre)
         ? `<button class="gusto mostrar" data-mostrar="${esc(it.nombre)}" aria-label="Volver a mostrar ${esc(it.nombre)}">${ICO_MOSTRAR}</button>`
         : `<button class="gusto" data-ocultar="${esc(it.nombre)}" aria-label="No me gusta: ocultar ${esc(it.nombre)}">${ICO_OCULTAR}</button>`}
