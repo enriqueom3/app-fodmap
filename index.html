@@ -3339,7 +3339,10 @@
     for (const e of comidas) {
       if (e.id === borrador.id) continue;
       // Dos comidas son «la misma» si llevan lo mismo, aunque se apuntara en otro orden o con otras mayúsculas
-      const firma = itemsDeEntrada(e).map(nombreItem).map(n => norm(String(n).replace(/\s+/g, " ").trim())).sort().join("|");
+      // (también si un alimento sale dos veces, en plural o con un paréntesis distinto)
+      const clave = n => norm(String(n)).replace(/\(.*?\)/g, " ").replace(/[^a-z0-9ñ]+/g, " ").trim()
+        .split(" ").map(w => w.length > 3 ? w.replace(/s$/, "") : w).join(" ");
+      const firma = [...new Set(itemsDeEntrada(e).map(nombreItem).map(clave).filter(Boolean))].sort().join("|");
       if (!firma) continue;
       if (vistas.has(firma)) continue;
       vistas.add(firma); ultimas.push(e);
