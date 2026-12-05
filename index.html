@@ -621,6 +621,13 @@
   .fase-card .pt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc,#c2410c);margin-right:8px}
   .fase-linea{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 10px;padding:9px 14px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:inherit;font-size:.86rem;color:var(--ink);text-align:left;cursor:pointer}
   .fase-linea .chev-d{margin-left:auto}
+  .resumen-per{padding:14px 16px}
+  .resumen-per p{margin:0}
+  .rp-main{font-size:1.15rem}
+  .rp-delta,.rp-pista{margin-top:6px!important;font-size:.92rem;color:var(--muted)}
+  .rp-pista .link{font-size:inherit;font-weight:700}
+  .delta{font-weight:700}
+  .delta.mejor{color:var(--bajo)} .delta.peor{color:var(--alto)} .delta.igual{color:var(--ink)}
   .fase-nota{background:var(--poco-bg,#fdf1d6);border-radius:12px;padding:9px 12px;margin:8px 0;font-size:.88rem}
   .fase-actual{display:flex;gap:14px;align-items:flex-start}
   .fase-emo{font-size:2rem;line-height:1}
@@ -2172,8 +2179,9 @@
   // Un día: sin síntomas = bien; solo leves = regular; alguno moderado o fuerte = mal.
   // Días sin nada apuntado (desde que usas el diario y antes de hoy) = bien provisional.
   const zonaDia = x => x.prov ? 0 : !x.apunt ? null : x.sint >= 2 ? 2 : x.sint === 1 ? 1 : 0;
-  function ultimosDias(n) {
-    const fin = deClaveDia(hoy()), ini = new Date(fin); ini.setDate(ini.getDate() - n + 1);
+  function ultimosDias(n, atras = 0) { // atras: desplaza el período (n = el período anterior)
+    const fin = deClaveDia(hoy()); fin.setDate(fin.getDate() - atras);
+    const ini = new Date(fin); ini.setDate(ini.getDate() - n + 1);
     const p = datosRango(ini, fin, false), iniK = claveDia(ini), hoyK = hoy();
     const ts = entradas().filter(e => e.tipo !== "estres" && e.tipo !== "medicacion").map(e => e.t), primero = ts.length ? claveDia(Math.min(...ts)) : hoyK;
     p.lista = Object.values(p.dias).filter(x => x.k >= iniK && !x.futuro).sort((a, b) => a.k < b.k ? -1 : 1);
@@ -2267,6 +2275,22 @@
     return `<div class="cuerpo-wrap">${svg}<div class="zonas-c">${ZONAS_C.map(x =>
       `<span><i class="z-${col[x.id]}"></i><b>${x.n}</b><em>${TXT_ZONA[col[x.id]]}${z[x.id].n ? ` · ${z[x.id].n} ${z[x.id].n === 1 ? "vez" : "veces"}` : ""}</em></span>`).join("")}</div></div>`;
   }
+  // La respuesta en una frase: cómo ha ido el período, frente al anterior, y qué se repite antes de los síntomas
+  function resumenPeriodo(p, per, v) {
+    // Cuentan todos los días desde que usas el diario (los sin apuntes, como «bien provisional»)
+    const cuenta = l => { const z = l.map(zonaDia).filter(x => x != null); return [z.filter(x => x >= 1).length, z.length]; };
+    const [con, tot] = cuenta(p.lista);
+    if (!tot) return "";
+    const [conQ, totQ] = cuenta(ultimosDias(per.d, per.d).lista);
+    let delta = "";
+    if (totQ >= 3) {
+      const a = con / tot, b = conQ / totQ, clase = a <= b - 0.1 ? "mejor" : a >= b + 0.1 ? "peor" : "igual";
+      delta = `<span class="delta ${clase}">${clase === "mejor" ? "▼ Mejor que" : clase === "peor" ? "▲ Peor que" : "＝ Parecido al"}</span> período anterior (${conQ} de ${totQ} días con molestias).`;
+    }
+    const sosp = v.mal.filter(y => !/^[px]:/.test(y.clave))[0];
+    const pista = sosp ? `<p class="rp-pista">Lo que más se repite antes de tus síntomas: <button type="button" class="link" data-ir="${sosp.receta ? irItem("r", sosp.clave) : irItem("a", sosp.clave)}">${esc(sosp.nombre)}</button>.</p>` : "";
+    return `<section class="ajuste resumen-per"><p class="rp-main"><b>${con} de ${tot}</b> días con molestias.</p>${delta ? `<p class="rp-delta">${delta}</p>` : ""}${pista}</section>`;
+  }
   function vistaStats() {
     const per = PER_STATS.find(x => x.d === state.statsPer) || PER_STATS[1];
     const seg = `<div class="seg inf-seg">${PER_STATS.map(x => `<button type="button" data-statsper="${x.d}" aria-pressed="${x === per}">${x.n}</button>`).join("")}</div>`;
@@ -2281,7 +2305,7 @@
     })() : nube.clave ? `<div class="claude-card vacia"><span class="cc-eti">Informe de Claude · ${MODO_INF[modo].n}</span>
         <span class="cc-txt">Aún no hay informe ${modo === "semana" ? "de la semana" : modo === "mes" ? "del mes" : "del año"}. Claude lo escribe cada lunes; si no quieres esperar, <a class="link" href="#/ajustes">pídelo en Ajustes</a>.</span></div>` : "";
     if (!entradas().some(e => e.tipo !== "estres"))
-      return seg + claude + `<div class="empty" style="padding:28px 0">Cuando apuntes comidas y síntomas en Hoy, aquí verás cómo vas.</div>` + aprenderHtml();
+      return seg + faseCardHtml() + claude + `<div class="empty" style="padding:28px 0">Cuando apuntes comidas y síntomas en Hoy, aquí verás cómo vas.</div>` + aprenderHtml();
     const p = ultimosDias(per.d);
     const zs = [0, 1, 2].map(z => p.lista.filter(d => !d.prov && zonaDia(d) === z).length), nProv = p.lista.filter(d => d.prov).length;
     const tipos = Object.entries(p.tipos).sort((a, b) => b[1].n - a[1].n), maxT = tipos.length ? tipos[0][1].n : 0, totS = tipos.reduce((a, [, t]) => a + t.n, 0);
@@ -2313,7 +2337,7 @@
       `<div class="pila">${["estr", "normal", "diarr"].filter(g => p.bristol[g]).map(g =>
           `<i class="g-${g}" style="flex:${p.bristol[g]}" title="${GRUPO_BRISTOL[g]}: ${p.bristol[g]}"></i>`).join("")}</div>
        <div class="pila-ley">${["estr", "normal", "diarr"].map(g => `<span><i class="g-${g}"></i>${GRUPO_BRISTOL[g]}: <b>${p.bristol[g]}</b></span>`).join("")}</div>`) : "";
-    return `${seg}
+    return `${seg}${faseCardHtml()}${resumenPeriodo(p, per, v)}
       <section class="ajuste graf"><div class="estado-cab"><h3>Cómo has estado</h3>
         <span class="zonas-n">${zs.map((n, z) => `<span class="z${z}"><b>${n}</b>${ZONA_N[z].toLowerCase()}</span>`).join("")}</span></div>
         ${zs[0] + zs[1] + zs[2] + nProv ? graficaEstado(p.lista, per.d) : `<p class="ayuda">Nada apuntado en este período.</p>`}
