@@ -3342,7 +3342,10 @@
       // (también si un alimento sale dos veces, en plural o con un paréntesis distinto)
       const clave = n => norm(String(n)).replace(/\(.*?\)/g, " ").replace(/[^a-z0-9ñ]+/g, " ").trim()
         .split(" ").map(w => w.length > 3 ? w.replace(/s$/, "") : w).join(" ");
-      const firma = [...new Set(itemsDeEntrada(e).map(nombreItem).map(clave).filter(Boolean))].sort().join("|");
+      // Lo escrito a mano cuenta como aquello a lo que equivale en datos/equivalencias.js (la revisión semanal las unifica)
+      const deItem = x => { const r = x.k === "p" && resolver(x.v);
+        return r && r.length ? r.map(clave).sort().join("+") : clave(x.k === "a" ? x.v : nombreItem(x)); };
+      const firma = [...new Set(itemsDeEntrada(e).map(deItem).filter(Boolean))].sort().join("|");
       if (!firma) continue;
       if (vistas.has(firma)) continue;
       vistas.add(firma); ultimas.push(e);
