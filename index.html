@@ -844,6 +844,71 @@
   .st-cerrar{width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);font-size:1.2rem;line-height:1;cursor:pointer;color:var(--muted)}
   .st-det .fila-s{box-shadow:none;background:var(--bg)}
   .st-det .semaforo{margin-top:0}
+  /* Casi negro: barra de abajo y lo elegido en las cabeceras */
+  :root{--negro:#171715}
+  .tabbar{background:rgba(23,23,21,.93);border-color:rgba(255,255,255,.1)}
+  .cab-btns .cab-hoy[aria-current="date"],.cab-seg .comer-seg button[aria-pressed="true"],.per-pild button[aria-pressed="true"],
+  .cab-btns .cab-accion[aria-expanded="true"]{background:var(--negro);color:#fff}
+  .panel-dia .semana .dia.dia[aria-pressed="true"]{background:var(--negro)}
+  .cab-btns .cab-hoy[aria-current="date"] small{color:rgba(255,255,255,.7)}
+  .chip[aria-pressed="true"]{background:var(--negro);border-color:var(--negro);color:#fff}
+  /* ===== Hoy «lo mínimo» ===== */
+  .hoy-c{margin:6px 0 4px}
+  .hoy-c .semana{margin:8px 0 18px}
+  .hoy-c .semana .flecha{width:24px;height:44px}
+  .hoy-c .dia{background:none!important;border:0;min-height:0;padding:0;gap:5px;transition:transform .15s ease-out}
+  .hoy-c .dia small{font-size:.66rem;font-weight:600;color:var(--muted)}
+  .hoy-c .dia b{width:38px;max-width:100%;aspect-ratio:1;border-radius:50%;background:none!important;box-shadow:none!important;color:var(--ink)!important;
+    font-size:.95rem;font-weight:650;display:flex;align-items:center;justify-content:center;transition:background .25s ease-out,color .25s ease-out}
+  .hoy-c .dia[aria-pressed="true"] b{background:var(--negro)!important;color:#fff!important}
+  .hoy-c .dia.hoy:not([aria-pressed="true"]) b{box-shadow:inset 0 0 0 1.5px var(--line)!important}
+  .hoy-c .dia .marcas{display:block;width:6px;height:6px;border-radius:50%;background:transparent}
+  .hoy-c .dia .marcas i{display:none}
+  .hoy-c .dia.z-bien .marcas{background:var(--bajo)} .hoy-c .dia.z-reg .marcas{background:var(--poco)} .hoy-c .dia.z-mal .marcas{background:var(--alto)}
+  .hoy-c .dia:disabled{opacity:.35}
+  .hoy-c .dia:active{transform:scale(.93)}
+  .hoy-c .mes{background:var(--card);box-shadow:var(--sh);border:0}
+  .redondas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .redondas.n5{grid-template-columns:repeat(5,1fr)}
+  .redonda{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;font:inherit;font-size:.78rem;font-weight:600;color:var(--ink);cursor:pointer;padding:0}
+  .rd-ico{width:58px;height:58px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;transition:transform .15s ease-out}
+  .rd-ico svg{width:23px;height:23px}
+  .redonda:active .rd-ico{transform:scale(.92)}
+  .dia-cab{justify-content:space-between;gap:10px;margin-top:24px}
+  .dia-cab::after{display:none}
+  .dia-fase{border:0;background:none;font:inherit;font-size:.78rem;font-weight:600;color:var(--muted);cursor:pointer;padding:4px 0;white-space:nowrap}
+  /* Apuntes: una sola tarjeta con separadores */
+  .lista-dia{gap:0;background:var(--card);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
+  .lista-dia .ent{margin:0;width:100%;border:0!important;border-radius:0;box-shadow:none!important;background:none}
+  .lista-dia .ent + .ent{border-top:1px solid var(--line)!important}
+  .lista-dia .ent-hora{position:static;width:44px;font-size:.8rem;font-weight:600;color:var(--muted)}
+  .lista-dia .ent-cuerpo{display:flex;flex-direction:column-reverse}
+  .lista-dia .ent-tit{text-transform:none;letter-spacing:0;font-size:.76rem;font-weight:500}
+  .lista-dia .ent-res{margin:0;font-size:.95rem;font-weight:600}
+  .lista-dia .ent-det{padding:0 16px 14px 70px}
+  /* Estrés: icono en la cabecera y pregunta de cada mañana */
+  .cab-btns .cab-estres{width:40px;height:40px;border-radius:20px}
+  .cab-btns .cab-estres svg{width:21px;height:21px}
+  .cab-estres.e-bajo{color:var(--bajo)} .cab-estres.e-poco{color:var(--poco)} .cab-estres.e-alto{color:var(--alto)}
+  .cab-btns .cab-estres[aria-expanded="true"]{background:var(--negro);color:#fff}
+  header h1{padding-right:190px}
+  .banner-estres{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:14px 16px;margin-top:18px;animation:entra .35s cubic-bezier(.22,1,.36,1)}
+  .be-cab{display:flex;align-items:center;justify-content:space-between}
+  .be-x{width:32px;height:32px;border-radius:50%;border:0;background:var(--bg);color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer}
+  .be-ops{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
+  .be-op{border:0;border-radius:14px;min-height:42px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;padding:0 2px}
+  .be-op.e-bajo{background:var(--bajo-bg);color:var(--bajo)} .be-op.e-poco{background:var(--poco-bg);color:var(--poco)} .be-op.e-alto{background:var(--alto-bg);color:var(--alto)}
+  .be-op:active{transform:scale(.95)}
+  .be-nota{margin:8px 0 0;font-size:.74rem;color:var(--muted)}
+  .hoy-c + .pliegue.estres,.banner-estres + .pliegue.estres{margin-top:14px}
+  /* Alimentos sin subrayado: toda la fila ya se puede pulsar */
+  .al-fila .name.link-item{text-decoration:none}
+  /* Textos que no se pisan ni saltan de línea */
+  .rp-anillo .rp-num{font-weight:700;fill:var(--ink)}
+  .rp-anillo .rp-de{font:600 9px Montserrat,system-ui,sans-serif;fill:var(--muted)}
+  .estado-cab{flex-wrap:wrap;row-gap:4px}
+  .zonas-n{flex-wrap:nowrap;white-space:nowrap;gap:8px}
+  .linea .zona-t{font-size:9.5px}
   .al-fila{transition:transform .15s ease-out,box-shadow .2s ease-out}
   .al-fila:active{transform:scale(.985)}
   @media (prefers-reduced-motion:reduce){
@@ -857,7 +922,7 @@
   <header id="cabecera">
     <h1 id="titulo"></h1>
     <div class="cab-seg" id="cab-seg" hidden></div>
-    <div class="cab-btns" id="cab-btns" hidden><button type="button" class="cab-accion cab-hoy" id="cab-hoy" aria-label="Volver a hoy"></button><button type="button" class="cab-accion" id="cab-accion" aria-label="Elegir mes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></div>
+    <div class="cab-btns" id="cab-btns" hidden><button type="button" class="cab-accion cab-estres" id="cab-estres" aria-label="Estrés del día" aria-expanded="false"></button><button type="button" class="cab-accion cab-hoy" id="cab-hoy" aria-label="Volver a hoy"></button><button type="button" class="cab-accion" id="cab-accion" aria-label="Elegir mes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></div>
     <p id="subtitulo"></p>
     <p class="ocultos-link" id="ocultos-link" hidden></p>
   </header>
@@ -1753,10 +1818,16 @@
       </button>`;
     // Sin filtros: agrupadas por tipo. Con filtro o búsqueda: rejilla única.
     if (!state.tipo && !palabras.length) {
-      return nueva + R.tipos.map(t => {
+      // Como las categorías de alimentos: una tarjeta ancha por tipo; al tocarla, se ven sus recetas
+      return nueva + `<div class="grid cats rec-tipos">${R.tipos.map(t => {
         const del = res.filter(r => r.tipo === t.id);
-        return del.length ? `<h2 class="sec">${esc(t.nombre)}<small>${del.length}</small></h2><div class="grid">${del.map(tarjeta).join("")}</div>` : "";
-      }).join("") + aviso;
+        if (!del.length) return "";
+        const tuyas = del.filter(r => TUYAS[r.origen] || r.origen === "diario").length;
+        return `<button class="tile cat" data-rtipo="${t.id}" style="--tile:${t.color}" aria-label="${esc(t.nombre)}: ${del.length} recetas">
+          <div class="tile-body"><div class="tile-name">${esc(t.nombre)}</div>
+            <div class="counts"><span><b class="n-bajo">${del.length}</b> recetas${tuyas ? ` · ${tuyas} tuya${tuyas === 1 ? "" : "s"}` : ""}</span></div></div>
+          <div class="art"><img src="img/recetas/_tuya-${t.id}.svg" alt=""></div></button>`;
+      }).join("")}</div>` + aviso;
     }
     return `<div class="count">${res.length} receta${res.length === 1 ? "" : "s"}</div><div class="grid">${res.map(tarjeta).join("")}</div>` + aviso;
   }
@@ -2063,7 +2134,11 @@
     const mesVer = state.mesAbierto ? state.mes || state.dia.slice(0, 7) : state.dia.slice(0, 7);
     const [my, mm] = mesVer.split("-").map(Number);
     const nomMes = mayus(new Date(my, mm - 1, 1).toLocaleDateString("es-ES", { month: "long", year: "numeric" }));
-    return `<div class="panel-dia">
+    // Diseño «lo mínimo»: días sueltos, cuatro botones redondos y los apuntes en una sola tarjeta
+    const fase = retoActivo() ? faseCardHtml()
+      : "";
+    const faseChip = retoActivo() ? "" : `<button type="button" class="dia-fase" data-ir="#/fase">${FASES[faseDat.f].e} ${esc(FASES[faseDat.f].n)}</button>`;
+    return `<div class="hoy-c">
       ${state.mesAbierto ? `<div class="mes"><div class="mes-nav">
           <button class="flecha-m" data-mes="-1" aria-label="Mes anterior">‹</button><b>${esc(nomMes)}</b>
           <button class="flecha-m" data-mes="1" aria-label="Mes siguiente" ${mesVer >= hoyK.slice(0, 7) ? "disabled" : ""}>›</button></div>
@@ -2073,18 +2148,15 @@
         <div class="dias">${dias}</div>
         <button class="flecha" data-semana="1" aria-label="Semana siguiente" ${claveDia(domingo) >= hoyK ? "disabled" : ""}>›</button>
       </div>
-      <div class="acciones${dictarOn ? " n5" : ""}">
-        <button class="accion" data-ir="#/d/comida"><span>🍽️</span>Comida</button>
-        <button class="accion" data-ir="#/d/sintoma"><span>⚡</span>Síntoma</button>
-        <button class="accion" data-ir="#/d/heces"><span>🚽</span>Heces</button>
-        <button class="accion" data-ir="#/d/medicacion"><span>💊</span>Medicina</button>
-        ${dictarOn ? `<button class="accion" data-ir="#/d/voz"><span>🎤</span>Dictar</button>` : ""}
+      <div class="redondas${dictarOn ? " n5" : ""}">
+        ${[["comida", "Comida"], ["sintoma", "Síntoma"], ["heces", "Heces"], ["medicacion", "Medicina"], ...(dictarOn ? [["voz", "Dictar"]] : [])]
+          .map(([k, n]) => `<button type="button" class="redonda" data-ir="#/d/${k}"><span class="rd-ico">${ICO_APUNTE[k]}</span>${n}</button>`).join("")}
       </div></div>
-      ${faseCardHtml()}
+      ${bannerEstresAyer()}
+      ${state.estresAbierto ? estresHtml() : ""}
+      ${fase}
       ${infNuevo}
-      <h2 class="sec dia-cab">${esc(fechaLarga(state.dia))}<small>${delDia.length || ""}</small></h2>
-      ${estresHtml()}
-      ${resumenDia(delDia)}
+      <h2 class="sec dia-cab">${esc(fechaLarga(state.dia))}${faseChip}</h2>
       ${delDia.length ? listaDiaHtml(delDia)
         : `<div class="empty" style="padding:28px 0">Nada apuntado este día.</div>`}
       ${!nube.clave && entradas().length ? `<div class="aviso"><span>El diario se guarda solo en este dispositivo. <a href="#/ajustes">Conéctalo a GitHub</a> para no perderlo.</span></div>` : ""}`;
@@ -2127,6 +2199,34 @@
           <button type="button" class="btn" id="estres-listo">Listo</button></div></div>` : ""}
     </div>`;
   }
+
+  // Color del estrés: si no está marcado, se supone poco (verde)
+  const colorEstres = n => !n || n <= 2 ? "bajo" : n === 3 ? "poco" : "alto";
+  const ICO_EST = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3.5l2-5 3.5 10 2.5-7 1.5 2H21"/></svg>`;
+  function pintarEstresCab() {
+    const b = $("cab-estres"); if (!b) return;
+    const e = estresDia(state.dia), n = e ? e.estres : 0;
+    b.className = `cab-accion cab-estres e-${colorEstres(n)}`;
+    b.setAttribute("aria-label", `Estrés del día: ${n ? NIVEL_ESTRES[n] : "poco (sin marcar)"}. Cambiar`);
+    b.setAttribute("aria-expanded", !!state.estresAbierto);
+  }
+  // La primera vez del día que abres la app: pregunta por el estrés de ayer (si no está ya)
+  const K_ESTRES_PREG = "fodmap.estresPreguntado";
+  const ayerK = () => { const a = deClaveDia(hoy()); a.setDate(a.getDate() - 1); return claveDia(a); };
+  function bannerEstresAyer() {
+    if (state.dia !== hoy() || ls.get(K_ESTRES_PREG) === hoy() || estresDia(ayerK()) || !entradas().length) return "";
+    return `<section class="banner-estres" aria-label="Estrés de ayer"><div class="be-cab"><b>¿Qué tal el estrés ayer?</b>
+        <button type="button" class="be-x" data-estres-ayer="0" aria-label="Cerrar (cuenta como poco)">×</button></div>
+      <div class="be-ops">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="be-op e-${colorEstres(n)}" data-estres-ayer="${n}">${NIVEL_ESTRES[n]}</button>`).join("")}</div>
+      <p class="be-nota">Si no respondes, cuenta como poco.</p></section>`;
+  }
+  const ICO_APUNTE = {
+    comida: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.4"/><path d="M12 3.5v2"/></svg>`,
+    sintoma: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></svg>`,
+    heces: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>`,
+    medicacion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="m9.6 8.5 4.8 7"/></svg>`,
+    voz: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`
+  };
 
   // ---------- Informe: semanal de Claude + gráficas de más tiempo ----------
   const PERIODOS = [{ d: 28, n: "4 semanas" }, { d: 91, n: "3 meses" }, { d: 0, n: "Todo" }];
@@ -2336,11 +2436,11 @@
         return { k, fecha: deClaveDia(k), v: zs.length ? zs.reduce((a, b) => a + b, 0) / zs.length : null, prov: xs.every(x => x.prov || zonaDia(x) == null) };
       });
     } else pts = lista.map(x => ({ k: x.k, fecha: x.fecha, v: zonaDia(x), prov: !!x.prov }));
-    const W = 320, H = 168, T = 4, B = 20, L = 6, R = 6, alto = H - T - B, m = pts.length;
+    const W = 320, H = 168, T = 4, B = 20, G = 48, L = G + 8, R = 8, alto = H - T - B, m = pts.length; // G: columna de las etiquetas
     const X = i => L + (m <= 1 ? (W - L - R) / 2 : i * (W - L - R) / (m - 1));
     const Y = v => T + alto / 6 + v * alto / 3;
-    const bandas = [0, 1, 2].map(z => `<rect class="zona z-${z}" x="0" y="${T + z * alto / 3}" width="${W}" height="${alto / 3}"/>
-      <text class="zona-t" x="6" y="${T + z * alto / 3 + 12}">${ZONA_N[z]}</text>`).join("");
+    const bandas = [0, 1, 2].map(z => `<rect class="zona z-${z}" x="${G}" y="${T + z * alto / 3}" width="${W - G}" height="${alto / 3}" rx="4"/>
+      <text class="zona-t" x="${G - 6}" y="${T + z * alto / 3 + alto / 6 + 3}" text-anchor="end">${ZONA_N[z]}</text>`).join("");
     const con = pts.map((p, i) => ({ ...p, i })).filter(p => p.v != null);
     const hueco = con.length > 1 ? `<path class="hueco" d="${con.map((p, j) => (j ? "L" : "M") + X(p.i).toFixed(1) + " " + Y(p.v).toFixed(1)).join("")}"/>` : "";
     let tramos = "", prev = null;
@@ -2428,7 +2528,8 @@
     const bien = tot - con, r = 32, L = 2 * Math.PI * r;
     const anillo = `<svg class="rp-anillo" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="rp-fondo"/>
       <circle cx="40" cy="40" r="${r}" class="rp-arco" stroke-dasharray="${(L * bien / tot).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 40 40)"/>
-      <text x="40" y="45.5" text-anchor="middle">${bien}/${tot}</text></svg>`;
+      <text x="40" y="${String(bien).length > 2 ? 42 : 43}" text-anchor="middle" class="rp-num" style="font-size:${String(bien).length > 2 ? 17 : 22}px">${bien}</text>
+      <text x="40" y="55" text-anchor="middle" class="rp-de">de ${tot}</text></svg>`;
     return `<section class="ajuste resumen-per"><div class="rp-fila">${anillo}<div><p class="rp-main"><b>Días bien</b></p>
       <p class="rp-sub">${con ? `${con} con molestias` : "Ninguno con molestias"}</p>${delta ? `<p class="rp-delta">${delta}</p>` : ""}</div></div>${pista}</section>`;
   }
@@ -3595,6 +3696,7 @@
     $("cab-hoy").innerHTML = `<small>Hoy</small><b>${new Date().getDate()}</b>`;
     if (state.dia === hoy()) $("cab-hoy").setAttribute("aria-current", "date"); else $("cab-hoy").removeAttribute("aria-current");
     $("cab-accion").setAttribute("aria-expanded", !!state.mesAbierto);
+    pintarEstresCab();
     $("ocultos-link").hidden = !(rt.tab === "alimentos" && !det && nOcultos());
     $("ocultos-link").innerHTML = `${nOcultos()} alimento${nOcultos() === 1 ? "" : "s"} oculto${nOcultos() === 1 ? "" : "s"} · <a class="link" href="#/ajustes">Ver en Ajustes</a>`;
     $("cabecera-det").hidden = !det;
@@ -3773,11 +3875,22 @@
     if (b.dataset.statsper) { state.statsPer = Number(b.dataset.statsper); render(); } else location.hash = b.dataset.ir;
   });
   $("cab-hoy").addEventListener("click", () => { state.dia = hoy(); state.mesAbierto = false; state.estresAbierto = false; state.estresNota = null; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  $("cab-estres").innerHTML = ICO_EST;
+  $("cab-estres").addEventListener("click", () => {
+    const ab = !state.estresAbierto; state.estresAbierto = ab; state.estresNota = null; render();
+    if (ab) window.scrollTo({ top: 0, behavior: "smooth" });
+  });
   $("cab-accion").addEventListener("click", () => { state.mesAbierto = !state.mesAbierto; state.mes = state.dia.slice(0, 7); render(); });
   $("vista").addEventListener("click", e => {
     const el = e.target.closest("button"); if (!el) return;
     const d = el.dataset, b = borrador;
     const cerrarEstres = () => { state.estresAbierto = false; state.estresNota = null; };
+    if (d.estresAyer != null) {
+      const n = Number(d.estresAyer), k = ayerK();
+      ls.set(K_ESTRES_PREG, hoy());
+      if (n) { guardarEstres(k, n); avisar(`Estrés de ayer: ${NIVEL_ESTRES[n].toLowerCase()}`, () => { guardarEstres(k, 0); ls.set(K_ESTRES_PREG, null); render(); }); }
+      render(); return;
+    }
     if (d.dia) { state.dia = d.dia; state.mesAbierto = false; cerrarEstres(); render(); return; }
     if (d.atras != null) { if (history.length > 1) history.back(); else location.hash = "#/informe"; return; }
     if (d.plegar) { const a = state.entAbiertas; a.has(d.plegar) ? a.delete(d.plegar) : a.add(d.plegar); render(); return; }
@@ -3958,6 +4071,13 @@
   }
   filtroChips("niveles", "nivel");
   filtroChips("tipos", "tipo");
+  // Tarjeta de un tipo de receta: filtra por ese tipo (igual que su chip)
+  $("vista").addEventListener("click", e => {
+    const b = e.target.closest("[data-rtipo]"); if (!b) return;
+    state.tipo = b.dataset.rtipo;
+    $("tipos").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === state.tipo));
+    render(); window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 
   $("vista").addEventListener("click", e => {
     if (e.target.closest("[data-sientamal],[data-ocultar],[data-mostrar]")) return;
