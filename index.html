@@ -863,6 +863,16 @@
   .tile.rec .tile-name{font-size:.95rem;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .tile.rec .tile-meta{margin-top:2px}
   .tile.rec .adapt-tag{margin-top:5px}
+  /* Fondo semáforo detrás del dibujo de cada alimento y receta */
+  .sem-ico.n-bajo{background:color-mix(in srgb, var(--bajo) 30%, #fff)!important}
+  .sem-ico.n-poco{background:color-mix(in srgb, var(--poco) 42%, #fff)!important}
+  .sem-ico.n-alto{background:color-mix(in srgb, var(--alto) 34%, #fff)!important}
+  li.al-fila{align-items:center;padding:8px 12px 8px 8px;border:0;box-shadow:var(--sh);border-radius:18px}
+  li.al-fila > div{flex:1;min-width:0}
+  li.al-fila .sem-ico{width:52px;height:52px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center}
+  li.al-fila .sem-ico img{width:40px;margin:0}
+  li.al-fila .badges:empty{display:none}
+  li.al-fila .sem-ico .emo{font-size:1.75rem;line-height:1}
   /* ===== Hoy «lo mínimo» ===== */
   .hoy-c{margin:6px 0 4px}
   .hoy-c .semana{margin:8px 0 18px}
@@ -1618,6 +1628,48 @@
   // Enlace al informe de un alimento (a) o receta (r)
   const irItem = (k, v) => `#/informe/${k}/${encodeURIComponent(v)}`;
   const linkItem = (k, v, txt) => `<button type="button" class="link-item" data-ir="${irItem(k, v)}">${esc(txt)}</button>`;
+  // Icono propio de cada alimento: emoji según su nombre (el primero que encaja). Sin emoji claro, el dibujo de su categoría.
+  const EMO_AL = [
+    ["sustituto", "🍔"], ["hamburguesa", "🍔"], ["embutido", "🌭"], ["chorizo", "🌭"], ["sardina", "🐟"], ["tahini", "🌻"], ["aceite", "🫒"], ["aceituna", "🫒"], ["caldo", "🍲"],
+    ["especia", "🧂"], ["hierba", "🌿"], ["zumo", "🧃"], ["nectar$", "🧃"], ["bebida", "🥛"], ["agua de coco", "🥥"], ["coco", "🥥"],
+    ["cafe", "☕"], ["infusion", "🍵"], ["te$", "🍵"], ["kombucha", "🍵"], ["cerveza", "🍺"], ["vino espumoso", "🥂"], ["vino", "🍷"], ["sidra", "🍏"],
+    ["ginebra", "🥃"], ["vodka", "🥃"], ["whisky", "🥃"], ["ron$", "🥃"], ["agua$", "💧"],
+    ["palomitas", "🍿"], ["patatas fritas", "🍟"], ["tortitas", "🍘"], ["tortillas de maiz", "🫓"], ["galleta", "🍪"], ["bolleria", "🥐"], ["pastel", "🍰"],
+    ["helado", "🍦"], ["flan", "🍮"], ["natillas", "🍮"], ["gelatina", "🍮"], ["caramelo", "🍬"], ["chicle", "🍬"], ["merengue", "🍥"],
+    ["barrita", "🍫"], ["chocolate", "🍫"], ["cacao", "🍫"], ["turron", "🍫"], ["miel", "🍯"], ["sirope", "🍯"], ["jarabe", "🍯"], ["melaza", "🍯"],
+    ["mermelada", "🍓"], ["azucar", "🍬"], ["edulcorante", "🍬"], ["estevia", "🍬"],
+    ["salsa", "🥫"], ["ketchup", "🥫"], ["mayonesa", "🥫"], ["mostaza", "🥫"], ["concentrado de tomate", "🥫"], ["miso", "🥣"],
+    ["harina", "🌾"], ["almidon", "🌾"], ["fecula", "🌾"], ["maicena", "🌾"], ["salvado", "🌾"], ["germen", "🌾"], ["copos", "🥣"],
+    ["wasabi", ""], ["pasta de", "🍝"], ["pan$", "🍞"], ["biscote", "🍞"], ["crackers", "🍘"],
+    ["arroz", "🍚"], ["avena", "🌾"], ["trigo", "🌾"], ["cebada", "🌾"], ["centeno", "🌾"], ["espelta", "🌾"], ["escana", "🌾"], ["farro", "🌾"],
+    ["bulgur", "🌾"], ["cuscus", "🌾"], ["quinoa", "🌾"], ["mijo", "🌾"], ["teff", "🌾"], ["sorgo", "🌾"], ["amaranto", "🌾"], ["polenta", "🌽"],
+    ["kamut", "🌾"], ["grunkern", "🌾"],
+    ["quark", "🧀"], ["queso", "🧀"], ["mozzarella", "🧀"], ["halloumi", "🧀"], ["mascarpone", "🧀"], ["ricotta", "🧀"], ["requeson", "🧀"],
+    ["leche", "🥛"], ["yogur", "🥛"], ["kefir", "🥛"], ["lactosa", "🥛"], ["suero", "🥛"], ["nata$", "🥛"], ["mantequilla", "🧈"], ["ghee", "🧈"], ["margarina", "🧈"],
+    ["huevo", "🥚"], ["beicon", "🥓"], ["jamon", "🍖"], ["cecina", "🥩"], ["pollo", "🍗"], ["pavo", "🍗"], ["ternera", "🥩"], ["cerdo", "🥩"], ["cordero", "🥩"],
+    ["conejo", "🥩"], ["gamba", "🦐"], ["mejillon", "🦪"], ["calamar", "🦑"], ["pescado", "🐟"], ["sardina", "🐟"],
+    ["falafel", "🧆"], ["alubia", "🫘"], ["judias azuki", "🫘"], ["judias de lima", "🫘"], ["lenteja", "🫘"], ["garbanzo", "🫘"], ["soja", "🫘"],
+    ["edamame", "🫘"], ["guisante", "🌱"], ["judias verdes", "🌱"], ["tirabeque", "🌱"],
+    ["cacahuete", "🥜"], ["nuez", "🥜"], ["nueces", "🥜"], ["almendra", "🥜"], ["avellana", "🌰"], ["anacardo", "🥜"], ["pistacho", "🥜"], ["pinones", "🥜"],
+    ["castana", "🌰"], ["chufa", "🌰"], ["pipas de girasol", "🌻"], ["pipas", "🌻"], ["semillas", "🌻"], ["tahini", "🌻"],
+    ["tomate", "🍅"], ["berenjena", "🍆"], ["brocoli", "🥦"], ["zanahoria", "🥕"], ["maiz", "🌽"], ["mazorquita", "🌽"], ["pepin", "🥒"], ["calabacin", "🥒"],
+    ["pimiento", "🫑"], ["guindilla", "🌶️"], ["jalapeno", "🌶️"], ["ajo$", "🧄"], ["cebolla", "🧅"], ["cebolleta", "🧅"], ["chalota", "🧅"], ["puerro", "🧅"],
+    ["champinon", "🍄"], ["seta", "🍄"], ["boletus", "🍄"], ["lechuga", "🥬"], ["rucula", "🥬"], ["espinaca", "🥬"], ["acelga", "🥬"], ["col$", "🥬"],
+    ["coles", "🥬"], ["lombarda", "🥬"], ["endibia", "🥬"], ["radicchio", "🥬"], ["pak choi", "🥬"], ["chucrut", "🥬"], ["kale", "🥬"],
+    ["brotes", "🌱"], ["alga", "🍙"], ["patata", "🥔"], ["boniato", "🍠"], ["mandioca", "🥔"], ["calabaza", "🎃"], ["jengibre", ""],
+    ["arandano", "🫐"], ["goji", "🫐"], ["moras", "🫐"], ["frambuesa", "🍓"], ["fresa", "🍓"], ["limon", "🍋"], ["lima$", "🍋"], ["clementina", "🍊"],
+    ["mandarina", "🍊"], ["naranja", "🍊"], ["kumquat", "🍊"], ["pomelo", "🍊"], ["kiwi", "🥝"], ["melon", "🍈"], ["sandia", "🍉"], ["pina", "🍍"],
+    ["platano", "🍌"], ["mango", "🥭"], ["papaya", "🥭"], ["aguacate", "🥑"], ["albaricoque", "🍑"], ["melocoton", "🍑"], ["nectarina", "🍑"],
+    ["cereza", "🍒"], ["ciruela", "🍑"], ["uva", "🍇"], ["pasas", "🍇"], ["manzana", "🍎"], ["pera", "🍐"]
+  ];
+  const sinTildes = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const emoCache = new Map();
+  // Cada clave encaja al principio de una palabra; con «$» al final, solo la palabra entera (té, pan, col…)
+  const EMO_RE = EMO_AL.map(([k, e]) => [new RegExp("(^|[^a-z])" + k.replace(/\$$/, "(?![a-z])")), e]);
+  const emojiAlimento = nombre => {
+    if (!emoCache.has(nombre)) { const n = sinTildes(nombre), x = EMO_RE.find(([r]) => r.test(n)); emoCache.set(nombre, x ? x[1] : ""); }
+    return emoCache.get(nombre);
+  };
   // ---------- Alimentos ----------
   function filaAlimento(it, conCategoria) {
     const nota = D.notas[it.nombre];
@@ -1628,13 +1680,13 @@
     const tipos = it.cat.tipos && it.niveles.some(n => n !== "bajo") ? esc(it.cat.tipos) : "";
     const meta = [conCategoria ? esc(it.cat.nombre) : "", tipos].filter(Boolean).join(" · ");
     return `<li class="clic al-fila${conLactosa(it.nombre) ? " no-apto" : ""}" data-ir="${irItem("a", it.nombre)}">
-      ${conCategoria ? `<img src="${img(it.cat)}" alt="">` : ""}
+      <span class="sem-ico n-${["alto", "poco", "bajo"].find(l => it.niveles.includes(l)) || "bajo"}" aria-hidden="true">${emojiAlimento(it.nombre) ? `<span class="emo">${emojiAlimento(it.nombre)}</span>` : `<img src="${img(it.cat)}" alt="">`}</span>
       <div>
         <button type="button" class="name link-item" data-ir="${irItem("a", it.nombre)}">${esc(it.nombre)}</button>
         ${meta ? `<div class="meta">${meta}</div>` : ""}
         ${nota ? `<div class="note">${esc(nota)}</div>` : ""}${doble}${hist}
       </div>
-      <div class="badges">${NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("")}${badgeLac(it.nombre)}</div>
+      <div class="badges">${it.niveles.length > 1 ? NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("") : ""}${badgeLac(it.nombre)}</div>
       ${oculto(it.nombre)
         ? `<button class="gusto mostrar" data-mostrar="${esc(it.nombre)}" aria-label="Volver a mostrar ${esc(it.nombre)}">${ICO_MOSTRAR}</button>`
         : `<button class="gusto" data-ocultar="${esc(it.nombre)}" aria-label="No me gusta: ocultar ${esc(it.nombre)}">${ICO_OCULTAR}</button>`}
@@ -1816,8 +1868,10 @@
     const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque su base no te gusta${sientaMal.size ? ", no te sienta bien" : ""}${lactosa ? " o lleva lactosa" : ""}.`);
     const nueva = palabras.length ? "" : `<button class="btn sec" data-ir="#/re/nueva" style="width:100%;margin:8px 0 2px">＋ Nueva receta</button>`;
     if (!res.length) return nueva + `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>` + aviso;
+    // Fondo semáforo: el peor nivel FODMAP de sus ingredientes
+    const nivelRec = r => ["alto", "poco", "bajo"].find(l => r.ingredientes.some(i => nivelIng(i) === l)) || "bajo";
     const tarjeta = r => `<button class="tile rec" data-ir="#/r/${r.id}" style="--tile:${tipoPorId[r.tipo].color}">
-        <div class="art"><img src="${imgReceta(r)}" alt=""></div>
+        <div class="art sem-ico n-${nivelRec(r)}"><img src="${imgReceta(r)}" alt=""></div>
         <div class="tile-body">
           <div class="tile-name">${esc(r.nombre)}</div>
           <div class="tile-meta">${r.raciones} ${r.raciones === 1 ? "ración" : "raciones"} · ${esc(r.tiempo)}</div>
@@ -2169,8 +2223,7 @@
       ${infNuevo}
       <h2 class="sec dia-cab">${esc(fechaLarga(state.dia))}${faseChip}</h2>
       ${delDia.length ? listaDiaHtml(delDia)
-        : `<div class="empty" style="padding:28px 0">Nada apuntado este día.</div>`}
-      ${!nube.clave && entradas().length ? `<div class="aviso"><span>El diario se guarda solo en este dispositivo. <a href="#/ajustes">Conéctalo a GitHub</a> para no perderlo.</span></div>` : ""}`;
+        : `<div class="empty" style="padding:28px 0">Nada apuntado este día.</div>`}`;
   }
 
   // Resumen de una línea y, con muchas entradas, agrupadas por franja del día
