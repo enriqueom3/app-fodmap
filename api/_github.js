@@ -17,6 +17,20 @@ function cabecerasGitHub(token) {
   };
 }
 
+// Freno a los intentos de contraseña: 5 fallos seguidos desde la misma IP = 15 minutos bloqueada
+// (aunque acierte después). Se guarda en memoria de la función, así que es un freno de mejor
+// esfuerzo: cada instancia de Vercel lleva su propia cuenta y se reinicia al reciclarse.
+const fallos = new Map(); // ip → { n, ultimo, hasta }
+const MAX_FALLOS = 5, BLOQUEO = 15 * 60e3, OLVIDO = 15 * 60e3;
+const ipDe = req => String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "?";
+function anotarFallo(ip) {
+  const ahora = Date.now();
+  if (fallos.size > 500) for (const [k, v] of fallos) if (ahora - v.ultimo > OLVIDO) fallos.delete(k);
+  const f = fallos.get(ip);
+  const n = f && ahora - f.ultimo < OLVIDO ? f.n + 1 : 1;
+  fallos.set(ip, { n, ultimo: ahora, hasta: n >= MAX_FALLOS ? ahora + BLOQUEO : 0 });
+}
+
 // Comprueba configuración y contraseña. Devuelve { url, token } o null (ya ha respondido).
 export function preparar(req, res, ruta) {
   res.setHeader("Cache-Control", "no-store");
@@ -26,10 +40,18 @@ export function preparar(req, res, ruta) {
     res.status(503).json({ error: "Falta configurar GITHUB_TOKEN y APP_CLAVE en Vercel." });
     return null;
   }
+  const ip = ipDe(req), f = fallos.get(ip);
+  if (f && f.hasta > Date.now()) {
+    res.setHeader("Retry-After", String(Math.ceil((f.hasta - Date.now()) / 1000)));
+    res.status(429).json({ error: "Demasiados intentos. Espera unos minutos." });
+    return null;
+  }
   if (!mismaClave(req.headers["x-clave"], APP_CLAVE)) {
+    anotarFallo(ip);
     res.status(401).json({ error: "Contraseña incorrecta." });
     return null;
   }
+  fallos.delete(ip);
   return { url: `https://api.github.com/repos/${repo}/contents/${ruta}`, token: GITHUB_TOKEN };
 }
 
