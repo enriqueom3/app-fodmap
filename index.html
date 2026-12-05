@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3efe7">
+<meta name="theme-color" content="#f2eee6">
 <title>FODMAP</title>
 <meta name="description" content="Consulta si un alimento es bajo, moderado o alto en FODMAP.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -720,12 +720,143 @@
   .acciones.n5{grid-template-columns:repeat(5,1fr)}
   .acciones.n5 .accion{font-size:.74rem}
   .hb-col i.i-med{background:var(--med)}
+  /* ===== v46: diseño elegido (color C1, Montserrat, cabecera C, barra A, semana A2, apuntes B) ===== */
+  @font-face{font-family:"Montserrat";font-style:normal;font-weight:100 900;font-display:swap;
+    src:url(fuentes/montserrat-latin.woff2) format("woff2")}
+  :root{
+    --bg:#f2eee6; --card:#ffffff; --ink:#26251f; --muted:#8a8577; --line:#e9e3d8;
+    --acc:#5e6b34; --acc-bg:#e9ebd9;
+    --alto:#c8643b; --alto-bg:#f6e1d6;
+    --sh:0 10px 28px rgba(54,40,24,.07),0 2px 4px rgba(54,40,24,.04);
+  }
+  body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  header h1{letter-spacing:-.025em}
+  /* Cabecera: Hoy + mes juntos en una píldora */
+  .cab-btns{gap:0;background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:4px}
+  .cab-btns .cab-accion{width:40px;height:40px;box-shadow:none;background:none}
+  .cab-btns .cab-accion[aria-expanded="true"]{background:var(--acc);color:#fff}
+  .cab-btns .cab-hoy{width:auto;padding:0 13px;border-radius:20px;flex-direction:row;gap:5px;color:var(--acc);transition:background .25s ease-out}
+  .cab-btns .cab-hoy small{font-size:.82rem;font-weight:700;text-transform:none;letter-spacing:0}
+  .cab-btns .cab-hoy b{font-size:.82rem;font-weight:700}
+  .cab-btns .cab-hoy[aria-current="date"]{background:var(--acc-bg)}
+  header h1{padding-right:140px}
+  /* Semana: pastillas teñidas por cómo fue el día; el elegido en oscuro */
+  .panel-dia .semana .dias{gap:4px}
+  .panel-dia .semana .dia.dia{min-height:64px;border-radius:20px;padding:0;gap:3px;background:transparent;justify-content:center;
+    transition:background .25s ease-out,transform .15s ease-out}
+  .panel-dia .semana .dia.dia small{font-size:.66rem;font-weight:600;color:var(--muted)}
+  .panel-dia .semana .dia.dia b{width:auto;max-width:none;aspect-ratio:auto;background:none;box-shadow:none;color:var(--ink);font-size:.95rem;font-weight:700;border-radius:0}
+  .panel-dia .semana .dia.dia .marcas{display:none}
+  .panel-dia .semana .dia.z-bien{background:var(--bajo-bg)} .panel-dia .semana .dia.z-bien small{color:var(--bajo)}
+  .panel-dia .semana .dia.z-reg{background:var(--poco-bg)} .panel-dia .semana .dia.z-reg small{color:var(--poco)}
+  .panel-dia .semana .dia.z-mal{background:var(--alto-bg)} .panel-dia .semana .dia.z-mal small{color:var(--alto)}
+  .panel-dia .semana .dia.dia[aria-pressed="true"]{background:var(--ink)}
+  .panel-dia .semana .dia.dia[aria-pressed="true"] small{color:rgba(255,255,255,.7)}
+  .panel-dia .semana .dia.dia[aria-pressed="true"] b{color:#fff}
+  .panel-dia .semana .dia.dia:disabled{opacity:.4}
+  .panel-dia .semana .dia.dia:active{transform:scale(.95)}
+  /* Apuntes: la hora a la izquierda, fuera de la tarjeta */
+  .lista-dia .ent{position:relative;margin-left:54px;width:calc(100% - 54px)}
+  .lista-dia .ent-hora{position:absolute;left:-54px;top:13px;width:46px;font-size:.8rem;font-weight:600;color:var(--muted)}
+  .lista-dia .ent-det{padding-left:14px}
+  /* Barra de abajo: píldora oscura; la sección activa en blanco con su nombre */
+  /* Cristal: barra oscura translúcida que deja ver (difuminado) lo que pasa por debajo */
+  .tabbar{width:min(380px, calc(100% - 32px));justify-content:space-between;border-radius:34px;padding:8px;
+    background:rgba(38,37,31,.74);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 14px 34px rgba(38,37,31,.30),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(0,0,0,.25)}
+  .tab-pill{position:absolute;top:8px;left:0;height:48px;width:0;border-radius:26px;pointer-events:none;z-index:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.84));
+    box-shadow:0 3px 10px rgba(0,0,0,.22),inset 0 1px 0 #fff,inset 0 -1px 1px rgba(0,0,0,.08)}
+  .tabbar.lista .tab-pill{transition:transform .45s cubic-bezier(.34,1.32,.64,1),width .45s cubic-bezier(.34,1.32,.64,1),opacity .2s}
+  .tab{position:relative;z-index:1;flex:none;max-width:none;min-width:52px;min-height:48px;flex-direction:row;gap:0;padding:0 14px;border-radius:26px;
+    color:rgba(255,255,255,.62);font-size:.88rem;background:none}
+  .tabbar.lista .tab{transition:color .3s ease-out,padding .35s cubic-bezier(.22,1,.36,1),transform .15s ease-out}
+  .tab .tab-ico,.tab[aria-current="page"] .tab-ico{width:auto;height:auto;background:none;color:inherit}
+  .tab-n{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;margin-left:0}
+  .tabbar.lista .tab-n{transition:max-width .4s cubic-bezier(.22,1,.36,1),opacity .25s ease-out,margin-left .4s cubic-bezier(.22,1,.36,1)}
+  .tab[aria-current="page"]{color:var(--ink);padding:0 18px}
+  .tab[aria-current="page"] .tab-n{max-width:96px;opacity:1;margin-left:8px}
+  .tab:active{transform:scale(.94)}
+  /* Cristal claro en la píldora de la cabecera y en los avisos */
+  .cab-btns{background:rgba(255,255,255,.62);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+    border:1px solid rgba(255,255,255,.8);box-shadow:var(--sh),inset 0 1px 0 #fff}
+  .toast{background:rgba(38,37,31,.82);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.12)}
+  /* Al cambiar de sección el contenido entra deslizándose hacia el lado al que vas */
+  @keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes entra-d{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+  @keyframes entra-i{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+  #vista.entra{animation:entra .32s cubic-bezier(.22,1,.36,1)}
+  #vista.entra-d{animation:entra-d .38s cubic-bezier(.22,1,.36,1)}
+  #vista.entra-i{animation:entra-i .38s cubic-bezier(.22,1,.36,1)}
+  /* ===== Ronda 3: Comer (cabecera B, categorías C) y Entender (período arriba, resumen B, apartados B) ===== */
+  .cab-seg{position:absolute;top:0;right:0}
+  .cab-seg[hidden]{display:none}
+  #cabecera:has(#cab-seg:not([hidden])) h1{min-height:48px;margin-bottom:10px;display:flex;align-items:center}
+  .cab-seg .comer-seg,.per-pild{display:flex;gap:2px;margin:0;padding:4px;border-radius:24px;
+    background:rgba(255,255,255,.62);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+    border:1px solid rgba(255,255,255,.8);box-shadow:var(--sh),inset 0 1px 0 #fff}
+  .cab-seg .comer-seg button{min-height:40px;padding:0 13px;font-size:.84rem;border-radius:20px;color:var(--muted);transition:background .25s ease-out,color .25s ease-out}
+  .cab-seg .comer-seg button[aria-pressed="true"]{background:var(--acc-bg);color:var(--acc);box-shadow:none;font-weight:700}
+  .per-pild button{display:flex;align-items:center;min-width:40px;height:40px;padding:0 9px;border:0;border-radius:20px;background:none;color:var(--muted);cursor:pointer;
+    transition:background .25s ease-out,color .25s ease-out,padding .35s cubic-bezier(.22,1,.36,1)}
+  .per-pild svg{width:22px;height:22px;flex:none}
+  .per-n{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:.84rem;font-weight:700;
+    transition:max-width .4s cubic-bezier(.22,1,.36,1),opacity .25s ease-out,margin-left .4s cubic-bezier(.22,1,.36,1)}
+  .per-pild button[aria-pressed="true"]{background:var(--acc-bg);color:var(--acc);padding:0 13px 0 10px}
+  .per-pild button[aria-pressed="true"] .per-n{max-width:80px;opacity:1;margin-left:6px}
+  /* Buscador de cristal con lupa */
+  .search{padding-left:46px;background:rgba(255,255,255,.62) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8577' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 16px 50%/20px;
+    backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border:1px solid rgba(255,255,255,.85);box-shadow:var(--sh)}
+  .search:focus{border-color:var(--acc);background-color:rgba(255,255,255,.85)}
+  /* Categorías: tarjetas anchas de color, dibujo grande a la derecha */
+  .grid.cats{grid-template-columns:1fr;gap:10px}
+  @media (min-width:600px){ .grid.cats{grid-template-columns:repeat(2,1fr)} }
+  .tile.cat{flex-direction:row;align-items:center;background:var(--tile);border:0;box-shadow:none;min-height:100px;padding:14px 12px 14px 18px}
+  .tile.cat .tile-body{flex:1;padding:0}
+  .tile.cat .tile-name{font-size:1.02rem;font-weight:700}
+  .tile.cat .counts{margin-top:4px;font-size:.8rem;color:color-mix(in srgb, var(--ink) 62%, transparent)}
+  .tile.cat .n-bajo{color:var(--bajo);font-size:1rem;font-weight:700}
+  .tile.cat .art{background:none;aspect-ratio:auto;width:96px;flex:none}
+  .tile.cat .art img{width:100%}
+  /* Resumen con anillo */
+  .rp-fila{display:flex;align-items:center;gap:16px}
+  .rp-anillo{width:84px;height:84px;flex:none}
+  .rp-anillo circle{fill:none;stroke-width:9}
+  .rp-fondo{stroke:var(--line)} .rp-arco{stroke:var(--bajo);stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.22,1,.36,1)}
+  .rp-anillo text{font:700 19px Montserrat,system-ui,sans-serif;fill:var(--ink)}
+  .resumen-per .rp-main{margin:0;font-size:1.05rem}
+  .rp-sub{margin:1px 0 0;color:var(--muted);font-size:.86rem}
+  .resumen-per .rp-delta{margin:5px 0 0;font-size:.8rem}
+  /* Apartados en rejilla */
+  .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .st-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;background:var(--card);border-radius:20px;box-shadow:var(--sh);
+    padding:13px 14px 14px;font:inherit;color:var(--ink);cursor:pointer;min-width:0;transition:transform .15s ease-out,box-shadow .2s ease-out}
+  .st-tile:active{transform:scale(.97)}
+  .st-tile.abierta{box-shadow:0 0 0 2px var(--acc),var(--sh)}
+  .stt-ico{font-size:1.15rem;line-height:1}
+  .stt-tit{margin-top:7px;font-size:.78rem;font-weight:600;color:var(--muted)}
+  .stt-val{font-size:.76rem;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stt-val b{font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+  .stt-val.txt b{font-size:1rem}
+  .st-det{background:var(--card);border-radius:var(--radius);box-shadow:var(--sh);padding:14px 16px 16px;margin-top:10px;animation:entra .3s cubic-bezier(.22,1,.36,1)}
+  .st-det-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .st-cerrar{width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);font-size:1.2rem;line-height:1;cursor:pointer;color:var(--muted)}
+  .st-det .fila-s{box-shadow:none;background:var(--bg)}
+  .st-det .semaforo{margin-top:0}
+  .al-fila{transition:transform .15s ease-out,box-shadow .2s ease-out}
+  .al-fila:active{transform:scale(.985)}
+  @media (prefers-reduced-motion:reduce){
+    .tabbar.lista .tab,.tabbar.lista .tab-n,.panel-dia .semana .dia.dia,.cab-btns .cab-hoy,.al-fila,.tabbar.lista .tab-pill{transition:none}
+    #vista.entra,#vista.entra-d,#vista.entra-i{animation:none}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header id="cabecera">
     <h1 id="titulo"></h1>
+    <div class="cab-seg" id="cab-seg" hidden></div>
     <div class="cab-btns" id="cab-btns" hidden><button type="button" class="cab-accion cab-hoy" id="cab-hoy" aria-label="Volver a hoy"></button><button type="button" class="cab-accion" id="cab-accion" aria-label="Elegir mes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></div>
     <p id="subtitulo"></p>
     <p class="ocultos-link" id="ocultos-link" hidden></p>
@@ -762,21 +893,21 @@
 <div class="toast" id="toast" role="status" hidden><span id="toast-txt"></span><button id="toast-deshacer">Deshacer</button></div>
 
 <nav class="tabbar" aria-label="Secciones">
-  <button class="tab" data-tab="diario">
+  <button class="tab" data-tab="diario" aria-label="Hoy">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg></span>
-    Hoy
+    <span class="tab-n">Hoy</span>
   </button>
-  <button class="tab" data-tab="comer">
+  <button class="tab" data-tab="comer" aria-label="Comer">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1.5-1.6-4.6-1.9-6.3 0-2 2.3-1.5 6.6.6 9.6 1.4 2 3 3.4 4.4 2.9.6-.2.9-.4 1.3-.4s.7.2 1.3.4c1.4.5 3-.9 4.4-2.9 2.1-3 2.6-7.3.6-9.6-1.7-1.9-4.8-1.6-6.3 0Z"/><path d="M12 7c0-1.8.8-3.3 2.5-4"/></svg></span>
-    Comer
+    <span class="tab-n">Comer</span>
   </button>
-  <button class="tab" data-tab="informe">
+  <button class="tab" data-tab="informe" aria-label="Entender">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V7M17 16v-6"/></svg></span>
-    Entender
+    <span class="tab-n">Entender</span>
   </button>
-  <button class="tab" data-tab="ajustes">
+  <button class="tab" data-tab="ajustes" aria-label="Ajustes">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span>
-    Ajustes
+    <span class="tab-n">Ajustes</span>
   </button>
 </nav>
 
@@ -1420,7 +1551,7 @@
     const doble = it.niveles.length > 1 ? `<div class="note">Aparece en varios niveles: depende de la ración o la variante.</div>` : "";
     const tipos = it.cat.tipos && it.niveles.some(n => n !== "bajo") ? esc(it.cat.tipos) : "";
     const meta = [conCategoria ? esc(it.cat.nombre) : "", tipos].filter(Boolean).join(" · ");
-    return `<li${conLactosa(it.nombre) ? ' class="no-apto"' : ""}>
+    return `<li class="clic al-fila${conLactosa(it.nombre) ? " no-apto" : ""}" data-ir="${irItem("a", it.nombre)}">
       ${conCategoria ? `<img src="${img(it.cat)}" alt="">` : ""}
       <div>
         <button type="button" class="name link-item" data-ir="${irItem("a", it.nombre)}">${esc(it.nombre)}</button>
@@ -1440,18 +1571,17 @@
     <button type="button" data-ir="#/recetas" aria-pressed="${actual === "recetas"}">Recetas</button></div>`;
   function vistaCategorias() {
     const nP = Object.keys(productos).length;
-    return segComer("alimentos") + faseNotaComer() + `<div class="atajos">
+    return faseNotaComer() + `<div class="atajos">
       <button type="button" data-ir="#/productos"><span>📷</span>Tus productos${nP ? `<small>${nP}</small>` : ""}</button>
       <button type="button" data-ir="#/fichas"><span>📖</span>Fichas<small>${Object.keys(FI.items).length}</small></button></div>
-      <div class="grid">${D.categorias.map(c => {
+      <div class="grid cats">${D.categorias.map(c => {
       const n = NIVELES.map(k => c[k].length), total = n[0] + n[1] + n[2];
-      return `<button class="tile" data-ir="#/c/${c.id}" style="--tile:${TONO[c.id]}">
-        <div class="art"><img src="${img(c)}" alt=""></div>
+      return `<button class="tile cat" data-ir="#/c/${c.id}" style="--tile:${TONO[c.id]}" aria-label="${esc(c.nombre)}: ${n[0]} bajos de ${total}">
         <div class="tile-body">
           <div class="tile-name">${esc(c.nombre)}</div>
-          <div class="bar">${NIVELES.map((k, i) => n[i] ? `<span class="d-${k}" style="flex:${n[i]}"></span>` : "").join("")}</div>
-          <div class="counts">${NIVELES.map((k, i) => `<span><span class="dot d-${k}" style="width:7px;height:7px;margin-right:4px"></span><b>${n[i]}</b></span>`).join("")}<span style="margin-left:auto">${total}</span></div>
+          <div class="counts"><span><b class="n-bajo">${n[0]}</b> bajos · ${n[1] + n[2]} con cuidado</span></div>
         </div>
+        <div class="art"><img src="${img(c)}" alt=""></div>
       </button>`;
     }).join("")}</div>`;
   }
@@ -1601,7 +1731,7 @@
   }
 
   // ---------- Recetas ----------
-  function vistaRecetas() { return (state.q || ruta().rec ? "" : segComer("recetas")) + vistaRecetasLista(); }
+  function vistaRecetas() { return vistaRecetasLista(); }
   function vistaRecetasLista() {
     const palabras = state.q.split(/\s+/).filter(Boolean);
     const candidatas = R.recetas.filter(r => (!state.tipo || r.tipo === state.tipo) && palabras.every(p => r.q.includes(p)));
@@ -1917,7 +2047,11 @@
       const k = claveDia(d), es = porDia[k] || [];
       const marcas = ["comida", "sintoma", "heces", "medicacion"].filter(t => es.some(e => e.tipo === t))
         .map(t => `<i class="m-${t === "sintoma" ? "sint" : t === "medicacion" ? "med" : t}"></i>`).join("");
-      return `<button class="dia${k === hoyK ? " hoy" : ""}${es.some(e => e.tipo !== "estres") ? " con" : ""}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
+      // Color del día (mismo criterio que «Cómo has estado»): sin síntomas = bien, leves = regular, moderados o fuertes = mal
+      const apunt = es.some(e => e.tipo !== "medicacion" && e.tipo !== "estres");
+      const sMax = Math.max(0, ...es.filter(e => e.tipo === "sintoma").flatMap(e => (e.sintomas || []).map(s => s.i || 1)));
+      const zona = !apunt ? "" : sMax >= 2 ? " z-mal" : sMax === 1 ? " z-reg" : " z-bien";
+      return `<button class="dia${k === hoyK ? " hoy" : ""}${es.some(e => e.tipo !== "estres") ? " con" : ""}${zona}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
         <small>${l}</small><b>${d.getDate()}</b><span class="marcas">${marcas}</span></button>`;
     }).join("");
     const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6);
@@ -2236,7 +2370,9 @@
   }
   const cabSub = (titulo, atras) => `<div class="sub-cab"><button type="button" class="volver-sub" ${atras ? "data-atras" : `data-ir="#/informe"`} aria-label="Volver">‹</button><h1>${esc(titulo)}</h1></div>`;
   // Sección plegable de Stats: título y resumen; al abrir, gráfica y luego detalles
-  const plegable = (id, ico, titulo, res, cuerpo) => `<details class="st" data-st="${id}"${state.stAbiertas.has(id) ? " open" : ""}>
+  // En Entender los apartados se recogen (stCol) y se pintan como rejilla de tarjetas; fuera, siguen siendo plegables
+  let stCol = null;
+  const plegable = (id, ico, titulo, res, cuerpo) => stCol ? (stCol.push({ id, ico, titulo, res, cuerpo }), "") : `<details class="st" data-st="${id}"${state.stAbiertas.has(id) ? " open" : ""}>
     <summary><span aria-hidden="true">${ico}</span><b>${titulo}</b><span class="st-res">${res}</span><span class="chev"></span></summary>
     <div class="st-cuerpo">${cuerpo}</div></details>`;
   // ---------- Personita: dónde te molesta ----------
@@ -2289,11 +2425,16 @@
     }
     const sosp = v.mal.filter(y => !/^[px]:/.test(y.clave))[0];
     const pista = sosp ? `<p class="rp-pista">Lo que más se repite antes de tus síntomas: <button type="button" class="link" data-ir="${sosp.receta ? irItem("r", sosp.clave) : irItem("a", sosp.clave)}">${esc(sosp.nombre)}</button>.</p>` : "";
-    return `<section class="ajuste resumen-per"><p class="rp-main"><b>${con} de ${tot}</b> días con molestias.</p>${delta ? `<p class="rp-delta">${delta}</p>` : ""}${pista}</section>`;
+    const bien = tot - con, r = 32, L = 2 * Math.PI * r;
+    const anillo = `<svg class="rp-anillo" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="rp-fondo"/>
+      <circle cx="40" cy="40" r="${r}" class="rp-arco" stroke-dasharray="${(L * bien / tot).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 40 40)"/>
+      <text x="40" y="45.5" text-anchor="middle">${bien}/${tot}</text></svg>`;
+    return `<section class="ajuste resumen-per"><div class="rp-fila">${anillo}<div><p class="rp-main"><b>Días bien</b></p>
+      <p class="rp-sub">${con ? `${con} con molestias` : "Ninguno con molestias"}</p>${delta ? `<p class="rp-delta">${delta}</p>` : ""}</div></div>${pista}</section>`;
   }
   function vistaStats() {
     const per = PER_STATS.find(x => x.d === state.statsPer) || PER_STATS[1];
-    const seg = `<div class="seg inf-seg">${PER_STATS.map(x => `<button type="button" data-statsper="${x.d}" aria-pressed="${x === per}">${x.n}</button>`).join("")}</div>`;
+    const seg = ""; // el período se elige arriba, en la cabecera (segPeriodo)
     const inf = leerInforme(), modo = modoDe(per.d), x = informeDe(inf, modo);
     const claude = x ? (() => {
       const nuevo = ls.get(K_INF_VISTO) !== firmaInforme(inf);
@@ -2312,6 +2453,7 @@
     const v = listaVeredictos();
     const top = masComido(p.desde, 6), maxC = top.length ? top[0].n : 0;
     const totB = p.bristol.estr + p.bristol.normal + p.bristol.diarr;
+    stCol = [];
     const sintomas = plegable("sintomas", "⚡", "Síntomas", totS ? `${totS} ${totS === 1 ? "vez" : "veces"}` : "Ninguno",
       personita(p.tipos) + (tipos.length ? tipos.map(([s, t]) => `<button type="button" class="fila-s" data-ir="#/informe/s/${encodeURIComponent(s)}">
           <span class="fs-n">${esc(nombreSint(s))}</span><span class="hb-col"><i style="width:${Math.max(t.n / maxT * 100, 4)}%"></i></span>
@@ -2337,14 +2479,34 @@
       `<div class="pila">${["estr", "normal", "diarr"].filter(g => p.bristol[g]).map(g =>
           `<i class="g-${g}" style="flex:${p.bristol[g]}" title="${GRUPO_BRISTOL[g]}: ${p.bristol[g]}"></i>`).join("")}</div>
        <div class="pila-ley">${["estr", "normal", "diarr"].map(g => `<span><i class="g-${g}"></i>${GRUPO_BRISTOL[g]}: <b>${p.bristol[g]}</b></span>`).join("")}</div>`) : "";
+    medsHtmlStats(p); estresHtmlStats(p);
+    const tarjetas = stGrid(stCol); stCol = null;
     return `${seg}${faseCardHtml()}${resumenPeriodo(p, per, v)}
       <section class="ajuste graf"><div class="estado-cab"><h3>Cómo has estado</h3>
         <span class="zonas-n">${zs.map((n, z) => `<span class="z${z}"><b>${n}</b>${ZONA_N[z].toLowerCase()}</span>`).join("")}</span></div>
         ${zs[0] + zs[1] + zs[2] + nProv ? graficaEstado(p.lista, per.d) : `<p class="ayuda">Nada apuntado en este período.</p>`}
         <p class="graf-sub" style="margin:8px 0 0">Bien: sin síntomas · Regular: solo leves · Mal: alguno moderado o fuerte.${per.d === 365 ? " Cada punto es una semana." : ""}${nProv ? ` Días sin apuntes: «bien» provisional (punto hueco), ${nProv}.` : ""}</p></section>
       ${claude}
-      ${sintomas}${medsHtmlStats(p)}${sienta}${comes}${depos}${estresHtmlStats(p)}${aprenderHtml()}`;
+      ${sintomas}${sienta}${comes}${depos}${tarjetas}${aprenderHtml()}`;
   }
+  // Rejilla de apartados: cifra grande; al tocar uno se abre su detalle debajo
+  function stGrid(l) {
+    if (!l.length) return "";
+    const ab = l.find(x => x.id === state.stTile);
+    return `<div class="st-grid">${l.map(x => {
+      const m = /^\d/.test(x.res) ? x.res.match(/^(\S+)\s*·?\s*(.*)$/) : null;
+      return `<button type="button" class="st-tile${x === ab ? " abierta" : ""}" data-sttile="${x.id}" aria-expanded="${x === ab}">
+        <span class="stt-ico" aria-hidden="true">${x.ico}</span><span class="stt-tit">${x.titulo}</span>
+        ${m ? `<span class="stt-val"><b>${m[1]}</b> ${m[2]}</span>` : `<span class="stt-val txt"><b>${x.res}</b></span>`}</button>`;
+    }).join("")}</div>${ab ? `<section class="st-det"><div class="st-det-cab"><b><span aria-hidden="true">${ab.ico}</span> ${ab.titulo}</b>
+      <button type="button" class="st-cerrar" data-sttile="${ab.id}" aria-label="Cerrar ${ab.titulo}">×</button></div>${ab.cuerpo}</section>` : ""}`;
+  }
+  // Período de Entender: tres iconos arriba a la derecha; el elegido muestra su nombre
+  const ICO_PER = { 7: "7", 30: "30", 365: "365" };
+  const segPeriodo = () => `<div class="per-pild" role="group" aria-label="Período">${PER_STATS.map(x => {
+    const on = x.d === (PER_STATS.find(y => y.d === state.statsPer) || PER_STATS[1]).d;
+    return `<button type="button" data-statsper="${x.d}" aria-pressed="${on}" aria-label="${x.n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><text x="12" y="17.6" text-anchor="middle" stroke="none" fill="currentColor" font-size="${x.d === 365 ? 6.4 : 7.6}" font-weight="700" font-family="Montserrat,system-ui,sans-serif">${ICO_PER[x.d]}</text></svg><span class="per-n">${x.n}</span></button>`;
+  }).join("")}</div>`;
   // Guías con fuentes científicas: discretas, al final de Entender
   const aprenderHtml = () => `<h2 class="sec">Aprender</h2>
     <button type="button" class="prod-entrada" data-ir="#/guias"><span class="pe-ico">📚</span>
@@ -3389,6 +3551,32 @@
   const enDiarioTab = rt => rt.tab === "diario";
   // Pestaña de la barra que se ilumina: Alimentos y Recetas son «Comer»; las guías, «Entender»
   const tabActiva = rt => rt.guia || rt.guias ? "informe" : rt.item && (rt.item.k === "a" || rt.item.k === "r") ? "comer" : rt.tab === "alimentos" || rt.tab === "recetas" ? "comer" : rt.tab;
+  // Barra de abajo: píldora que se desliza hasta la sección activa; el contenido entra con un fundido suave
+  const barraTabs = document.querySelector(".tabbar");
+  const pildora = document.createElement("span"); pildora.className = "tab-pill"; pildora.setAttribute("aria-hidden", "true"); barraTabs.prepend(pildora);
+  const ORDEN_TABS = ["diario", "comer", "informe", "ajustes"];
+  let ultHash = null, ultTab = null, pildoraHasta = 0;
+  function moverPildora() {
+    const a = barraTabs.querySelector(".tab[aria-current=\"page\"]");
+    pildora.style.opacity = a ? 1 : 0; if (!a) return;
+    pildora.style.width = a.offsetWidth + "px"; pildora.style.transform = `translateX(${a.offsetLeft}px)`;
+  }
+  function seguirPildora() { // la pestaña activa crece al mostrar su nombre: la píldora la sigue mientras dura
+    const empezar = !pildoraHasta; pildoraHasta = performance.now() + 450;
+    if (!empezar) return;
+    const paso = () => { moverPildora(); if (performance.now() < pildoraHasta) requestAnimationFrame(paso); else pildoraHasta = 0; };
+    requestAnimationFrame(paso);
+  }
+  addEventListener("resize", moverPildora);
+  function animarCambio(tab) {
+    if (location.hash === ultHash) return;
+    const v = $("vista"), i = ORDEN_TABS.indexOf(tab), j = ORDEN_TABS.indexOf(ultTab);
+    v.classList.remove("entra", "entra-d", "entra-i");
+    if (ultHash !== null) { void v.offsetWidth; v.classList.add(tab === ultTab || j < 0 ? "entra" : i > j ? "entra-d" : "entra-i"); }
+    if (ultHash === null) requestAnimationFrame(() => { moverPildora(); requestAnimationFrame(() => barraTabs.classList.add("lista")); });
+    else seguirPildora();
+    ultHash = location.hash; ultTab = tab;
+  }
   function render() {
     const rt = ruta();
     const det = rt.cat || rt.rec;
@@ -3397,9 +3585,13 @@
     document.querySelectorAll(".tab").forEach(t => {
       if (t.dataset.tab === tabActiva(rt)) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
+    animarCambio(tabActiva(rt));
 
     $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub || !!rt.item || !!rt.med || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas || !!rt.guia || !!rt.guias;
     $("cab-btns").hidden = !(enDiarioTab(rt) && !rt.form);
+    const enComer = rt.tab === "alimentos" || rt.tab === "recetas", enStats = rt.tab === "informe" && !rt.sub && !rt.item && !rt.sint && !rt.med && !rt.guia && !rt.guias;
+    $("cab-seg").hidden = !(enComer || enStats);
+    if (enComer) $("cab-seg").innerHTML = segComer(rt.tab); else if (enStats) $("cab-seg").innerHTML = segPeriodo();
     $("cab-hoy").innerHTML = `<small>Hoy</small><b>${new Date().getDate()}</b>`;
     if (state.dia === hoy()) $("cab-hoy").setAttribute("aria-current", "date"); else $("cab-hoy").removeAttribute("aria-current");
     $("cab-accion").setAttribute("aria-expanded", !!state.mesAbierto);
@@ -3445,7 +3637,7 @@
       $("vista").innerHTML = vistaAjustes();
     } else if (rt.tab === "alimentos") {
       $("titulo").textContent = "Comer";
-      $("subtitulo").textContent = "Busca un alimento o elige una categoría. Toca el ojo tachado para ocultar lo que no te gusta." + (lactosa ? " Modo sin lactosa activado." : "");
+      $("subtitulo").textContent = lactosa ? "Modo sin lactosa activado." : "";
       $("q").placeholder = rt.cat ? `Busca en ${rt.cat.nombre.toLowerCase()}…` : "Busca: plátano, avena, queso…";
       $("pie").innerHTML = `<p><span class="dot d-bajo"></span>Bajo: apto en raciones normales ·
         <span class="dot d-poco"></span>Poca cantidad: solo raciones pequeñas ·
@@ -3471,7 +3663,7 @@
       }
     } else {
       $("titulo").textContent = "Comer";
-      $("subtitulo").textContent = "Revisadas ingrediente a ingrediente con la lista de alimentos.";
+      $("subtitulo").textContent = "";
       $("q").placeholder = "Busca: pollo, arroz, calabaza…";
       $("pie").innerHTML = `<p>Recetas caseras montadas con la lista de alimentos y recetas del recetario de
         <a href="https://monashfodmap.com/recipe/" target="_blank" rel="noopener">Monash University</a>,
@@ -3576,6 +3768,10 @@
     if (e.target.id === "f-sint-txt" && e.key === "Enter") { e.preventDefault(); anadirSintoma(); }
     if (e.target.id === "f-med-txt" && e.key === "Enter") { e.preventDefault(); anadirMed(); }
   });
+  $("cab-seg").addEventListener("click", e => {
+    const b = e.target.closest("[data-ir],[data-statsper]"); if (!b) return;
+    if (b.dataset.statsper) { state.statsPer = Number(b.dataset.statsper); render(); } else location.hash = b.dataset.ir;
+  });
   $("cab-hoy").addEventListener("click", () => { state.dia = hoy(); state.mesAbierto = false; state.estresAbierto = false; state.estresNota = null; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
   $("cab-accion").addEventListener("click", () => { state.mesAbierto = !state.mesAbierto; state.mes = state.dia.slice(0, 7); render(); });
   $("vista").addEventListener("click", e => {
@@ -3586,6 +3782,7 @@
     if (d.atras != null) { if (history.length > 1) history.back(); else location.hash = "#/informe"; return; }
     if (d.plegar) { const a = state.entAbiertas; a.has(d.plegar) ? a.delete(d.plegar) : a.add(d.plegar); render(); return; }
     if (d.statsper) { state.statsPer = Number(d.statsper); render(); return; }
+    if (d.sttile) { state.stTile = state.stTile === d.sttile ? null : d.sttile; render(); return; }
     if (d.mes) {
       const [y, m] = (state.mes || state.dia.slice(0, 7)).split("-").map(Number), f = new Date(y, m - 1 + Number(d.mes), 1);
       state.mes = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}`; render(); return;
@@ -3763,7 +3960,7 @@
   filtroChips("tipos", "tipo");
 
   $("vista").addEventListener("click", e => {
-    if (e.target.closest("[data-sientamal]")) return;
+    if (e.target.closest("[data-sientamal],[data-ocultar],[data-mostrar]")) return;
     const t = e.target.closest("[data-ir]"); if (t) location.hash = t.dataset.ir;
   });
   // Ocultar / mostrar un alimento, con aviso para deshacer
