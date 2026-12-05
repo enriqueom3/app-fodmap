@@ -612,6 +612,13 @@
   .veredicto.v-mal{background:var(--alto-bg)} .veredicto.v-bien{background:var(--bajo-bg)} .veredicto.v-otro,.veredicto.v-{background:var(--card)}
   .chips-item{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .chips-item .chip{font-size:.84rem}
+  .ficha .ficha-niv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+  .ficha h4{margin:14px 0 2px;font-size:.92rem}
+  .ficha-p{margin:6px 0;line-height:1.45;font-size:.92rem}
+  .ficha-cuadro{display:flex;flex-direction:column;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:.92rem;line-height:1.4}
+  .ficha-cuadro b{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .chip-t{min-height:30px;padding:0 10px;display:inline-flex;align-items:center;font-size:.8rem;background:var(--bg);color:var(--muted);cursor:default}
+  .busca-ficha{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:var(--card);color:var(--ink);margin-top:10px}
   .lac-mas{margin-top:10px}
   .lac-mas summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
   .rev-lista{margin:6px 0 0;font-size:.88rem}
@@ -734,6 +741,7 @@
 <script src="datos/sustituciones.js"></script>
 <script src="datos/equivalencias.js"></script>
 <script src="datos/sintomas.js"></script>
+<script src="datos/fichas.js"></script>
 <script>
 (() => {
   const D = window.ALIMENTOS, R = window.RECETAS;
@@ -1121,6 +1129,8 @@
     if ((m = h.match(/^#\/informe\/claude(?:\/(mes|anio))?/))) return { tab: "informe", sub: "claude", modo: m[1] || "semana" };
     if (h.startsWith("#/informe/sienta")) return { tab: "informe", sub: "sienta" };
     if (h.startsWith("#/informe")) return { tab: "informe" };
+    if ((m = h.match(/^#\/f\/([\w-]+)/)) && FI.items[m[1]]) return { tab: "alimentos", ficha: m[1] };
+    if (h.startsWith("#/fichas")) return { tab: "alimentos", fichas: true };
     if (h.startsWith("#/productos")) return { tab: "alimentos", prods: true };
     if ((m = h.match(/^#\/producto\/(.+)/))) return { tab: "alimentos", prod: normClave(decodeURIComponent(m[1])) };
     if (h.startsWith("#/alimentos")) return { tab: "alimentos" };
@@ -1377,6 +1387,8 @@
     const nP = Object.keys(productos).length;
     return `<button type="button" class="prod-entrada" data-ir="#/productos"><span class="pe-ico">📷</span>
       <span><b>Tus productos</b><small>${nP ? `${nP} con foto de sus ingredientes` : "Haz una foto de los ingredientes y Claude la lee"}</small></span><span class="chev-d">›</span></button>
+      <button type="button" class="prod-entrada" data-ir="#/fichas"><span class="pe-ico">📖</span>
+      <span><b>Fichas de alimentos</b><small>${Object.keys(FI.items).length} con ración segura, tipo de FODMAP y consejos</small></span><span class="chev-d">›</span></button>
       <div class="grid">${D.categorias.map(c => {
       const n = NIVELES.map(k => c[k].length), total = n[0] + n[1] + n[2];
       return `<button class="tile" data-ir="#/c/${c.id}" style="--tile:${TONO[c.id]}">
@@ -2561,6 +2573,46 @@
     else if (el.dataset.verfoto) verFoto(el.dataset.verfoto);
   });
 
+  // ---------- Fichas de alimentos ----------
+  const FI = window.FICHAS || { items: {}, mapa: {}, tipos: {}, niveles: {}, fuentes: [] };
+  const fichaDe = nombre => FI.mapa[nombre] || null;
+  const nombreDeFicha = {};
+  for (const [n, sl] of Object.entries(FI.mapa)) if (!nombreDeFicha[sl]) nombreDeFicha[sl] = n;
+  const claseG = { A: "bajo", B: "poco", C: "alto" };
+  const chipFicha = sl => FI.items[sl] ? `<button type="button" class="chip" data-ir="#/f/${sl}"><span class="dot d-${claseG[FI.items[sl].g]}"></span>${esc(FI.items[sl].n)}</button>` : "";
+  function fichaHtml(sl) {
+    const f = FI.items[sl]; if (!f) return "";
+    const niv = FI.niveles[f.g] || {}, g = claseG[f.g];
+    const tp = f.t.map(t => FI.tipos[t]).filter(Boolean);
+    return `<section class="ajuste ficha"><h3>📖 Ficha</h3>
+      <div class="ficha-niv"><span class="badge b-${g}">${esc(niv.n || "")}</span>${f.t.map(t => `<span class="chip chip-t">${esc(t)}</span>`).join("")}</div>
+      <p class="ficha-p">${esc(niv.d || "")}</p>
+      <div class="ficha-cuadro"><b>Ración</b><span>${esc(f.p)}</span></div>
+      ${f.c ? `<div class="ficha-cuadro"><b>Consejo</b><span>${esc(f.c)}</span></div>` : ""}
+      ${tp.length ? `<h4>Por qué puede dar problemas</h4>${tp.map((t, i) => `<p class="ficha-p"><b>${esc(f.t[i])}.</b> ${esc(t.que)} ${esc(t.actua)}</p>`).join("")}
+        <p class="ficha-p">${f.h ? `Los síntomas suelen aparecer entre ${f.h} horas después.` : "Los síntomas suelen aparecer unas horas después de comerlo."}</p>` : ""}
+      ${f.s && f.s.length ? `<div class="chips-item">${f.s.map(x => `<span class="chip chip-t">${esc(x)}</span>`).join("")}</div>` : ""}
+      ${f.a.length ? `<h4>Alternativas más seguras</h4><div class="chips-item">${f.a.map(chipFicha).join("")}</div>` : ""}
+      ${f.r.length ? `<h4>Relacionados</h4><div class="chips-item">${f.r.map(chipFicha).join("")}</div>` : ""}
+      <p class="ayuda" style="margin-top:12px">Niveles y raciones basados en la investigación de la Universidad de Monash. Orientativo: la tolerancia varía y no sustituye a tu dietista.
+        ${FI.fuentes.map(x => `<a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(" · ")}</p>
+    </section>`;
+  }
+  function vistaFicha(sl) {
+    const f = FI.items[sl], nom = nombreDeFicha[sl];
+    return `${cabSub(f.n, true)}${nom ? `<div class="item-cab"><button class="link" data-ir="${irItem("a", nom)}">Ver cómo te sienta ›</button></div>` : ""}${fichaHtml(sl)}`;
+  }
+  function vistaFichas() {
+    const q = norm(state.qf || ""), g = state.gf || "";
+    const lista = Object.entries(FI.items).filter(([, f]) => (!g || f.g === g) && (!q || norm(f.n).includes(q))).sort((a, b) => a[1].n.localeCompare(b[1].n, "es"));
+    return `${cabSub("Fichas de alimentos", true)}
+      <input type="search" id="qf" class="busca-ficha" placeholder="Busca un alimento…" value="${esc(state.qf || "")}" autocomplete="off">
+      <div class="chips-item" style="margin:8px 0">${[["", "Todos"], ["A", "Bajos"], ["B", "Según ración"], ["C", "Altos"]].map(([k, t]) => `<button type="button" class="chip" aria-pressed="${g === k}" data-gf="${k}">${t}</button>`).join("")}</div>
+      <div class="count">${lista.length} ficha${lista.length === 1 ? "" : "s"}</div>
+      <ul>${lista.map(([sl, f]) => `<li><div><button type="button" class="name link-item" data-ir="#/f/${sl}">${esc(f.n)}</button><div class="note">${esc(f.p)}</div></div>
+        <div class="badges"><span class="badge b-${claseG[f.g]}">${esc(FI.niveles[f.g].n)}</span></div></li>`).join("")}</ul>`;
+  }
+
   function vistaItem(k, v) {
     const esR = k === "r", r = esR ? recPorId[v] : null;
     const nombre = esR ? (r ? r.nombre : v) : mayus(corto(v));
@@ -2569,11 +2621,12 @@
       ? (r ? `<div class="item-cab"><button class="link" data-ir="#/r/${r.id}">Ver la receta ›</button></div>` : "")
       : it ? `<div class="item-cab">${NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("")}${badgeLac(it.nombre)}
         <button class="link" data-ir="#/producto/${encodeURIComponent("a:" + v)}">📷 ${productos["a:" + v] ? "Su etiqueta" : "Foto de la etiqueta"} ›</button></div>` : "";
+    const fich = !esR && fichaDe(v) ? fichaHtml(fichaDe(v)) : "";
     const hs = historial();
     const es = entradas().slice().sort((a, b) => a.t - b.t);
     const ingR = esR && r ? new Set(r.ingredientes.filter(i => i.a).map(i => i.a)) : new Set();
     const comidas = es.filter(e => e.tipo === "comida" && (esR ? (e.recetas || []).includes(v) : alimentosDe(e).has(v)));
-    if (!comidas.length) return cabSub(nombre, true) + cab + `<div class="empty">Aún no ${esR ? "la" : "lo"} has apuntado en el diario. Cuando ${esR ? "la" : "lo"} comas, aquí verás cómo te sienta.</div>`;
+    if (!comidas.length) return cabSub(nombre, true) + cab + `<div class="empty">Aún no ${esR ? "la" : "lo"} has apuntado en el diario. Cuando ${esR ? "la" : "lo"} comas, aquí verás cómo te sienta.</div>` + fich;
     const malas = es.filter(e => e.tipo === "sintoma" || (e.tipo === "heces" && e.bristol >= 6));
     const veces = comidas.map(c => {
       const desp = malas.filter(s => s.de === c.id || (!s.de && s.t > c.t && s.t - c.t <= VENTANA));
@@ -2612,6 +2665,7 @@
       ${horas.length ? `<section class="ajuste graf"><h3>Cuánto tardan en aparecer</h3>${horasHtml(horas)}</section>` : ""}
       ${acompL.length ? `<section class="ajuste graf"><h3>Con qué ${esR ? "la" : "lo"} sueles comer</h3><p class="graf-sub">Toca uno para ver su informe.</p>
         <div class="chips-item">${acompL.map(([n, c]) => `<button type="button" class="chip" data-ir="${irItem("a", n)}">${puntoNivel(n)}${esc(corto(n))} · ${c}</button>`).join("")}</div></section>` : ""}
+      ${fich}
       <h2 class="sec">Cada vez<small>${comidas.length}</small></h2>
       ${veces.slice().reverse().map(x => {
         const ss = x.desp.flatMap(s => s.tipo === "heces" ? [{ s: "Heces Bristol " + s.bristol, i: 2 }] : s.sintomas || []);
@@ -3064,7 +3118,7 @@
       if (t.dataset.tab === rt.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
 
-    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub || !!rt.item || !!rt.med || !!rt.prods || !!rt.prod;
+    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub || !!rt.item || !!rt.med || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas;
     $("cab-btns").hidden = !(enDiarioTab(rt) && !rt.form);
     $("cab-hoy").innerHTML = `<small>Hoy</small><b>${new Date().getDate()}</b>`;
     if (state.dia === hoy()) $("cab-hoy").setAttribute("aria-current", "date"); else $("cab-hoy").removeAttribute("aria-current");
@@ -3078,7 +3132,7 @@
     $("sticky-title").hidden = !rt.rec && !rt.form && !rt.editor;
     if (rt.editor) $("cabecera-det").hidden = true;
     $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
-    document.querySelector(".sticky").hidden = ajustes || rt.tab === "informe" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod;
+    document.querySelector(".sticky").hidden = ajustes || rt.tab === "informe" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas;
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
     if (!rt.form && escuchando) escuchando.stop();
     if (!enDiario || rt.form) { state.estresAbierto = false; state.estresNota = null; }
@@ -3118,7 +3172,9 @@
         <span class="dot d-alto"></span>Alto: mejor evitar en la fase de eliminación.</p>
         <p>Lista orientativa: la ración manda. No sustituye el consejo de un médico o dietista.
         Datos: <a href="${D.fuente.url}" target="_blank" rel="noopener">${esc(D.fuente.nombre)}</a>.</p>`;
-      if (rt.prods || rt.prod) {
+      if (rt.ficha || rt.fichas) {
+        $("vista").innerHTML = rt.ficha ? vistaFicha(rt.ficha) : vistaFichas();
+      } else if (rt.prods || rt.prod) {
         $("vista").innerHTML = rt.prod ? vistaProducto(rt.prod) : vistaProductos();
         cargarFotos();
       } else if (rt.cat) {
@@ -3466,6 +3522,12 @@
     else location.hash = destino;
   });
   // En el móvil, "Buscar" en el teclado lo cierra para ver los resultados
+  $("vista").addEventListener("input", e => {
+    if (e.target.id !== "qf") return;
+    state.qf = e.target.value; const pos = e.target.selectionStart; render();
+    const n = $("qf"); if (n) { n.focus(); n.setSelectionRange(pos, pos); }
+  });
+  $("vista").addEventListener("click", e => { const b = e.target.closest("[data-gf]"); if (b) { state.gf = b.dataset.gf; render(); } });
   $("q").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
   $("q").addEventListener("input", e => { state.q = norm(e.target.value.trim()); render(); });
   window.addEventListener("hashchange", () => {

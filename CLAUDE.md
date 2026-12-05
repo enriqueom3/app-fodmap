@@ -300,6 +300,14 @@ alimentos** (semáforo verde / amarillo / rojo).
   (`collection://42babf33-c612-81c4-a7da-000be800ad18`: Nombre, Principio activo,
   Para qué, Cómo lo tomo, Tomas, Última toma, Nota).
 
+## Fichas de alimentos (2026-12-05, v39)
+
+- Enrique pidió copiar con orgullo las ideas de GutAI (gutai.io, app para colon irritable): no escáner ni comunidad; sí fichas de alimentos, guía de reintroducción, puntuación intestinal, modo SOS, informe PDF para el médico, plan diario y lista de la compra. Es solo para uso personal (no se monetiza). Dijo que su información es pública y que se puede usar sin copiar palabra por palabra.
+- `datos/fichas.js` (`window.FICHAS`): 224 fichas (`items` por slug de GutAI: nivel A/B/C, tipos de FODMAP, ración, consejo, alternativas, relacionados, síntomas), `tipos` (explicación propia de cada FODMAP), `niveles`, `fuentes` (Monash, Halmos 2014, NIDDK) y `mapa` (nombre de `alimentos.js` → slug; 206 enlazados). Se generó bajando las páginas de gutai.io; los consejos (35 de momento) están reescritos con palabras propias, el resto faltan.
+- App: ficha dentro de la página de cada alimento (`#/informe/a/<nombre>`), página propia `#/f/<slug>` y listado con buscador `#/fichas` (botón «Fichas de alimentos» en Alimentos). `FI`, `fichaHtml`, `vistaFicha`, `vistaFichas` en `index.html`.
+- Hecho aparte: GutAI cita el nivel por ración de Monash; nuestra lista base sigue siendo FODCORNER. Si difieren, las fichas mandan para la ración.
+- Pendiente de la lista de GutAI: guía de reintroducción por fases, puntuación intestinal diaria, modo SOS, informe PDF, plan diario, lista de la compra, guías largas (blog) y resto de consejos.
+
 ## Notion: página «FODMAP APP» (2026-12-02)
 
 - En Notion (SALUD › ANÁLISIS DIGESTIVO › FODMAP APP) hay cuatro bases: **Diario**
