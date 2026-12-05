@@ -853,6 +853,16 @@
   .panel-dia .semana .dia.dia[aria-pressed="true"]{background:var(--negro)}
   .cab-btns .cab-hoy[aria-current="date"] small{color:rgba(255,255,255,.7)}
   .chip[aria-pressed="true"]{background:var(--negro);border-color:var(--negro);color:#fff}
+  /* Recetas: fichas largas y compactas con su dibujo a la izquierda */
+  .grid.rec-lista{grid-template-columns:1fr;gap:8px}
+  @media (min-width:600px){ .grid.rec-lista{grid-template-columns:repeat(2,1fr)} }
+  .tile.rec{flex-direction:row;align-items:center;gap:12px;padding:8px 14px 8px 8px;border:0;box-shadow:var(--sh);border-radius:20px;min-height:84px}
+  .tile.rec .art{width:68px;flex:none;aspect-ratio:1;border-radius:15px}
+  .tile.rec .art img{width:88%}
+  .tile.rec .tile-body{flex:1;min-width:0;padding:0}
+  .tile.rec .tile-name{font-size:.95rem;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tile.rec .tile-meta{margin-top:2px}
+  .tile.rec .adapt-tag{margin-top:5px}
   /* ===== Hoy «lo mínimo» ===== */
   .hoy-c{margin:6px 0 4px}
   .hoy-c .semana{margin:8px 0 18px}
@@ -1806,7 +1816,7 @@
     const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque su base no te gusta${sientaMal.size ? ", no te sienta bien" : ""}${lactosa ? " o lleva lactosa" : ""}.`);
     const nueva = palabras.length ? "" : `<button class="btn sec" data-ir="#/re/nueva" style="width:100%;margin:8px 0 2px">＋ Nueva receta</button>`;
     if (!res.length) return nueva + `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>` + aviso;
-    const tarjeta = r => `<button class="tile" data-ir="#/r/${r.id}" style="--tile:${tipoPorId[r.tipo].color}">
+    const tarjeta = r => `<button class="tile rec" data-ir="#/r/${r.id}" style="--tile:${tipoPorId[r.tipo].color}">
         <div class="art"><img src="${imgReceta(r)}" alt=""></div>
         <div class="tile-body">
           <div class="tile-name">${esc(r.nombre)}</div>
@@ -1830,7 +1840,7 @@
           <div class="art"><img src="img/recetas/_tuya-${t.id}.svg" alt=""></div></button>`;
       }).join("")}</div>` + aviso;
     }
-    return `<div class="count">${res.length} receta${res.length === 1 ? "" : "s"}</div><div class="grid">${res.map(tarjeta).join("")}</div>` + aviso;
+    return `<div class="count">${res.length} receta${res.length === 1 ? "" : "s"}</div><div class="grid rec-lista">${res.map(tarjeta).join("")}</div>` + aviso;
   }
 
   // Cabecera de la ficha: las de la app están revisadas; las tuyas se comprueban al vuelo
