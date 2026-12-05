@@ -612,7 +612,11 @@
   .veredicto.v-mal{background:var(--alto-bg)} .veredicto.v-bien{background:var(--bajo-bg)} .veredicto.v-otro,.veredicto.v-{background:var(--card)}
   .chips-item{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .chips-item .chip{font-size:.84rem}
-  .comer-seg{margin:2px 0 12px}
+  .comer-seg{margin:2px 0 10px}
+  .atajos{display:flex;gap:8px;margin:0 0 14px}
+  .atajos button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:14px;font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);cursor:pointer}
+  .atajos button:active{transform:scale(.97)}
+  .atajos small{color:var(--muted);font-weight:500}
   .comer-seg button{flex:1;min-height:44px;font-weight:650}
   .dia-res{display:flex;gap:14px;margin:-2px 2px 10px;color:var(--muted);font-size:.9rem}
   .dia-res b{color:var(--ink)}
@@ -1411,10 +1415,9 @@
     <button type="button" data-ir="#/recetas" aria-pressed="${actual === "recetas"}">Recetas</button></div>`;
   function vistaCategorias() {
     const nP = Object.keys(productos).length;
-    return segComer("alimentos") + `<button type="button" class="prod-entrada" data-ir="#/productos"><span class="pe-ico">📷</span>
-      <span><b>Tus productos</b><small>${nP ? `${nP} con foto de sus ingredientes` : "Haz una foto de los ingredientes y Claude la lee"}</small></span><span class="chev-d">›</span></button>
-      <button type="button" class="prod-entrada" data-ir="#/fichas"><span class="pe-ico">📖</span>
-      <span><b>Fichas de alimentos</b><small>${Object.keys(FI.items).length} con ración segura, tipo de FODMAP y consejos</small></span><span class="chev-d">›</span></button>
+    return segComer("alimentos") + `<div class="atajos">
+      <button type="button" data-ir="#/productos"><span>📷</span>Tus productos${nP ? `<small>${nP}</small>` : ""}</button>
+      <button type="button" data-ir="#/fichas"><span>📖</span>Fichas<small>${Object.keys(FI.items).length}</small></button></div>
       <div class="grid">${D.categorias.map(c => {
       const n = NIVELES.map(k => c[k].length), total = n[0] + n[1] + n[2];
       return `<button class="tile" data-ir="#/c/${c.id}" style="--tile:${TONO[c.id]}">
@@ -2700,7 +2703,7 @@
     const es = entradas().slice().sort((a, b) => a.t - b.t);
     const ingR = esR && r ? new Set(r.ingredientes.filter(i => i.a).map(i => i.a)) : new Set();
     const comidas = es.filter(e => e.tipo === "comida" && (esR ? (e.recetas || []).includes(v) : alimentosDe(e).has(v)));
-    if (!comidas.length) return cabSub(nombre, true) + cab + `<div class="empty">Aún no ${esR ? "la" : "lo"} has apuntado en el diario. Cuando ${esR ? "la" : "lo"} comas, aquí verás cómo te sienta.</div>` + fich;
+    if (!comidas.length) return cabSub(nombre, true) + cab + fich + `<div class="empty">Aún no ${esR ? "la" : "lo"} has apuntado en el diario. Cuando ${esR ? "la" : "lo"} comas, aquí verás cómo te sienta.</div>`;
     const malas = es.filter(e => e.tipo === "sintoma" || (e.tipo === "heces" && e.bristol >= 6));
     const veces = comidas.map(c => {
       const desp = malas.filter(s => s.de === c.id || (!s.de && s.t > c.t && s.t - c.t <= VENTANA));
@@ -2726,7 +2729,8 @@
     const acomp = new Map();
     comidas.forEach(c => alimentosDe(c).forEach(n => { if (n !== v && !ingR.has(n)) acomp.set(n, (acomp.get(n) || 0) + 1); }));
     const acompL = [...acomp.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
-    return `${cabSub(nombre, true)}${cab}
+    return `${cabSub(nombre, true)}${cab}${fich}
+      ${fich ? `<h2 class="sec">Cómo te sienta a ti</h2>` : ""}
       <div class="kpis kpis-3">
         ${kpi(comidas.length, `${comidas.length === 1 ? "vez" : "veces"} en tu diario`)}
         ${kpi(`${nMal}<small>/${nCuentan}</small>`, "con síntomas después", nCuentan ? nMal / nCuentan : 0, "i-alto")}
@@ -2739,7 +2743,6 @@
       ${horas.length ? `<section class="ajuste graf"><h3>Cuánto tardan en aparecer</h3>${horasHtml(horas)}</section>` : ""}
       ${acompL.length ? `<section class="ajuste graf"><h3>Con qué ${esR ? "la" : "lo"} sueles comer</h3><p class="graf-sub">Toca uno para ver su informe.</p>
         <div class="chips-item">${acompL.map(([n, c]) => `<button type="button" class="chip" data-ir="${irItem("a", n)}">${puntoNivel(n)}${esc(corto(n))} · ${c}</button>`).join("")}</div></section>` : ""}
-      ${fich}
       <h2 class="sec">Cada vez<small>${comidas.length}</small></h2>
       ${veces.slice().reverse().map(x => {
         const ss = x.desp.flatMap(s => s.tipo === "heces" ? [{ s: "Heces Bristol " + s.bristol, i: 2 }] : s.sintomas || []);
@@ -3185,7 +3188,7 @@
   // ---------- Pintado general ----------
   const enDiarioTab = rt => rt.tab === "diario";
   // Pestaña de la barra que se ilumina: Alimentos y Recetas son «Comer»; las guías, «Entender»
-  const tabActiva = rt => rt.guia || rt.guias ? "informe" : rt.tab === "alimentos" || rt.tab === "recetas" ? "comer" : rt.tab;
+  const tabActiva = rt => rt.guia || rt.guias ? "informe" : rt.item && (rt.item.k === "a" || rt.item.k === "r") ? "comer" : rt.tab === "alimentos" || rt.tab === "recetas" ? "comer" : rt.tab;
   function render() {
     const rt = ruta();
     const det = rt.cat || rt.rec;
