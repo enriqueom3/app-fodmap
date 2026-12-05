@@ -612,6 +612,21 @@
   .veredicto.v-mal{background:var(--alto-bg)} .veredicto.v-bien{background:var(--bajo-bg)} .veredicto.v-otro,.veredicto.v-{background:var(--card)}
   .chips-item{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .chips-item .chip{font-size:.84rem}
+  .guia-af{padding:10px 0;border-top:1px solid var(--line)}
+  .guia-af:first-of-type{border-top:0}
+  .guia-af p{margin:0 0 6px;line-height:1.45;font-size:.95rem}
+  .guia-af sup{color:var(--muted);font-weight:700}
+  .ev{display:inline-block;font-size:.76rem;font-weight:700;border-radius:99px;padding:3px 10px}
+  .ev-ok{background:#e4ecd2;color:#3f5a1a}
+  .ev-uno{background:#f6e6c4;color:#7a5410}
+  .ev-nota{font-size:.84rem!important;color:var(--muted);margin-top:6px!important}
+  .guia-lista{margin:6px 0 0;padding-left:20px;line-height:1.5;font-size:.92rem}
+  .guia-refs{margin:6px 0 0;padding-left:20px;line-height:1.4;font-size:.82rem}
+  .guia-refs li{margin-bottom:8px}
+  .guia-refs small{color:var(--muted);display:block;white-space:normal}
+  .guia-refs a{display:block;white-space:normal;overflow-wrap:anywhere;margin-top:2px}
+  .guia-refs li{display:block;overflow-wrap:anywhere;padding:0;background:none;box-shadow:none;border-radius:0}
+  .guia-lista li{display:list-item;padding:0;background:none;box-shadow:none}
   .ficha .ficha-niv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
   .ficha h4{margin:14px 0 2px;font-size:.92rem}
   .ficha-p{margin:6px 0;line-height:1.45;font-size:.92rem}
@@ -742,6 +757,7 @@
 <script src="datos/equivalencias.js"></script>
 <script src="datos/sintomas.js"></script>
 <script src="datos/fichas.js"></script>
+<script src="datos/guias.js"></script>
 <script>
 (() => {
   const D = window.ALIMENTOS, R = window.RECETAS;
@@ -1130,6 +1146,8 @@
     if (h.startsWith("#/informe/sienta")) return { tab: "informe", sub: "sienta" };
     if (h.startsWith("#/informe")) return { tab: "informe" };
     if ((m = h.match(/^#\/f\/([\w-]+)/)) && FI.items[m[1]]) return { tab: "alimentos", ficha: m[1] };
+    if ((m = h.match(/^#\/guia\/([\w-]+)/)) && GU.guias.some(x => x.id === m[1])) return { tab: "alimentos", guia: m[1] };
+    if (h.startsWith("#/guias")) return { tab: "alimentos", guias: true };
     if (h.startsWith("#/fichas")) return { tab: "alimentos", fichas: true };
     if (h.startsWith("#/productos")) return { tab: "alimentos", prods: true };
     if ((m = h.match(/^#\/producto\/(.+)/))) return { tab: "alimentos", prod: normClave(decodeURIComponent(m[1])) };
@@ -1387,6 +1405,8 @@
     const nP = Object.keys(productos).length;
     return `<button type="button" class="prod-entrada" data-ir="#/productos"><span class="pe-ico">📷</span>
       <span><b>Tus productos</b><small>${nP ? `${nP} con foto de sus ingredientes` : "Haz una foto de los ingredientes y Claude la lee"}</small></span><span class="chev-d">›</span></button>
+      <button type="button" class="prod-entrada" data-ir="#/guias"><span class="pe-ico">📚</span>
+      <span><b>Guías con evidencia</b><small>Reintroducción de alimentos, con las fuentes científicas</small></span><span class="chev-d">›</span></button>
       <button type="button" class="prod-entrada" data-ir="#/fichas"><span class="pe-ico">📖</span>
       <span><b>Fichas de alimentos</b><small>${Object.keys(FI.items).length} con ración segura, tipo de FODMAP y consejos</small></span><span class="chev-d">›</span></button>
       <div class="grid">${D.categorias.map(c => {
@@ -2573,6 +2593,33 @@
     else if (el.dataset.verfoto) verFoto(el.dataset.verfoto);
   });
 
+  // ---------- Guías con evidencia ----------
+  const GU = window.GUIAS || { refs: {}, guias: [] };
+  function vistaGuias() {
+    return `${cabSub("Guías con evidencia", true)}
+      <p class="ayuda">Solo damos por establecido lo que coincide en al menos dos fuentes científicas. Si hay un solo estudio, lo marcamos.</p>
+      ${GU.guias.map(g => `<button type="button" class="prod-entrada" data-ir="#/guia/${g.id}"><span class="pe-ico">${g.emoji}</span>
+        <span><b>${esc(g.titulo)}</b><small>${esc(g.resumen)}</small></span><span class="chev-d">›</span></button>`).join("")}`;
+  }
+  function vistaGuia(id) {
+    const g = GU.guias.find(x => x.id === id), orden = [];
+    const num = k => { if (!orden.includes(k)) orden.push(k); return orden.indexOf(k) + 1; };
+    const cuerpo = g.secciones.map(sec => `<section class="ajuste guia-sec"><h3>${esc(sec.t)}</h3>
+      ${sec.af.map(a => {
+        const nums = a.r.map(k => `<sup>${num(k)}</sup>`).join(" ");
+        return `<div class="guia-af${a.solo ? " solo" : ""}"><p>${esc(a.x)} ${nums}</p>
+          <span class="ev ${a.solo ? "ev-uno" : "ev-ok"}">${a.solo ? "⚠ Un solo estudio" : `✓ ${a.r.length} fuentes coinciden`}</span>
+          ${a.n ? `<p class="ev-nota">${esc(a.n)}</p>` : ""}</div>`;
+      }).join("")}</section>`).join("");
+    return `${cabSub(g.titulo, true)}
+      <p class="ayuda">${esc(g.resumen)}</p>${cuerpo}
+      <section class="ajuste"><h3>Cómo lo usamos en la app</h3><p class="ayuda">Es nuestra propuesta, no una conclusión de los estudios.</p>
+        <ul class="guia-lista">${g.app.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>
+      <section class="ajuste"><h3>Fuentes</h3><ol class="guia-refs">${orden.map(k => { const r = GU.refs[k];
+        return `<li>${esc(r.a)} ${esc(r.t)}. <i>${esc(r.r)}</i> ${r.y}. <small>${esc(r.tipo)}</small> <a href="https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/" target="_blank" rel="noopener">PubMed ${r.pmid}</a></li>`; }).join("")}</ol></section>
+      <p class="ayuda">${esc(g.aviso)}</p>`;
+  }
+
   // ---------- Fichas de alimentos ----------
   const FI = window.FICHAS || { items: {}, mapa: {}, tipos: {}, niveles: {}, fuentes: [] };
   const fichaDe = nombre => FI.mapa[nombre] || null;
@@ -3118,7 +3165,7 @@
       if (t.dataset.tab === rt.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
     });
 
-    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub || !!rt.item || !!rt.med || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas;
+    $("cabecera").hidden = !!det || !!rt.form || !!rt.editor || !!rt.sint || !!rt.sub || !!rt.item || !!rt.med || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas || !!rt.guia || !!rt.guias;
     $("cab-btns").hidden = !(enDiarioTab(rt) && !rt.form);
     $("cab-hoy").innerHTML = `<small>Hoy</small><b>${new Date().getDate()}</b>`;
     if (state.dia === hoy()) $("cab-hoy").setAttribute("aria-current", "date"); else $("cab-hoy").removeAttribute("aria-current");
@@ -3132,7 +3179,7 @@
     $("sticky-title").hidden = !rt.rec && !rt.form && !rt.editor;
     if (rt.editor) $("cabecera-det").hidden = true;
     $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
-    document.querySelector(".sticky").hidden = ajustes || rt.tab === "informe" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas;
+    document.querySelector(".sticky").hidden = ajustes || rt.tab === "informe" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas || !!rt.guia || !!rt.guias;
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
     if (!rt.form && escuchando) escuchando.stop();
     if (!enDiario || rt.form) { state.estresAbierto = false; state.estresNota = null; }
@@ -3172,7 +3219,9 @@
         <span class="dot d-alto"></span>Alto: mejor evitar en la fase de eliminación.</p>
         <p>Lista orientativa: la ración manda. No sustituye el consejo de un médico o dietista.
         Datos: <a href="${D.fuente.url}" target="_blank" rel="noopener">${esc(D.fuente.nombre)}</a>.</p>`;
-      if (rt.ficha || rt.fichas) {
+      if (rt.guia || rt.guias) {
+        $("vista").innerHTML = rt.guia ? vistaGuia(rt.guia) : vistaGuias();
+      } else if (rt.ficha || rt.fichas) {
         $("vista").innerHTML = rt.ficha ? vistaFicha(rt.ficha) : vistaFichas();
       } else if (rt.prods || rt.prod) {
         $("vista").innerHTML = rt.prod ? vistaProducto(rt.prod) : vistaProductos();

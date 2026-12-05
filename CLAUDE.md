@@ -308,6 +308,14 @@ alimentos** (semáforo verde / amarillo / rojo).
 - Hecho aparte: GutAI cita el nivel por ración de Monash; nuestra lista base sigue siendo FODCORNER. Si difieren, las fichas mandan para la ración.
 - Pendiente de la lista de GutAI: guía de reintroducción por fases, puntuación intestinal diaria, modo SOS, informe PDF, plan diario, lista de la compra, guías largas (blog) y resto de consejos.
 
+## Guías con evidencia (2026-12-05, v40)
+
+- **Regla de Enrique:** las guías de la app deben basarse en artículos científicos contrastados y **una afirmación solo se da por establecida si coinciden al menos DOS fuentes**. Si hay una sola, se muestra marcada «⚠ Un solo estudio». Nada de citas de memoria: cada fuente se comprueba en PubMed (eutils) antes de añadirla; en esta sesión una atribución del buscador resultó equivocada (el ensayo de Eswaran no es de Van den Houte).
+- `datos/guias.js` (`window.GUIAS`): `refs` (11 fuentes con PMID) y `guias` (secciones → afirmaciones `{x, r:[refs], solo?, n?}`; `n` = cifras del resumen del artículo). Rutas `#/guias` y `#/guia/<id>` (botón «Guías con evidencia» en Alimentos). Primera guía: «Eliminación y reintroducción» (12 afirmaciones con 2+ fuentes y 5 con un solo estudio).
+- Fuentes verificadas: Whelan 2018 (JHND, 29336079), ACG 2021 (33315591), BDA 2016 (27272325), BSG 2021 (33903147, sin usar aún), Rej 2022 consenso UK (36096789), Halmos 2014 (24076059), Staudacher 2017 (28625832), Black 2022 metaanálisis (34376515), Van den Houte 2024 (38401741), Eswaran 2025 (38729390), O'Keeffe 2018 (28707437).
+- Al añadir guías nuevas: buscar y leer el resumen en PubMed, citar cifras solo del resumen, y poner «solo» si hay una sola fuente. La sección «Cómo lo usamos en la app» es propuesta propia, no evidencia.
+- Siguiente: seguimiento de reintroducción en la app (un grupo FODMAP cada vez, con el diario), puntuación intestinal, modo SOS, informe PDF, plan diario y lista de la compra.
+
 ## Notion: página «FODMAP APP» (2026-12-02)
 
 - En Notion (SALUD › ANÁLISIS DIGESTIVO › FODMAP APP) hay cuatro bases: **Diario**
