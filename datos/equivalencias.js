@@ -84,4 +84,7 @@ window.EQUIVALENCIAS = {
   "tortitas de maiz": "Copos de maíz (sin malta de cebada) y tortitas de maíz",
   "pure calabacin patata y calabaza": ["Calabacín", "Patatas", "Calabaza violín (butternut)"],
   "guiso carne cerdo con zanahoria": ["Cerdo", "Zanahorias", "Todos los aceites vegetales"],
+  // Revisión semanal 2026-12-06 (2): platos de pescado (ingredientes ya clasificados en la lista)
+  "patata gambas y atun": ["Patatas", "Gambas", "Pescado azul (salmón, atún, sardina, caballa)"],
+  "merluza plancha": "Pescado blanco (merluza, bacalao, dorada, lubina)",
 };
