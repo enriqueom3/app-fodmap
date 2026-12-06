@@ -175,6 +175,25 @@ alimentos** (semáforo verde / amarillo / rojo).
   en la pestaña **Stats** (el Diario solo avisa en una línea si hay uno nuevo). Formato: `{ semana: {desde, hasta}, creado, resumen, mes: {...}, anio: {...},
   cifras: [{n, v}], patrones: [{titulo, detalle, confianza: baja|media|alta}],
   sugerencias: [texto], aviso }`. Nunca va al repo público.
+- **Informe por apartados (v59, 2026-12-06) — PARA LA RUTINA: esto amplía el
+  formato del prompt y manda sobre él.** La app enseña el informe de Claude
+  por apartados, cada uno con sus gráficas y datos (los calcula la app):
+  `sintomas` (síntomas, intensidad, zonas del cuerpo), `sienta` (qué parece
+  sentarle mal, vigilar o bien), `comes` (lo que más come, casa o fuera,
+  momentos, efecto acumulativo), `depos` (deposiciones y Bristol), `meds`
+  (medicación) y `estres` (estrés y síntomas). En la semana, `mes` y `anio`
+  añade `secciones: { sintomas: "…", sienta: "…", comes: "…", depos: "…",
+  meds: "…", estres: "…" }`: 1-3 frases por apartado con la CONCLUSIÓN de ese
+  período, con las cifras clave y la comparación con el período anterior (p. ej.
+  «5 episodios, 2 menos que la semana anterior; casi todos hinchazón leve por la
+  tarde»); omite los apartados sin datos. Cada patrón lleva `seccion` con uno de
+  esos ids (sin `seccion` si no encaja; sale en «Más cosas que ha visto»).
+  `sugerencias` = RECOMENDACIONES para la semana que viene (la app las pone al
+  final, aparte, en dorado): 2-5, concretas y accionables, sin repetir las
+  conclusiones. En Entender, si hay informe del período, los apartados ya no
+  salen como tarjetas sueltas: están dentro del informe (tarjeta verde).
+- **Modo noche (v59)**: `@media (prefers-color-scheme: dark)` al final del
+  `<style>` cambia las variables (fondo `#141411`); sigue al móvil.
 
 ## Diseño, Stats y formulario sencillo (2026-12-03)
 

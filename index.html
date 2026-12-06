@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2eee6">
+<meta name="theme-color" content="#f2eee6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141411" media="(prefers-color-scheme: dark)">
 <title>FODMAP</title>
 <meta name="description" content="Consulta si un alimento es bajo, moderado o alto en FODMAP.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,6 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FODMAP">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light dark">
 <style>
   :root{
     /* Mediterráneo: arena, olivo, ocre y terracota */
@@ -21,6 +23,7 @@
     --bajo:#6a7a36; --bajo-bg:#e8ecd8;
     --poco:#c1913a; --poco-bg:#f5ead1;
     --alto:#bf5b3d; --alto-bg:#f4e0d6;
+    --oro:#a87a1f; --oro-bg:#f7eed6; --oro-borde:#ecdcb0; --oro-ink:#5a4310;
     --radius:22px; --tile-mix:100%;
     --sh:0 1px 2px rgba(70,60,40,.05),0 8px 24px rgba(70,60,40,.07);
     color-scheme:light;
@@ -401,6 +404,21 @@
   .sugs li{counter-increment:s;position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 48px;font-size:.92rem;line-height:1.45}
   .sugs li::before{content:counter(s);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--bajo-bg);color:var(--bajo);
     font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+  /* v59: informe por apartados (conclusión de Claude + datos) y recomendaciones en dorado */
+  .inf-sec{margin-top:12px}
+  .is-cab{display:flex;align-items:center;gap:10px}
+  .is-cab h3{margin:0;flex:1;font-size:1.05rem}
+  .is-ico{width:34px;height:34px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex:none}
+  .is-res{font-size:.8rem;color:var(--muted);font-weight:600;text-align:right}
+  .is-concl{margin:10px 0 0;font-size:.95rem;line-height:1.5;padding-left:12px;border-left:3px solid var(--acc)}
+  .inf-sec .pistas{margin-top:10px}
+  .is-datos{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .is-datos .fila-s{box-shadow:none;background:var(--bg)}
+  .inf-oro{margin-top:18px;background:var(--oro-bg);border-radius:var(--radius);padding:16px 16px 18px;border:1px solid var(--oro-borde)}
+  .inf-oro .oro-eti{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--oro)}
+  .inf-oro h3{margin:2px 0 12px;font-size:1.15rem;color:var(--oro-ink)}
+  .inf-oro .sugs li{background:var(--card);border-color:var(--oro-borde)}
+  .inf-oro .sugs li::before{background:var(--oro);color:var(--card)}
   .inf-dl{margin:0;padding:4px 14px 10px}
   .inf-dl div{padding:8px 0;border-top:1px solid var(--line)} .inf-dl div:first-child{border-top:0}
   .inf-dl dt{font-weight:600;font-size:.86rem} .inf-dl dd{margin:2px 0 0;color:var(--muted);font-size:.86rem;line-height:1.4}
@@ -541,7 +559,9 @@
   .claude-card .cc-eti em{font-style:normal;background:#f4f1e8;color:var(--acc);border-radius:999px;padding:1px 8px;margin-left:6px;letter-spacing:0;opacity:1}
   .claude-card b{grid-column:1;font-size:1.12rem}
   .claude-card .cc-txt{grid-column:1;font-size:.86rem;opacity:.85;line-height:1.35}
-  .claude-card .cc-flecha{grid-column:2;grid-row:1 / span 3;width:42px;height:42px;border-radius:50%;background:#f4f1e8;color:var(--acc);
+  .claude-card .cc-secs{grid-column:1;font-size:.8rem;margin-top:6px;letter-spacing:.12em}
+  .claude-card .cc-secs em{font-style:normal;letter-spacing:0;opacity:.8;margin-left:2px}
+  .claude-card .cc-flecha{grid-column:2;grid-row:1 / span 4;width:42px;height:42px;border-radius:50%;background:#f4f1e8;color:var(--acc);
     display:flex;align-items:center;justify-content:center;font-size:1.2rem}
   .fila-s{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 72px auto 10px;gap:12px;align-items:center;border:0;background:var(--card);
     border-radius:16px;padding:12px 14px;margin-top:8px;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:var(--sh)}
@@ -948,6 +968,42 @@
   @media (prefers-reduced-motion:reduce){
     .tabbar.lista .tab,.tabbar.lista .tab-n,.panel-dia .semana .dia.dia,.cab-btns .cab-hoy,.al-fila,.tabbar.lista .tab-pill{transition:none}
     #vista.entra,#vista.entra-d,#vista.entra-i{animation:none}
+  }
+  /* v59: modo noche. Sigue al móvil: si el sistema está en oscuro, la app se pone oscura */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141411; --card:#1f1e1a; --ink:#ece7da; --muted:#9b9584; --line:#2f2d27;
+      --acc:#7d8f43; --acc-bg:#272c18;
+      --bajo:#a3b85e; --bajo-bg:#242a17;
+      --poco:#ddb05a; --poco-bg:#33291a;
+      --alto:#e2805f; --alto-bg:#3a221a;
+      --oro:#e2bb5e; --oro-bg:#2b2416; --oro-borde:#4a3c1d; --oro-ink:#f1d792;
+      --tile-mix:20%; --negro:#ece7da; --med:#86a6c4;
+      --sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+      color-scheme:dark;
+    }
+    /* Lo elegido: píldora clara con texto oscuro */
+    .cab-btns .cab-hoy[aria-current="date"],.cab-seg .comer-seg button[aria-pressed="true"],.per-pild button[aria-pressed="true"],
+    .cab-btns .cab-accion[aria-expanded="true"],.cab-btns .cab-estres[aria-expanded="true"],.chip[aria-pressed="true"]{color:var(--bg)}
+    .hoy-c .dia[aria-pressed="true"] b{color:var(--bg)!important}
+    .panel-dia .semana .dia.dia[aria-pressed="true"] b,.panel-dia .semana .dia.dia[aria-pressed="true"] small,
+    .cab-btns .cab-hoy[aria-current="date"] small{color:var(--bg)}
+    .tab[aria-current="page"]{color:#26251f}
+    .tabbar{background:rgba(38,37,33,.92);border-color:rgba(255,255,255,.08)}
+    /* Cristal oscuro en cabecera y buscador */
+    .cab-pild,.cab-btns .cab-estres,.per-pild,.search{background-color:rgba(36,35,31,.72);border-color:rgba(255,255,255,.07);box-shadow:var(--sh)}
+    .search:focus{background-color:rgba(36,35,31,.92)}
+    .seg{background:var(--line)}
+    .persona .silueta{fill:#3a372f}
+    .ev-ok{background:#26301a;color:#b9d08a} .ev-uno{background:#33291a;color:#e8c37a}
+    .sem-ico.n-bajo{background:color-mix(in srgb, var(--bajo) 30%, var(--card))!important}
+    .sem-ico.n-poco{background:color-mix(in srgb, var(--poco) 34%, var(--card))!important}
+    .sem-ico.n-alto{background:color-mix(in srgb, var(--alto) 30%, var(--card))!important}
+    .pauta-hoy{background:color-mix(in srgb, var(--bajo) 18%, var(--card))}
+    .claude-card{color:#f4f1e8}
+    /* Tarjetas de color (categorías, tipos de receta, iconos): el tono mezclado con la tarjeta oscura */
+    .tile.cat,.foto-mini.ico,.prod-ico{background:color-mix(in srgb, var(--tile) 16%, var(--card))}
+    .cab-seg .comer-seg,.cab-seg .comer-seg.seg{background-color:rgba(36,35,31,.72);border-color:rgba(255,255,255,.07)}
   }
 </style>
 </head>
@@ -2431,42 +2487,55 @@
     : modo === "semana" ? `Semana del ${fLarga(x.desde).replace(/ de .*/, "")} al ${fLarga(x.hasta)}`
     : modo === "mes" ? `Del ${fLarga(x.desde)} al ${fLarga(x.hasta)}`
     : `Del ${fMed(x.desde)} ${x.desde.slice(0, 4)} al ${fMed(x.hasta)} ${x.hasta.slice(0, 4)}`;
+  // Apartados del informe, en este orden; Claude escribe su conclusión en x.secciones[id] y puede asignar patrones con «seccion»
+  const SECC_INF = [
+    { id: "sintomas", ico: "⚡", n: "Síntomas" }, { id: "sienta", ico: "🚦", n: "Qué te sienta" }, { id: "comes", ico: "🍽️", n: "Lo que comes" },
+    { id: "depos", ico: "🚽", n: "Deposiciones" }, { id: "meds", ico: "💊", n: "Medicación" }, { id: "estres", ico: "🧠", n: "Estrés" }];
+  const pistaHtml = y => {
+    const c = CONF[y.confianza] || 1;
+    return `<details class="pista conf-${c}"><summary><span class="pista-tit">${esc(y.titulo)}</span>
+      <span class="conf" title="Confianza ${esc(y.confianza || "baja")}" aria-label="Confianza ${esc(y.confianza || "baja")}">${[1, 2, 3].map(n => `<i${n <= c ? ' class="on"' : ""}></i>`).join("")}</span>
+      <span class="chev"></span></summary><p>${esc(y.detalle || "")}</p></details>`;
+  };
   function vistaSemana(inf, modo = "semana") {
     const x = informeDe(inf, modo);
     if (!x) return `<div class="ajuste informe"><b>📋 Informe ${modo === "semana" ? "semanal" : modo === "mes" ? "del mes" : "del año"}</b><p class="ayuda" style="margin:6px 0 0">${nube.clave
       ? `Claude lo escribe en la revisión de cada lunes. Si no quieres esperar, <a class="link" href="#/ajustes">pídelo en Ajustes</a>.`
       : `Los informes necesitan el diario guardado en GitHub. <a class="link" href="#/ajustes">Conéctalo en Ajustes</a>.`}</p></div>`;
-    const pat = x.patrones || [], sug = x.sugerencias || [], cif = x.cifras || [];
-    let cuerpo = "";
+    const pat = x.patrones || [], sug = x.sugerencias || [], cif = x.cifras || [], concl = x.secciones || {};
+    const ids = new Set(SECC_INF.map(s => s.id));
+    let cuerpo = "", datos = {};
     if (x.desde && x.hasta) {
       const p = datosRango(deClaveDia(x.desde), deClaveDia(x.hasta), false);
       const dias = Object.values(p.dias).filter(d => d.k >= x.desde && d.k <= x.hasta).sort((a, b) => a.k < b.k ? -1 : 1);
+      p.lista = dias.filter(d => !d.futuro); p.desde = deClaveDia(x.desde);
+      const fin = deClaveDia(x.hasta); fin.setHours(23, 59, 59, 999); p.hastaT = fin.getTime();
+      for (const s of seccionesDe(p, listaVeredictos())) datos[s.id] = s;
       const ap = dias.filter(d => d.apunt).length, conS = dias.filter(d => d.sint).length;
-      const est = dias.filter(d => d.estres), estM = est.length ? est.reduce((a, d) => a + d.estres, 0) / est.length : 0;
       cuerpo = `<div class="kpis">
           ${kpi(`${conS}<small>/${ap}</small>`, `días con síntomas<br>de ${ap} apuntado${ap === 1 ? "" : "s"}`, ap ? conS / ap : 0, "i-alto")}
           ${kpi(`${p.comidasMal}<small>/${p.comidas}</small>`, "comidas con síntomas después", p.comidas ? p.comidasMal / p.comidas : 0, "i-alto")}
-          ${kpi(p.episodios, `episodio${p.episodios === 1 ? "" : "s"}${p.fuertes ? ` · <b class="txt-alto">${p.fuertes} fuerte${p.fuertes === 1 ? "" : "s"}</b>` : ""}`)}
-          ${kpi(estM ? estM.toLocaleString("es-ES", { maximumFractionDigits: 1 }) + "<small>/5</small>" : "—", estM ? "estrés medio" : "estrés sin marcar", estM ? estM / 5 : null, "i-estres")}
         </div>
         ${dias.length <= 7 ? tarjetaInf("Día a día", "Toca un día para verlo en el diario.", tiraSemana(dias)) : ""}`;
     }
     const [frase1, ...resto] = x.resumen.split(/(?<=\.)\s+/);
+    // Un apartado sale si tiene datos, conclusión de Claude o patrones suyos
+    const secc = SECC_INF.map(s => ({ ...s, d: datos[s.id], c: concl[s.id], ps: pat.filter(y => y.seccion === s.id) })).filter(s => s.d || s.c || s.ps.length);
+    const otros = pat.filter(y => !ids.has(y.seccion));
     return `<div class="inf-cab"><span class="inf-eti">📋 Informe de Claude · ${MODO_INF[modo].n}</span>
         <h2>${esc(tituloInf(x, modo))}</h2></div>
-      ${cuerpo}
       <section class="ajuste graf inf-resumen"><h3>En resumen</h3><p>${esc(frase1)}</p>
         ${resto.length ? `<details class="inf-mas"><summary class="link">Leer todo</summary><p>${esc(resto.join(" "))}</p></details>` : ""}</section>
-      ${pat.length ? `<h2 class="sec">🔎 Lo que ha visto<small>${pat.length}</small></h2>
-        <div class="pistas">${pat.map(y => {
-          const c = CONF[y.confianza] || 1;
-          return `<details class="pista conf-${c}"><summary><span class="pista-tit">${esc(y.titulo)}</span>
-            <span class="conf" title="Confianza ${esc(y.confianza || "baja")}" aria-label="Confianza ${esc(y.confianza || "baja")}">${[1, 2, 3].map(n => `<i${n <= c ? ' class="on"' : ""}></i>`).join("")}</span>
-            <span class="chev"></span></summary><p>${esc(y.detalle || "")}</p></details>`;
-        }).join("")}</div>
-        <p class="ayuda conf-ley"><span class="conf"><i class="on"></i><i></i><i></i></span> confianza baja · <span class="conf"><i class="on"></i><i class="on"></i><i class="on"></i></span> alta</p>` : ""}
-      ${sug.length ? `<h2 class="sec">✅ Para ${modo === "semana" ? "esta semana" : "las próximas semanas"}<small>${sug.length}</small></h2>
-        <ol class="sugs">${sug.map(y => `<li>${esc(y)}</li>`).join("")}</ol>` : ""}
+      ${cuerpo}
+      ${secc.map(s => `<section class="ajuste inf-sec" id="sec-${s.id}">
+        <div class="is-cab"><span class="is-ico" aria-hidden="true">${s.ico}</span><h3>${s.n}</h3>${s.d ? `<span class="is-res">${s.d.res}</span>` : ""}</div>
+        ${s.c ? `<p class="is-concl">${esc(s.c)}</p>` : ""}
+        ${s.ps.length ? `<div class="pistas">${s.ps.map(pistaHtml).join("")}</div>` : ""}
+        ${s.d ? `<div class="is-datos">${s.d.cuerpo}</div>` : ""}</section>`).join("")}
+      ${otros.length ? `<h2 class="sec">🔎 Más cosas que ha visto<small>${otros.length}</small></h2><div class="pistas">${otros.map(pistaHtml).join("")}</div>` : ""}
+      ${pat.length ? `<p class="ayuda conf-ley"><span class="conf"><i class="on"></i><i></i><i></i></span> confianza baja · <span class="conf"><i class="on"></i><i class="on"></i><i class="on"></i></span> alta</p>` : ""}
+      ${sug.length ? `<section class="inf-oro"><span class="oro-eti">Recomendaciones</span><h3>${modo === "semana" ? "Para la semana que viene" : "Para las próximas semanas"}</h3>
+        <ol class="sugs">${sug.map(y => `<li>${esc(y)}</li>`).join("")}</ol></section>` : ""}
       ${cif.length ? `<details class="grupo" style="margin-top:14px"><summary><span class="g-nombre">📊 Cifras detalladas</span><span class="g-num">${cif.length}</span></summary>
         <dl class="inf-dl">${cif.map(c => `<div><dt>${esc(mayus(c.n))}</dt><dd>${esc(c.v)}</dd></div>`).join("")}</dl></details>` : ""}
       ${x.aviso ? `<p class="ayuda" style="margin-top:14px">⚠️ ${esc(x.aviso)}</p>` : ""}`;
@@ -2537,9 +2606,9 @@
     return `<svg class="linea" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cómo has estado: bien, regular o mal">${bandas}${hueco}<path class="tramo" d="${tramos}"/>${puntos}${etiquetas}</svg>`;
   }
   // Lo que más comes en un período (con su color)
-  function masComido(desde, max) {
+  function masComido(desde, max, hastaT = Infinity) {
     const cuenta = new Map();
-    for (const e of entradas()) if (e.tipo === "comida" && e.t >= desde.getTime())
+    for (const e of entradas()) if (e.tipo === "comida" && e.t >= desde.getTime() && e.t <= hastaT)
       itemsDeEntrada(e).forEach(x => { const k = x.k + ":" + x.v; cuenta.set(k, (cuenta.get(k) || 0) + 1); });
     return [...cuenta.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, n]) => {
       const i = k.indexOf(":"), x = { k: k.slice(0, i), v: k.slice(i + 1) };
@@ -2623,16 +2692,27 @@
       return `<button type="button" class="claude-card" data-ir="#/informe/claude${MODO_INF[modo].ruta}">
         <span class="cc-eti">Informe de Claude · ${MODO_INF[modo].n}${nuevo ? "<em>Nuevo</em>" : ""}</span>
         <b>${esc(tituloInf(x, modo))}</b>
-        <span class="cc-txt">${esc(frase.length > 110 ? frase.slice(0, 108) + "…" : frase)}</span><span class="cc-flecha">→</span></button>`;
+        <span class="cc-txt">${esc(frase.length > 110 ? frase.slice(0, 108) + "…" : frase)}</span><span class="cc-secs" aria-label="Dentro: síntomas, qué te sienta, lo que comes, deposiciones, medicación y estrés">⚡ 🚦 🍽️ 🚽 💊 🧠 <em>y recomendaciones</em></span><span class="cc-flecha">→</span></button>`;
     })() : nube.clave ? `<div class="claude-card vacia"><span class="cc-eti">Informe de Claude · ${MODO_INF[modo].n}</span>
         <span class="cc-txt">Aún no hay informe ${modo === "semana" ? "de la semana" : modo === "mes" ? "del mes" : "del año"}. Claude lo escribe cada lunes; si no quieres esperar, <a class="link" href="#/ajustes">pídelo en Ajustes</a>.</span></div>` : "";
     if (!entradas().some(e => e.tipo !== "estres"))
       return seg + faseCardHtml() + claude + `<div class="empty" style="padding:28px 0">Cuando apuntes comidas y síntomas en Hoy, aquí verás cómo vas.</div>` + aprenderHtml();
     const p = ultimosDias(per.d);
     const zs = [0, 1, 2].map(z => p.lista.filter(d => !d.prov && zonaDia(d) === z).length), nProv = p.lista.filter(d => d.prov).length;
-    const tipos = Object.entries(p.tipos).sort((a, b) => b[1].n - a[1].n), maxT = tipos.length ? tipos[0][1].n : 0, totS = tipos.reduce((a, [, t]) => a + t.n, 0);
     const v = listaVeredictos();
-    const top = masComido(p.desde, 6), maxC = top.length ? top[0].n : 0;
+    const tarjetas = x ? "" : stGrid(seccionesDe(p, v)); // con informe de Claude, los apartados van dentro del informe
+    return `${seg}${faseCardHtml()}${resumenPeriodo(p, per, v)}
+      <section class="ajuste graf"><div class="estado-cab"><h3>Cómo has estado</h3>
+        <span class="zonas-n">${zs.map((n, z) => `<span class="z${z}"><b>${n}</b>${ZONA_N[z].toLowerCase()}</span>`).join("")}</span></div>
+        ${zs[0] + zs[1] + zs[2] + nProv ? graficaEstado(p.lista, per.d) : `<p class="ayuda">Nada apuntado en este período.</p>`}
+        <p class="graf-sub" style="margin:8px 0 0">Bien: sin síntomas · Regular: solo leves · Mal: alguno moderado o fuerte.${per.d === 365 ? " Cada punto es una semana." : ""}${nProv ? ` Días sin apuntes: «bien» provisional (punto hueco), ${nProv}.` : ""}</p></section>
+      ${claude}
+      ${tarjetas}${aprenderHtml()}`;
+  }
+  // Apartados (síntomas, qué te sienta, lo que comes, deposiciones, medicación, estrés) de un período
+  function seccionesDe(p, v) {
+    const tipos = Object.entries(p.tipos).sort((a, b) => b[1].n - a[1].n), maxT = tipos.length ? tipos[0][1].n : 0, totS = tipos.reduce((a, [, t]) => a + t.n, 0);
+    const top = masComido(p.desde, 6, p.hastaT), maxC = top.length ? top[0].n : 0;
     const totB = p.bristol.estr + p.bristol.normal + p.bristol.diarr;
     stCol = [];
     const sintomas = plegable("sintomas", "⚡", "Síntomas", totS ? `${totS} ${totS === 1 ? "vez" : "veces"}` : "Ninguno",
@@ -2661,14 +2741,8 @@
           `<i class="g-${g}" style="flex:${p.bristol[g]}" title="${GRUPO_BRISTOL[g]}: ${p.bristol[g]}"></i>`).join("")}</div>
        <div class="pila-ley">${["estr", "normal", "diarr"].map(g => `<span><i class="g-${g}"></i>${GRUPO_BRISTOL[g]}: <b>${p.bristol[g]}</b></span>`).join("")}</div>`) : "";
     medsHtmlStats(p); estresHtmlStats(p);
-    const tarjetas = stGrid(stCol); stCol = null;
-    return `${seg}${faseCardHtml()}${resumenPeriodo(p, per, v)}
-      <section class="ajuste graf"><div class="estado-cab"><h3>Cómo has estado</h3>
-        <span class="zonas-n">${zs.map((n, z) => `<span class="z${z}"><b>${n}</b>${ZONA_N[z].toLowerCase()}</span>`).join("")}</span></div>
-        ${zs[0] + zs[1] + zs[2] + nProv ? graficaEstado(p.lista, per.d) : `<p class="ayuda">Nada apuntado en este período.</p>`}
-        <p class="graf-sub" style="margin:8px 0 0">Bien: sin síntomas · Regular: solo leves · Mal: alguno moderado o fuerte.${per.d === 365 ? " Cada punto es una semana." : ""}${nProv ? ` Días sin apuntes: «bien» provisional (punto hueco), ${nProv}.` : ""}</p></section>
-      ${claude}
-      ${sintomas}${sienta}${comes}${depos}${tarjetas}${aprenderHtml()}`;
+    const l = stCol; stCol = null;
+    return l;
   }
   // Rejilla de apartados: cifra grande; al tocar uno se abre su detalle debajo
   function stGrid(l) {
@@ -2694,7 +2768,7 @@
       <span><b>Guías con evidencia</b><small>Reintroducción de alimentos, con las fuentes científicas</small></span><span class="chev-d">›</span></button>`;
   function medsHtmlStats(p) {
     const desde = p.desde.getTime(), cuenta = new Map();
-    for (const e of entradas()) if (e.tipo === "medicacion" && e.t >= desde)
+    for (const e of entradas()) if (e.tipo === "medicacion" && e.t >= desde && e.t <= (p.hastaT || Infinity))
       (e.meds || []).forEach(n => { const k = norm(n), c = cuenta.get(k) || { n, t: 0, dias: new Set() }; c.t++; c.dias.add(claveDia(e.t)); cuenta.set(k, c); });
     const l = [...cuenta.values()].sort((a, b) => b.t - a.t);
     if (!l.length) return "";
