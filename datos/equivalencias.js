@@ -79,4 +79,9 @@ window.EQUIVALENCIAS = {
   "croquetas sin gluten de cocido light": ["Ternera", "Harina de maíz", "Leche", "Cebolla", "Todos los aceites vegetales"],
   "galleta maria sin gluten gullon": ["Harina de maíz", "Todos los aceites vegetales", "Azúcar blanco, moreno y de caña", "Harina de arroz", "Harina de soja"],
   "galletas maria gullon sin gluten": ["Harina de maíz", "Todos los aceites vegetales", "Azúcar blanco, moreno y de caña", "Harina de arroz", "Harina de soja"],
+  // Revisión semanal 2026-12-06: tortitas y platos de cuchara (ingredientes ya clasificados en la lista)
+  "tortita de maiz": "Copos de maíz (sin malta de cebada) y tortitas de maíz",
+  "tortitas de maiz": "Copos de maíz (sin malta de cebada) y tortitas de maíz",
+  "pure calabacin patata y calabaza": ["Calabacín", "Patatas", "Calabaza violín (butternut)"],
+  "guiso carne cerdo con zanahoria": ["Cerdo", "Zanahorias", "Todos los aceites vegetales"],
 };
