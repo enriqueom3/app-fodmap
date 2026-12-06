@@ -872,6 +872,14 @@
   li.al-fila .sem-ico{width:52px;height:52px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center}
   li.al-fila .sem-ico img{width:40px;margin:0}
   li.al-fila .badges:empty{display:none}
+  /* Pauta de reintroducción: cantidad de cada día */
+  .pauta{display:grid;gap:6px;margin:8px 0}
+  .pauta-f{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .pauta-f > b{grid-column:1/-1;font-size:.85rem}
+  .pauta-f span{background:var(--bg);border-radius:10px;padding:6px 8px;font-size:.82rem;line-height:1.25}
+  .pauta-f small{display:block;color:var(--muted);font-size:.7rem}
+  .note.n-aeg b{font-size:.68rem;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+  .pauta-hoy{margin:8px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb, var(--bajo) 22%, #fff)}
   /* Nombre y etiquetas en la misma línea; lo demás (notas, síntomas) usa todo el ancho de la ficha */
   li.al-fila .al-top{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px}
   li.al-fila .al-top .name{text-align:left}
@@ -1689,7 +1697,7 @@
         <div class="al-top"><button type="button" class="name link-item" data-ir="${irItem("a", it.nombre)}">${esc(it.nombre)}</button>
           <div class="badges">${it.niveles.length > 1 ? NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("") : ""}${badgeLac(it.nombre)}</div></div>
         ${meta ? `<div class="meta">${meta}</div>` : ""}
-        ${nota ? `<div class="note">${esc(nota)}</div>` : ""}${doble}${hist}
+        ${nota ? `<div class="note">${esc(nota)}</div>` : ""}${D.aeg && D.aeg[it.nombre] ? `<div class="note n-aeg"><b>Guía AEG</b> ${esc(D.aeg[it.nombre])}</div>` : ""}${doble}${hist}
       </div>
       ${oculto(it.nombre)
         ? `<button class="gusto mostrar" data-mostrar="${esc(it.nombre)}" aria-label="Volver a mostrar ${esc(it.nombre)}">${ICO_MOSTRAR}</button>`
@@ -3029,19 +3037,32 @@
   const K_FASE = "fodmap.fase";
   const FASES = {
     sin: { n: "Sin dieta", e: "🌿", d: "Comes con normalidad y apuntas cómo te sienta. Es el punto de partida." },
-    eliminacion: { n: "Eliminación", e: "🚫", d: "Unas semanas (de 2 a 6) sin los alimentos altos en FODMAP, para ver si los síntomas bajan. No es para siempre." },
+    eliminacion: { n: "Eliminación", e: "🚫", d: "Unas semanas (de 2 a 4) sin los alimentos altos en FODMAP, para ver si los síntomas bajan. No es para siempre." },
     reintroduccion: { n: "Reintroducción", e: "🧪", d: "Pruebas un grupo de FODMAP cada vez para descubrir cuáles te sientan mal." },
     personalizacion: { n: "Personalización", e: "🎯", d: "Comes lo más variado posible y solo evitas lo que de verdad te sienta mal." }
   };
   const ORDEN_FASES = ["sin", "eliminacion", "reintroduccion", "personalizacion"];
+  // `pauta`: alimento de prueba y cantidad de cada uno de los 3 días (guía de la Asociación Española de Gastroenterología, 2026)
   const GRUPOS = [
-    { id: "fructanos", n: "Fructanos", tipo: "Fructanos", ej: "trigo, cebolla, ajo", ejs: ["cebolla", "ajo", "pasta-de-trigo", "puerro", "esparragos"] },
-    { id: "gos", n: "GOS", tipo: "GOS (galactooligosacáridos)", ej: "legumbres, frutos secos", ejs: ["almendras", "anacardos", "bebida-de-avena", "castana"] },
-    { id: "lactosa", n: "Lactosa", tipo: "Lactosa", ej: "leche, yogur, queso fresco", ejs: ["yogur", "kefir", "helado"] },
-    { id: "fructosa", n: "Fructosa", tipo: "Exceso de fructosa", ej: "manzana, mango, miel", ejs: ["mango", "miel", "higo", "zumo-de-naranja", "uvas"] },
-    { id: "manitol", n: "Manitol", tipo: "Manitol", ej: "setas, coliflor, apio", ejs: ["champinones", "coliflor", "apio", "boniato"] },
-    { id: "sorbitol", n: "Sorbitol", tipo: "Sorbitol", ej: "aguacate, ciruelas, melocotón", ejs: ["aguacate", "melocoton", "ciruelas", "moras"] }
+    { id: "fructanos", n: "Fructanos", tipo: "Fructanos", ej: "trigo, cebolla, ajo", ejs: ["pan-blanco", "cebolla", "ajo", "pasta-de-trigo"],
+      pauta: [["Pan de trigo", ["media rebanada", "1 rebanada", "2 rebanadas"]], ["Cebolla cocida", ["1 cucharada", "2 cucharadas", "un cuarto de cebolla"]]] },
+    { id: "gos", n: "GOS", tipo: "GOS (galactooligosacáridos)", ej: "lentejas, garbanzos", ejs: ["lentejas", "garbanzos", "almendras"],
+      pauta: [["Lentejas o garbanzos cocidos", ["2 cucharadas", "4 cucharadas", "6-8 cucharadas"]]] },
+    { id: "lactosa", n: "Lactosa", tipo: "Lactosa", ej: "leche, yogur, queso fresco", ejs: ["yogur", "kefir", "helado"],
+      pauta: [["Leche", ["100 ml", "150 ml", "200 ml"]], ["Queso fresco", ["40 g", "60 g", "80-100 g"]]] },
+    { id: "fructosa", n: "Fructosa", tipo: "Exceso de fructosa", ej: "mango, miel, uvas", ejs: ["mango", "miel", "uvas", "higo"],
+      pauta: [["Mango", ["40-50 g", "medio mango", "un mango entero"]], ["Miel", ["1 cucharadita", "2 cucharaditas", "3 cucharaditas"]]] },
+    { id: "manitol", n: "Manitol", tipo: "Manitol", ej: "champiñones, setas, apio", ejs: ["champinones", "apio", "coliflor"],
+      pauta: [["Champiñones", ["30 g", "60 g", "100 g"]]] },
+    { id: "sorbitol", n: "Sorbitol", tipo: "Sorbitol", ej: "ciruelas, cerezas, aguacate", ejs: ["ciruelas", "cerezas", "aguacate"],
+      pauta: [["Ciruela", ["media ciruela", "1 ciruela", "2 ciruelas"]]] }
   ];
+  const DESCANSO = 3; // días de pausa entre un grupo y el siguiente (2-3, o hasta estar como antes)
+  // Qué toca comer un día del reto (1-3): «Leche 100 ml o Queso fresco 40 g»
+  const pautaDia = (g, dia) => g.pauta.map(([a, c]) => `<b>${esc(a)}</b>: ${esc(c[dia - 1])}`).join(" <i>o</i> ");
+  const pautaTabla = g => `<div class="pauta">${g.pauta.map(([a, c]) => `<div class="pauta-f"><b>${esc(a)}</b>${c.map((x, i) => `<span><small>Día ${i + 1}</small>${esc(x)}</span>`).join("")}</div>`).join("")}</div>`;
+  // Días que quedan de descanso tras el último reto cerrado (0 = ya puede empezar otro)
+  const descansoQueda = () => { const l = faseDat.retos.filter(r => r.fin).map(r => r.fin).sort().pop(); return l ? Math.max(0, DESCANSO - diasEntre(l, hoy())) : 0; };
   const grupoDeTipo = t => GRUPOS.find(g => g.tipo === t);
   const DIAS_RETO = 3;
   const RES_RETO = { ok: "Lo toleras", mal: "Te sienta mal", dudoso: "Dudoso" };
@@ -3078,7 +3099,7 @@
     } else if (faseDat.f === "eliminacion" && dias >= 14) {
       const ini = deClaveDia(faseDat.desde).getTime(), primera = diasMalos(ini, ini + 7 * d).size, ultima = diasMalos(t - 7 * d, t).size;
       if (primera >= 2 && ultima <= primera / 2) return { x: `Los días con molestias han bajado de ${primera} a ${ultima} por semana: es buen momento de empezar a reintroducir.`, a: "reintroduccion" };
-      if (dias >= 42) return { x: "Ya llevas 6 semanas. No conviene alargar la eliminación: pasa a reintroducir si has mejorado o habla con tu dietista si no.", a: "reintroduccion" };
+      if (dias >= 28) return { x: "Ya llevas 4 semanas, el máximo que recomienda la guía de la Asociación Española de Gastroenterología. Pasa a reintroducir si has mejorado o habla con tu dietista si no.", a: "reintroduccion" };
       if (dias >= 21 && ultima >= primera) return { x: "Tras 3 semanas los síntomas no han bajado. Antes de seguir, comenta con tu médico o dietista si merece la pena continuar." };
     } else if (faseDat.f === "reintroduccion") {
       const r = retoActivo();
@@ -3098,8 +3119,8 @@
   function faseCardHtml() {
     const F = FASES[faseDat.f], s = sugerenciaFase(), r = retoActivo();
     const dias = diasEntre(faseDat.desde, hoy()) + 1;
-    const l2 = r ? `Reto de ${GRUPOS.find(g => g.id === r.g).n.toLowerCase()} · día ${Math.min(datosReto(r).dia, DIAS_RETO)} de ${DIAS_RETO}`
-      : faseDat.f === "eliminacion" ? `día ${dias} (suele durar de 2 a 6 semanas)`
+    const l2 = r ? `Reto de ${GRUPOS.find(g => g.id === r.g).n.toLowerCase()} · día ${Math.min(datosReto(r).dia, DIAS_RETO)} de ${DIAS_RETO}${datosReto(r).dia <= DIAS_RETO ? " · hoy: " + pautaDia(GRUPOS.find(g => g.id === r.g), datosReto(r).dia).replace(/<\/?[bi]>/g, "") : ""}`
+      : faseDat.f === "eliminacion" ? `día ${dias} de 28 como máximo`
       : faseDat.f === "sin" ? "elegir fase" : `desde hace ${dias} día${dias === 1 ? "" : "s"}`;
     return `<button class="aviso aviso-inf fase-card" data-ir="#/fase"><span>${F.e} <b>${F.n}</b> · ${l2}</span><span class="chev-d">${s ? '<i class="pt" aria-label="Tienes una propuesta"></i>' : ""}›</span></button>`;
   }
@@ -3145,7 +3166,9 @@
         h += `<h2 class="sec">Reto en marcha</h2><section class="ajuste reto-act"><b>${g.n} · día ${Math.min(d.dia, DIAS_RETO)} de ${DIAS_RETO}</b>
           <p class="ayuda">${d.malos ? `${d.malos} día${d.malos === 1 ? "" : "s"} con molestias desde que empezaste` : "Sin molestias hasta ahora"}
           (en la semana anterior: ${d.base ? (d.base * 7).toFixed(0) : "0"} de 7 días).</p>
-          <div class="chips-item">${ejemplosGrupo(g)}</div>
+          ${d.dia <= DIAS_RETO ? `<p class="pauta-hoy">Hoy toca: ${pautaDia(g, d.dia)}</p>` : ""}
+          ${pautaTabla(g)}
+          <p class="ayuda">Mejor en el desayuno o la comida. Apunta lo que tomas y cualquier síntoma: tipo, intensidad y cuándo aparece.</p>
           <p class="ayuda">${d.listo ? "Ya puedes cerrar el reto. " : "Cuando pasen los 3 días podrás cerrarlo. "}Un solo día malo no demuestra nada: si dudas, repítelo.</p>
           <div class="reto-fin">${["ok", "mal", "dudoso"].map(k => `<button type="button" class="btn${k === d.sug && d.listo ? "" : " sec"}" data-reto-fin="${k}">${k === "ok" ? "✓ " : k === "mal" ? "✕ " : "? "}${RES_RETO[k]}${k === d.sug && d.listo ? " (sugerido)" : ""}</button>`).join("")}</div>
           <button type="button" class="link" data-reto-cancel>Cancelar el reto</button></section>`;
@@ -3157,14 +3180,19 @@
           <summary><span class="g-nombre">${g.n}<small class="g-ej">${esc(g.ej)}</small></span>
           ${est ? `<span class="badge ${bad}">${RES_RETO[est]}</span>` : `<span class="g-num">sin probar</span>`}</summary>
           <div class="fg-cuerpo"><p class="ayuda">${esc((FI.tipos[g.tipo] || {}).que || "")}</p>
+            <p class="ayuda">Alimento de prueba (elige uno) y cantidad de cada día:</p>${pautaTabla(g)}
             <div class="chips-item">${ejemplosGrupo(g)}</div>
             ${hist.length ? `<p class="ayuda">Retos: ${hist.map(x => `${esc(x.ini.slice(5).split("-").reverse().join("/"))} · ${RES_RETO[x.res].toLowerCase()}`).join(" · ")}</p>` : ""}
-            ${faseDat.f === "reintroduccion" && !r ? `<button class="btn" data-reto-ini="${g.id}">${hist.length ? "Repetir el reto" : "Empezar el reto hoy"}</button>` : ""}
+            ${faseDat.f === "reintroduccion" && !r ? (descansoQueda() ? `<p class="ayuda">⏸ Descansa ${descansoQueda() === 1 ? "1 día más" : descansoQueda() + " días más"} antes del siguiente grupo (o hasta que estés como antes del último reto).</p>` : "")
+              + `<button class="btn${descansoQueda() ? " sec" : ""}" data-reto-ini="${g.id}">${hist.length ? "Repetir el reto" : "Empezar el reto hoy"}</button>` : ""}
           </div></details>`;
       }).join("")}
-      <section class="ajuste"><b>Cómo se hace</b><ul class="guia-lista"><li>Un grupo cada vez, durante ${DIAS_RETO} días, con un alimento de los de ejemplo (raciones pequeñas al principio).</li>
-        <li>El resto de la dieta, igual que en eliminación; no mezcles retos.</li><li>Espera a que se pasen los síntomas antes del siguiente grupo.</li></ul>
-        <p class="ayuda">Es nuestra propuesta a partir de la guía; sigue lo que te diga tu dietista. Si aparecen síntomas fuertes, para y consulta.</p></section>`;
+      <section class="ajuste"><b>Cómo se hace</b><ul class="guia-lista"><li>Un grupo cada vez, durante ${DIAS_RETO} días seguidos, con UN alimento de prueba y cantidad creciente: poca el día 1, intermedia el 2 y mayor el 3.</li>
+        <li>El resto de la dieta, igual que en eliminación: mismos horarios y cantidades, y nada más nuevo a la vez.</li>
+        <li>Si aparecen síntomas claros que se repiten al subir la cantidad, para: ese grupo lo toleras solo en poca cantidad.</li>
+        <li>Descansa 2-3 días entre un grupo y el siguiente, o hasta que estés como antes.</li>
+        <li>Evita empezar en días de mucho estrés, celebraciones o mal descanso: confunden el resultado.</li></ul>
+        <p class="ayuda">Pauta de la guía de la Asociación Española de Gastroenterología (dieta baja en FODMAP, revisada en enero de 2026). Las cantidades son orientativas; sigue lo que te diga tu dietista. Si aparecen síntomas fuertes, para y consulta.</p></section>`;
     }
     return h + `<button type="button" class="prod-entrada" data-ir="#/guia/reintroduccion"><span class="pe-ico">🧪</span>
       <span><b>Eliminación y reintroducción</b><small>Qué dice la investigación (fuentes comprobadas)</small></span><span class="chev-d">›</span></button>`;

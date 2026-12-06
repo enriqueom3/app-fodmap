@@ -356,3 +356,9 @@ alimentos** (semáforo verde / amarillo / rojo).
 - **Pensada sobre todo para el móvil** (lo pidió Enrique): botones de al menos
   40-48 px, zonas seguras del notch, nada que dependa de pasar el ratón,
   probar siempre a 375 px de ancho.
+
+## Guía de la AEG (2026-12-06, v54)
+
+- PDF `dieta-baja-fodmaps.pdf` (Asociación Española de Gastroenterología, dietas empíricas para el SII, revisada en enero de 2026). Se lee con `pdftotext -enc UTF-8 -table` (Git Bash lo trae); `-layout` mezcla las columnas «permitidos» y «evitar».
+- Reintroducción: cada grupo de `GRUPOS` lleva `pauta` (alimento de prueba y cantidad del día 1, 2 y 3). El reto en marcha muestra «Hoy toca…», y tras cerrar uno se proponen `DESCANSO` = 3 días de pausa (aviso, no bloquea). La eliminación avisa a los 28 días (máximo de la AEG); antes era a las 6 semanas.
+- `alimentos.js` → `aeg`: nota por alimento (ración máxima o «lo pone entre lo que evitar») que sale como «Guía AEG» en la fila. El semáforo sigue siendo el de FODCORNER: si la AEG discrepa, solo se avisa (regla de las dos fuentes). 51 alimentos nuevos que solo vienen de la AEG llevan «Única fuente».
