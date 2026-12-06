@@ -272,6 +272,7 @@
   .res{width:100%;text-align:left;font:inherit;color:inherit;display:flex;align-items:center;gap:12px;background:var(--card);
     border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:52px;cursor:pointer}
   .res img{width:34px;flex:none}
+  .res .res-ico{width:34px;flex:none;text-align:center;font-size:1.3rem}
   .res > span:nth-child(2){flex:1;min-width:0}
   .res .mas{flex:none;font-size:1.4rem;color:var(--bajo);font-weight:600}
   .res.nuevo{border-style:dashed}
@@ -3403,9 +3404,20 @@
       if (ya.has("a:" + it.nombre) || vistos.has(it.nombre) || !palabras.every(p => it.q.includes(p))) return false;
       vistos.add(it.nombre); return true;
     }).sort((a, b2) => (norm(b2.nombre).startsWith(palabras[0]) - norm(a.nombre).startsWith(palabras[0])) || a.nombre.localeCompare(b2.nombre, "es")).slice(0, 6);
-    const exacto = porNombre.has(q) || R.recetas.some(r => norm(r.nombre) === q);
+    // Tus productos (con foto) y lo que ya escribiste a mano otras veces
+    const yaP = new Set(b.items.filter(x => x.k === "p").map(x => claveProd("p", x.v)));
+    const propios = new Map();
+    for (const [c, p] of Object.entries(productos)) if (c.startsWith("p:")) propios.set(c, p.nombre || c.slice(2));
+    for (const e of entradas()) for (const x of e.propios || []) { const c = claveProd("p", x); if (!propios.has(c)) propios.set(c, x.trim()); }
+    const tuyos = [...propios].filter(([c, n]) => !yaP.has(c) && palabras.every(p => norm(n).includes(p)))
+      .sort((a, b2) => (!!productos[b2[0]] - !!productos[a[0]]) || (norm(b2[1]).startsWith(palabras[0]) - norm(a[1]).startsWith(palabras[0])) || a[1].localeCompare(b2[1], "es"))
+      .slice(0, 4);
+    const exacto = porNombre.has(q) || R.recetas.some(r => norm(r.nombre) === q) || propios.has(claveProd("p", q));
     const texto = b.q.trim();
     return `<div class="res-lista">
+      ${tuyos.map(([c, n]) => { const p = productos[c], ico = iconoProd(p), niv = p && p.analisis && p.analisis.nivel;
+        return `<button type="button" class="res" data-add="p:${esc(n)}">${ico ? `<img src="${ico}" alt="">` : `<span class="res-ico">${p ? "📷" : "✍️"}</span>`}
+        <span>${["bajo", "poco", "alto"].includes(niv) ? `<span class="dot d-${niv}"></span>` : ""}${esc(mayus(n))}<small>${p ? "Tu producto" : "Lo escribiste otras veces"}</small></span><span class="mas">＋</span></button>`; }).join("")}
       ${alis.map(it => `<button type="button" class="res" data-add="a:${esc(it.nombre)}"><img src="${img(it.cat)}" alt="">
         <span>${puntoNivel(it.nombre)}${esc(it.nombre)}<small>${esc(it.cat.nombre)}</small></span><span class="mas">＋</span></button>`).join("")}
       ${recs.map(r => `<button type="button" class="res" data-add="r:${r.id}"><img src="${imgReceta(r)}" alt="">
