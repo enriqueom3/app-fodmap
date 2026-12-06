@@ -13,9 +13,41 @@ window.GUIAS = {
     black22: { a: "Black CJ, Staudacher HM, Ford AC", t: "Efficacy of a low FODMAP diet in irritable bowel syndrome: systematic review and network meta-analysis", r: "Gut", y: 2022, pmid: "34376515", tipo: "Metaanálisis en red (13 ensayos, 944 pacientes)" },
     vdh24: { a: "Van den Houte K, et al.", t: "Efficacy and findings of a blinded randomized reintroduction phase for the low FODMAP diet in irritable bowel syndrome", r: "Gastroenterology", y: 2024, pmid: "38401741", tipo: "Ensayo aleatorizado ciego (117 pacientes)" },
     esw25: { a: "Eswaran S, Jencks KJ, Singh P, et al.", t: "All FODMAPs aren't created equal: results of a randomized reintroduction trial in patients with irritable bowel syndrome", r: "Clin Gastroenterol Hepatol", y: 2025, pmid: "38729390", tipo: "Ensayo aleatorizado ciego (21 pacientes en reintroducción)" },
+    shep08: { a: "Shepherd SJ, Parker FC, Muir JG, Gibson PR", t: "Dietary triggers of abdominal symptoms in patients with irritable bowel syndrome: randomized placebo-controlled evidence", r: "Clin Gastroenterol Hepatol", y: 2008, pmid: "18456565", tipo: "Ensayo aleatorizado con placebo (25 pacientes)" },
+    whelan24: { a: "Whelan K, Ford AC, Burton-Murray H, Staudacher HM", t: "Dietary management of irritable bowel syndrome: considerations, challenges, and solutions", r: "Lancet Gastroenterol Hepatol", y: 2024, pmid: "39521003", tipo: "Revisión" },
+    sultan22: { a: "Sultan N, Varney JE, Halmos EP, et al.", t: "How to Implement the 3-Phase FODMAP Diet Into Gastroenterological Practice", r: "J Neurogastroenterol Motil", y: 2022, pmid: "35799231", tipo: "Revisión" },
+    aeg26: { a: "Ibarra M, March S, Marqués B (Asociación Española de Gastroenterología)", t: "Dietas empíricas para el tratamiento del síndrome de intestino irritable: dieta baja en FODMAP", r: "Recomendaciones de la AEG, revisadas en enero de 2026", y: 2026, tipo: "Guía práctica de dietistas-nutricionistas" },
     ok18: { a: "O'Keeffe M, et al.", t: "Long-term impact of the low-FODMAP diet on gastrointestinal symptoms, dietary intake, patient acceptability, and healthcare utilization in irritable bowel syndrome", r: "Neurogastroenterol Motil", y: 2018, pmid: "28707437", tipo: "Estudio prospectivo (103 pacientes)" }
   },
   guias: [
+    {
+      id: "acumulacion", emoji: "⚖️",
+      titulo: "Acumulación de FODMAP y errores habituales",
+      resumen: "Por qué algo que toleras puede sentarte mal si lo juntas con otras cosas, y los fallos que más confunden al reintroducir.",
+      secciones: [
+        { t: "La cantidad cuenta", af: [
+          { x: "Los síntomas dependen de la cantidad: cuanto más FODMAP, más síntomas.", r: ["shep08", "aeg26"], n: "En el ensayo con placebo, los síntomas aparecieron según la dosis: no estaban bien controlados en el 70 % con fructosa, el 77 % con fructanos y el 79 % con la mezcla, frente al 14 % con glucosa." },
+          { x: "Varios alimentos que toleras por separado pueden sentarte mal juntos, porque cuenta la carga total de una comida o de un día.", r: ["aeg26"], solo: true },
+          { x: "Antes de volver a quitar un grupo, prueba a reducir cantidades, espaciarlas durante el día y no juntar varios alimentos moderados en la misma comida.", r: ["aeg26"], solo: true }
+        ] },
+        { t: "Errores al reintroducir", af: [
+          { x: "Se prueba un solo grupo de FODMAP cada vez, con el resto de la dieta estable (mismos alimentos, cantidades y horarios).", r: ["aeg26", "vdh24", "esw25"] },
+          { x: "Entre una prueba y la siguiente se deja un descanso para que los síntomas vuelvan a lo normal.", r: ["aeg26", "shep08"], n: "La guía de la AEG propone 2-3 días o hasta volver a como estabas; en el ensayo de 2008 el descanso fue de al menos 10 días." },
+          { x: "Una molestia leve aislada no basta para concluir: cuenta lo que se repite y empeora al subir la cantidad.", r: ["aeg26", "vdh24", "esw25"], n: "Con la glucosa de control (sin FODMAP) reaparecieron síntomas en el 26 % de los pacientes." },
+          { x: "Mejor no probar en días poco representativos: mucho estrés, celebraciones, mal descanso o cambios de rutina.", r: ["aeg26"], solo: true }
+        ] },
+        { t: "Lo que no es la comida", af: [
+          { x: "El estrés, el descanso, la actividad física o el ciclo menstrual pueden cambiar cómo notas los síntomas.", r: ["aeg26"], solo: true },
+          { x: "Las dietas restrictivas tienen riesgos: no convienen a quien tiene riesgo de desnutrición, ya se restringe mucho o tiene (o puede tener) un trastorno de la conducta alimentaria.", r: ["aeg26", "whelan24", "sultan22"] }
+        ] }
+      ],
+      app: [
+        "En «Entender» puedes ver tu estrés junto a los síntomas: si un día malo coincide con mucho estrés, no culpes enseguida a la comida.",
+        "La revisión semanal de Claude busca días con muchos alimentos amarillos juntos (acumulación).",
+        "Los retos de reintroducción te avisan de descansar 2-3 días entre grupos."
+      ],
+      aviso: "Esto es información, no un tratamiento. Si tienes sangre en las heces, pérdida de peso sin explicación o dolor intenso, ve primero al médico."
+    },
     {
       id: "reintroduccion", emoji: "🧪",
       titulo: "Eliminación y reintroducción",

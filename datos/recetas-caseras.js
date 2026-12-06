@@ -695,6 +695,643 @@
         "Hazlas en una sartén o plancha caliente 3 minutos por lado, hasta que se caramelicen.",
         "Sirve templadas, solas o con yogur."
       ]
+    },
+    // ---------- Menús de la guía de la AEG (dieta baja en FODMAP, enero de 2026), adaptados a la lista ----------
+    {
+      id: "solomillo-pure", tipo: "plato", nombre: "Solomillo de ternera con puré de patata",
+      raciones: 2, tiempo: "30 min",
+      ingredientes: [
+        { t: "Solomillo de ternera, 2 medallones (unos 150 g cada uno)", a: TERNERA },
+        { t: "Patatas, 3 medianas", a: "Patatas" },
+        { t: "Leche sin lactosa, 100 ml", a: SIN_LACTOSA },
+        { t: "Mantequilla, 1 cucharada", a: "Mantequilla" },
+        { t: "Aceite de oliva, 1 cucharada", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Pela las patatas, córtalas en trozos y cuécelas en agua con sal 20 minutos, hasta que estén tiernas.",
+        "Escúrrelas y aplástalas con la mantequilla y la leche caliente hasta tener un puré fino. Ajusta de sal.",
+        "Mientras, calienta una plancha muy fuerte con el aceite y haz los medallones 2-3 minutos por lado.",
+        "Sirve el solomillo con el puré."
+      ],
+      consejos: "Una pizca de nuez moscada en el puré le da el toque de siempre sin añadir FODMAP."
+    },
+    {
+      id: "arroz-salteado-verduras", tipo: "plato", nombre: "Arroz salteado con verduras y pavo",
+      raciones: 2, tiempo: "25 min",
+      ingredientes: [
+        { t: "Arroz, 150 g en crudo (o arroz ya cocido del día anterior)", a: "Arroz" },
+        { t: "Pechuga de pavo en tiras, 250 g", a: "Pavo" },
+        { t: "Zanahoria, 1", a: "Zanahorias" },
+        { t: "Pimiento verde, 1", a: "Pimiento verde" },
+        { t: "Brócoli, solo los ramilletes, un puñado", a: "Brócoli (ramilletes)" },
+        { t: "Salsa de soja, 1 cucharada", a: "Salsa de soja" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO }
+      ],
+      pasos: [
+        "Cuece el arroz y déjalo enfriar (si es del día anterior, mejor: se suelta más).",
+        "Corta la zanahoria en bastones finos, el pimiento en tiras y el brócoli en ramilletes pequeños.",
+        "Saltea el pavo en un wok o sartén grande con una cucharada de aceite, a fuego fuerte, 4 minutos. Sácalo.",
+        "Saltea las verduras con el resto del aceite 5 minutos: que queden crujientes.",
+        "Añade el arroz, el pavo y la salsa de soja, y saltea 2 minutos más."
+      ],
+      consejos: "Del brócoli, solo las cabezas: los tallos son más altos en FODMAP."
+    },
+    {
+      id: "macarrones-sarraceno-tomate", tipo: "plato", nombre: "Macarrones de trigo sarraceno con tomate casero y parmesano",
+      raciones: 2, tiempo: "25 min",
+      ingredientes: [
+        { t: "Macarrones de trigo sarraceno (100 %), 160 g", a: "Pasta de trigo sarraceno (100 % trigo sarraceno)" },
+        { t: "Tomate triturado en conserva, 400 g", a: "Tomate en conserva (entero o troceado)" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO },
+        { t: "Orégano o albahaca", a: HIERBAS },
+        { t: "Parmesano rallado, 30 g", a: "Queso curado (p. ej. parmesano, Gruyère)" },
+        { t: "Una pizca de azúcar", a: "Azúcar blanco, moreno y de caña" },
+        sal
+      ],
+      pasos: [
+        "Calienta el aceite en una sartén, añade el tomate, el orégano, sal y la pizca de azúcar.",
+        "Deja que se haga a fuego suave 15 minutos, removiendo de vez en cuando, hasta que espese.",
+        "Mientras, cuece la pasta en agua con sal el tiempo del paquete y escúrrela.",
+        "Mézclala con la salsa y sirve con el parmesano por encima."
+      ],
+      consejos: "Este tomate casero sirve para todas las recetas: el tomate frito de bote suele llevar cebolla y ajo."
+    },
+    {
+      id: "ensalada-patata-atun", tipo: "plato", nombre: "Ensalada de patata con atún, huevo y aceitunas",
+      raciones: 2, tiempo: "25 min",
+      ingredientes: [
+        { t: "Patatas, 3 medianas", a: "Patatas" },
+        { t: "Atún en conserva, 2 latas", a: AZUL },
+        { t: "Huevos, 2", a: "Huevos" },
+        { t: "Zanahoria, 1", a: "Zanahorias" },
+        { t: "Tomate, ½", a: "Tomate", nota: "Medio tomate en total (unos 50 g por persona como mucho)" },
+        { t: "Aceitunas, un puñado", a: "Aceitunas" },
+        { t: "Aceite de oliva y vinagre de vino", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Cuece las patatas con piel 20-25 minutos y los huevos 10 minutos. Enfría ambos.",
+        "Pela y trocea las patatas y los huevos. Ralla la zanahoria y pica el tomate.",
+        "Mezcla todo con el atún escurrido y las aceitunas.",
+        "Aliña con aceite, un chorrito de vinagre y sal."
+      ]
+    },
+    {
+      id: "acelgas-jamon", tipo: "plato", nombre: "Acelgas salteadas con jamón",
+      raciones: 2, tiempo: "20 min",
+      ingredientes: [
+        { t: "Acelgas, 1 manojo (unos 500 g)", a: "Acelgas" },
+        { t: "Jamón serrano en taquitos, 80 g", a: "Jamón curado" },
+        { t: "Patata, 1 (opcional)", a: "Patatas" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO },
+        { t: "Pimentón dulce, una pizca", a: ESPECIAS }
+      ],
+      pasos: [
+        "Lava las acelgas, separa las pencas de las hojas y córtalas en trozos.",
+        "Cuece las pencas (y la patata en dados, si la pones) 8 minutos en agua con sal; añade las hojas y cuece 3 minutos más. Escurre bien.",
+        "Saltea el jamón en el aceite 1 minuto, añade las acelgas y el pimentón y saltea 2-3 minutos."
+      ]
+    },
+    {
+      id: "ensalada-mozzarella-aguacate", tipo: "plato", nombre: "Ensalada de brotes con mozzarella y aguacate",
+      raciones: 2, tiempo: "10 min",
+      ingredientes: [
+        { t: "Brotes verdes y lechuga, 2 puñados", a: "Lechugas y hojas de ensalada" },
+        { t: "Mozzarella, 1 bola (125 g)", a: "Mozzarella" },
+        { t: "Aguacate, ¼", a: "Aguacate", nota: "Como mucho 60 g por persona (un octavo de aguacate)" },
+        { t: "Tomates cherry, 4", a: "Tomates cherry", nota: "2 por persona" },
+        { t: "Aceite de oliva y albahaca", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Pon los brotes en una fuente.",
+        "Añade la mozzarella en trozos, el aguacate en láminas finas y los tomates por la mitad.",
+        "Aliña con aceite, sal y unas hojas de albahaca."
+      ],
+      consejos: "Si eres intolerante a la lactosa, usa mozzarella sin lactosa."
+    },
+    {
+      id: "arroz-conejo", tipo: "plato", nombre: "Arroz con conejo",
+      raciones: 3, tiempo: "50 min",
+      ingredientes: [
+        { t: "Conejo troceado, 1/2 (unos 600 g)", a: "Conejo" },
+        { t: "Arroz redondo, 240 g", a: "Arroz" },
+        { t: "Pimiento rojo, ¼", a: "Pimientos rojos, naranjas y amarillos", nota: "Unos 30 g por persona como mucho" },
+        { t: "Judías verdes, un puñado", a: "Judías verdes" },
+        { t: "Tomate triturado, 3 cucharadas", a: "Tomate en conserva (entero o troceado)" },
+        { t: "Aceite con ajo, 3 cucharadas", a: AJO },
+        { t: "Pimentón dulce, azafrán y romero", a: ESPECIAS },
+        { ...CALDO, t: "Caldo casero sin ajo ni cebolla o agua, 750 ml" },
+        sal
+      ],
+      pasos: [
+        "Dora el conejo salpimentado en el aceite, en una paella o cazuela ancha, 10 minutos.",
+        "Añade las judías y el pimiento en trozos y rehoga 5 minutos. Añade el tomate y el pimentón y remueve 1 minuto.",
+        "Echa el caldo caliente, el azafrán y el romero, y cuece 10 minutos.",
+        "Reparte el arroz, prueba de sal y cuece 18 minutos sin remover. Deja reposar 5 minutos antes de servir."
+      ]
+    },
+    {
+      id: "fideos-espelta-cerdo", tipo: "plato", nombre: "Fideos de espelta a la cazuela con cerdo",
+      raciones: 2, tiempo: "35 min",
+      ingredientes: [
+        { t: "Fideos de espelta, 140 g", a: "Pasta de espelta", nota: "Unos 70 g en crudo por persona" },
+        { t: "Carne magra de cerdo en dados, 250 g", a: CERDO },
+        { t: "Zanahoria, 1", a: "Zanahorias" },
+        { t: "Tomate triturado, 3 cucharadas", a: "Tomate en conserva (entero o troceado)" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO },
+        { t: "Pimentón dulce", a: ESPECIAS },
+        { ...CALDO, t: "Caldo casero sin ajo ni cebolla o agua, 600 ml" },
+        sal
+      ],
+      pasos: [
+        "Dora el cerdo salpimentado en el aceite en una cazuela, 5 minutos.",
+        "Añade la zanahoria en rodajas y el tomate, y rehoga 5 minutos. Añade el pimentón.",
+        "Echa el caldo y cuece 10 minutos.",
+        "Añade los fideos y cuece el tiempo del paquete, hasta que estén tiernos y quede un poco de caldo."
+      ]
+    },
+    {
+      id: "sopa-pescado-fideos", tipo: "plato", nombre: "Sopa de pescado con fideos de arroz",
+      raciones: 2, tiempo: "30 min",
+      ingredientes: [
+        { t: "Merluza o rape en dados, 250 g", a: BLANCO },
+        { t: "Gambas peladas, 100 g", a: "Gambas" },
+        { t: "Fideos de arroz, 80 g", a: "Pasta de arroz" },
+        { t: "Zanahoria, 1", a: "Zanahorias" },
+        { t: "Parte verde del puerro, 1 trozo", a: "Puerro (solo la parte verde)" },
+        { t: "Aceite de oliva, 1 cucharada", a: ACEITE },
+        { t: "Perejil", a: HIERBAS },
+        sal
+      ],
+      pasos: [
+        "Hierve 1 litro de agua con la zanahoria en rodajas, el verde del puerro, el perejil y sal 15 minutos. Saca el puerro.",
+        "Añade los fideos y cuece 3 minutos.",
+        "Añade el pescado y las gambas y cuece 3-4 minutos más, sin que hierva fuerte.",
+        "Sirve con un hilo de aceite y perejil picado."
+      ],
+      consejos: "La parte verde del puerro da sabor de sopa de siempre sin los FODMAP de la parte blanca."
+    },
+    {
+      id: "ensalada-cesar", tipo: "plato", nombre: "Ensalada César sin lactosa",
+      raciones: 2, tiempo: "20 min",
+      ingredientes: [
+        { t: "Lechuga romana, 1", a: "Lechugas y hojas de ensalada" },
+        { t: "Pechuga de pollo, 250 g", a: POLLO },
+        { t: "Pan de espelta de masa madre, 2 rebanadas", a: "Pan de masa madre 100 % espelta" },
+        { t: "Parmesano en lascas, 30 g", a: "Queso curado (p. ej. parmesano, Gruyère)" },
+        { t: "Yogur natural sin lactosa, 2 cucharadas", a: SIN_LACTOSA },
+        { t: "Mostaza, 1 cucharadita", a: "Mostaza" },
+        { t: "Aceite de oliva y zumo de limón", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Haz el pollo a la plancha 4 minutos por lado y córtalo en tiras.",
+        "Corta el pan en daditos y tuéstalo en la sartén con un hilo de aceite.",
+        "Mezcla el yogur, la mostaza, una cucharada de aceite, unas gotas de limón y sal: es la salsa.",
+        "Trocea la lechuga y ponle el pollo, los picatostes, el parmesano y la salsa."
+      ]
+    },
+    {
+      id: "pollo-limon", tipo: "plato", nombre: "Pollo al limón",
+      raciones: 2, tiempo: "25 min",
+      ingredientes: [
+        { t: "Pechuga o contramuslo de pollo en trozos, 350 g", a: POLLO },
+        { t: "Zumo y ralladura de 1 limón", a: "Limones" },
+        { t: "Maicena, 1 cucharadita", a: "Maicena (almidón de maíz)" },
+        { t: "Aceite de oliva, 2 cucharadas", a: ACEITE },
+        { t: "Tomillo o perejil", a: HIERBAS },
+        { ...CALDO, t: "Caldo casero sin ajo ni cebolla o agua, 100 ml" },
+        sal
+      ],
+      pasos: [
+        "Dora el pollo salpimentado en el aceite 6-8 minutos.",
+        "Disuelve la maicena en el caldo frío con el zumo y la ralladura de limón.",
+        "Échalo sobre el pollo y cuece 3 minutos, removiendo, hasta que la salsa espese.",
+        "Sirve con tomillo o perejil. Va bien con arroz blanco."
+      ]
+    },
+    {
+      id: "berenjena-horno", tipo: "plato", nombre: "Berenjena al horno con tortilla francesa",
+      raciones: 2, tiempo: "35 min",
+      ingredientes: [
+        { t: "Berenjena, 1 grande", a: "Berenjena" },
+        { t: "Huevos, 4", a: "Huevos" },
+        { t: "Aceite de oliva, 3 cucharadas", a: ACEITE },
+        { t: "Orégano o tomillo", a: HIERBAS },
+        sal
+      ],
+      pasos: [
+        "Precalienta el horno a 200 °C. Corta la berenjena por la mitad a lo largo y hazle cortes en rejilla sin llegar a la piel.",
+        "Riégala con 2 cucharadas de aceite, sal y orégano, y ásala 25-30 minutos hasta que esté tierna.",
+        "Al final, bate los huevos con sal y haz dos tortillas francesas en una sartén con el resto del aceite.",
+        "Sirve la berenjena con la tortilla."
+      ],
+      consejos: "Media berenjena por persona es una ración normal: la guía la limita a unos 75 g si la comes con otras verduras de la misma comida."
+    },
+    {
+      id: "merluza-espinacas", tipo: "plato", nombre: "Merluza con espinacas salteadas",
+      raciones: 2, tiempo: "20 min",
+      ingredientes: [
+        { t: "Lomos de merluza, 2", a: BLANCO },
+        { t: "Espinacas frescas, 150 g", a: "Espinacas" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO },
+        { t: "Zumo de limón", a: "Limones" },
+        sal
+      ],
+      pasos: [
+        "Saltea las espinacas en una cucharada de aceite 2 minutos, hasta que bajen. Sala y reserva.",
+        "Seca bien la merluza, sálala y hazla a la plancha con el resto del aceite 3-4 minutos por lado, empezando por la piel.",
+        "Sirve sobre las espinacas con unas gotas de limón."
+      ]
+    },
+    {
+      id: "bacalao-papillote", tipo: "plato", nombre: "Bacalao en papillote con calabacín y boniato asado",
+      raciones: 2, tiempo: "35 min",
+      ingredientes: [
+        { t: "Lomos de bacalao fresco, 2", a: BLANCO },
+        { t: "Calabacín, ½", a: "Calabacín", nota: "Unos 65 g por persona" },
+        { t: "Zanahoria, 1", a: "Zanahorias" },
+        { t: "Boniato, 1 pequeño", a: "Boniato (batata)", nota: "Como mucho 75 g por persona" },
+        { t: "Aceite de oliva, 2 cucharadas", a: ACEITE },
+        { t: "Eneldo o perejil", a: HIERBAS },
+        sal
+      ],
+      pasos: [
+        "Precalienta el horno a 200 °C. Corta el boniato en rodajas, alíñalo con aceite y sal y ásalo 25 minutos.",
+        "Corta el calabacín y la zanahoria en tiras finas.",
+        "Sobre papel de horno pon las verduras, el bacalao encima, sal, hierbas y un hilo de aceite. Cierra el paquete.",
+        "Hornea los últimos 12-15 minutos junto al boniato. Abre el paquete en la mesa."
+      ]
+    },
+    {
+      id: "wok-fideos-pollo", tipo: "plato", nombre: "Wok de fideos de arroz con verduras y pollo",
+      raciones: 2, tiempo: "20 min",
+      ingredientes: [
+        { t: "Fideos de arroz, 140 g", a: "Pasta de arroz" },
+        { t: "Pechuga de pollo en tiras, 250 g", a: POLLO },
+        { t: "Zanahoria, 1", a: "Zanahorias" },
+        { t: "Pimiento verde, ½", a: "Pimiento verde" },
+        { t: "Brotes de soja, un puñado", a: "Brotes de soja (normalmente de judía mungo)" },
+        { t: "Salsa de soja, 2 cucharadas", a: "Salsa de soja" },
+        { t: "Jengibre fresco rallado, 1 cucharadita", a: "Jengibre" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO }
+      ],
+      pasos: [
+        "Pon los fideos en remojo en agua caliente el tiempo del paquete y escúrrelos.",
+        "Saltea el pollo en el wok con una cucharada de aceite a fuego fuerte 4 minutos. Sácalo.",
+        "Saltea la zanahoria y el pimiento en tiras con el jengibre 3 minutos.",
+        "Añade los fideos, el pollo, los brotes y la salsa de soja, y saltea 2 minutos."
+      ]
+    },
+    {
+      id: "endivias-yogur-nueces", tipo: "plato", nombre: "Endivias con salsa de yogur, parmesano y nueces",
+      raciones: 2, tiempo: "10 min",
+      ingredientes: [
+        { t: "Endivias, 2", a: "Endibia" },
+        { t: "Yogur natural sin lactosa, 1", a: SIN_LACTOSA },
+        { t: "Parmesano en láminas, 20 g", a: "Queso curado (p. ej. parmesano, Gruyère)" },
+        { t: "Nueces, un puñado", a: "Nueces" },
+        { t: "Aceite de oliva, zumo de limón y cebollino", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Separa las hojas de las endivias y colócalas en una fuente.",
+        "Mezcla el yogur con una cucharada de aceite, unas gotas de limón, sal y cebollino picado.",
+        "Pon la salsa sobre las hojas y termina con el parmesano y las nueces troceadas."
+      ]
+    },
+    {
+      id: "polenta-bolonesa", tipo: "plato", nombre: "Polenta con salsa boloñesa (sin cebolla)",
+      raciones: 2, tiempo: "35 min",
+      ingredientes: [
+        { t: "Polenta instantánea, 120 g", a: "Polenta" },
+        { t: "Carne picada de ternera, 250 g", a: TERNERA },
+        { t: "Tomate triturado, 400 g", a: "Tomate en conserva (entero o troceado)" },
+        { t: "Zanahoria, 1", a: "Zanahorias" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO },
+        { t: "Orégano y albahaca", a: HIERBAS },
+        { t: "Parmesano rallado (opcional)", a: "Queso curado (p. ej. parmesano, Gruyère)" },
+        sal
+      ],
+      pasos: [
+        "Rehoga la zanahoria rallada en el aceite 5 minutos. Añade la carne y dórala, deshaciéndola.",
+        "Añade el tomate, las hierbas y sal, y cuece a fuego suave 20 minutos.",
+        "Mientras, cuece la polenta en agua con sal (unas 4 veces su peso) removiendo, el tiempo del paquete.",
+        "Sirve la polenta con la boloñesa por encima y, si quieres, parmesano."
+      ]
+    },
+    {
+      id: "crema-patata-puerro", tipo: "plato", nombre: "Crema de patata y hojas de puerro",
+      raciones: 2, tiempo: "30 min",
+      ingredientes: [
+        { t: "Patatas, 3 medianas", a: "Patatas" },
+        { t: "Parte verde de 2 puerros", a: "Puerro (solo la parte verde)" },
+        { t: "Aceite de oliva, 2 cucharadas", a: ACEITE },
+        { ...CALDO, t: "Caldo casero sin ajo ni cebolla o agua, 700 ml" },
+        { t: "Leche sin lactosa, un chorrito (opcional)", a: SIN_LACTOSA },
+        sal
+      ],
+      pasos: [
+        "Lava bien el verde del puerro y córtalo fino. Rehógalo en el aceite 5 minutos.",
+        "Añade las patatas en trozos y el caldo, y cuece 20 minutos.",
+        "Tritura hasta que quede fina; si quieres más cremosa, añade un chorrito de leche sin lactosa. Ajusta de sal."
+      ],
+      consejos: "Es la versión baja en FODMAP de la crema de puerros: la parte blanca es la que da problemas."
+    },
+    {
+      id: "espaguetis-pesto", tipo: "plato", nombre: "Espaguetis de trigo sarraceno con pesto casero",
+      raciones: 2, tiempo: "20 min",
+      ingredientes: [
+        { t: "Espaguetis de trigo sarraceno (100 %), 160 g", a: "Pasta de trigo sarraceno (100 % trigo sarraceno)" },
+        { t: "Albahaca fresca, 1 manojo", a: HIERBAS },
+        { t: "Avellanas tostadas, 20 g", a: "Avellanas", nota: "10 g por persona (la guía permite hasta 30 g al día)" },
+        { t: "Parmesano rallado, 30 g", a: "Queso curado (p. ej. parmesano, Gruyère)" },
+        { t: "Aceite de oliva (o con ajo), 5 cucharadas", a: AJO },
+        sal
+      ],
+      pasos: [
+        "Tritura la albahaca, las avellanas, el parmesano, el aceite y una pizca de sal hasta tener una pasta.",
+        "Cuece la pasta en agua con sal el tiempo del paquete.",
+        "Escúrrela guardando un poco del agua, y mézclala con el pesto, aflojándolo con esa agua si hace falta."
+      ],
+      consejos: "El pesto de bote lleva ajo: el aceite con ajo da el mismo sabor sin los FODMAP."
+    },
+    {
+      id: "pizza-sarraceno", tipo: "plato", nombre: "Pizza casera de trigo sarraceno con mozzarella, pimientos y atún",
+      raciones: 2, tiempo: "40 min",
+      ingredientes: [
+        { t: "Harina de trigo sarraceno, 150 g", a: "Harina de trigo sarraceno" },
+        { t: "Harina de arroz, 50 g", a: "Harina de arroz" },
+        { t: "Levadura química (polvo de hornear), 1 cucharadita", n: "bajo" },
+        { t: "Tomate triturado, 4 cucharadas", a: "Tomate en conserva (entero o troceado)" },
+        { t: "Mozzarella, 125 g", a: "Mozzarella" },
+        { t: "Pimiento verde, ½", a: "Pimiento verde" },
+        { t: "Pimiento rojo, unas tiras", a: "Pimientos rojos, naranjas y amarillos", nota: "Unos 30 g por persona" },
+        { t: "Atún en conserva, 1 lata", a: AZUL },
+        { t: "Aceite de oliva y orégano", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Precalienta el horno a 220 °C. Mezcla las harinas, la levadura, una pizca de sal, 2 cucharadas de aceite y unos 150 ml de agua: una masa blanda.",
+        "Extiéndela fina sobre papel de horno con las manos mojadas y hornéala 8 minutos sola.",
+        "Ponle el tomate, la mozzarella en trozos, los pimientos en tiras, el atún y orégano.",
+        "Hornea 10-12 minutos más, hasta que el queso se funda."
+      ],
+      consejos: "Si eres intolerante a la lactosa, usa mozzarella sin lactosa."
+    },
+    {
+      id: "ensalada-canonigos-naranja", tipo: "plato", nombre: "Ensalada de canónigos, naranja y avellanas",
+      raciones: 2, tiempo: "10 min",
+      ingredientes: [
+        { t: "Canónigos, 2 puñados", a: "Canónigos" },
+        { t: "Naranja, 1", a: "Naranja" },
+        { t: "Avellanas tostadas, 30 g", a: "Avellanas", nota: "15 g por persona (la guía permite hasta 30 g al día)" },
+        { t: "Aceite de oliva y vinagre de vino", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Pela la naranja a lo vivo y córtala en gajos, guardando el jugo.",
+        "Pon los canónigos, la naranja y las avellanas troceadas.",
+        "Aliña con aceite, un chorrito de vinagre, el jugo de la naranja y sal."
+      ]
+    },
+    {
+      id: "ensalada-quinoa-escarola", tipo: "plato", nombre: "Ensalada de quinoa con escarola, tomate y zanahoria",
+      raciones: 2, tiempo: "20 min",
+      ingredientes: [
+        { t: "Quinoa, 120 g en crudo", a: "Quinoa y copos de quinoa" },
+        { t: "Escarola, 2 puñados", a: "Escarola" },
+        { t: "Tomate, ½", a: "Tomate", nota: "Unos 50 g por persona como mucho" },
+        { t: "Zanahoria, 1", a: "Zanahorias" },
+        { t: "Aceitunas, un puñado", a: "Aceitunas" },
+        { t: "Aceite de oliva y zumo de limón", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Lava la quinoa y cuécela en el doble de agua con sal 12-15 minutos. Déjala enfriar.",
+        "Corta la escarola, pica el tomate y ralla la zanahoria.",
+        "Mezcla todo con la quinoa y las aceitunas, y aliña con aceite, limón y sal."
+      ],
+      consejos: "Con un muslo de pollo al horno es un plato completo, como en el menú de la guía."
+    },
+    {
+      id: "poke-atun", tipo: "plato", nombre: "Poke bowl de arroz con atún y edamame",
+      raciones: 2, tiempo: "25 min",
+      ingredientes: [
+        { t: "Arroz basmati, 150 g en crudo", a: "Arroz" },
+        { t: "Atún (fresco a la plancha o en conserva), 200 g", a: AZUL },
+        { t: "Edamame pelado, 60 g", a: "Edamame" },
+        { t: "Tomates cherry, 6", a: "Tomates cherry", nota: "3 por persona" },
+        { t: "Brotes de soja, un puñado", a: "Brotes de soja (normalmente de judía mungo)" },
+        { t: "Cebollino o parte verde de la cebolleta", a: "Cebolleta (solo la parte verde)" },
+        { t: "Salsa de soja y semillas de sésamo", a: "Salsa de soja" }
+      ],
+      pasos: [
+        "Cuece el arroz y déjalo templar.",
+        "Cuece el edamame 4 minutos si es congelado.",
+        "Reparte el arroz en dos cuencos y pon encima, por montoncitos, el atún, el edamame, los tomates y los brotes.",
+        "Termina con cebollino picado, un chorrito de salsa de soja y sésamo."
+      ]
+    },
+    {
+      id: "arroz-cubana", tipo: "plato", nombre: "Arroz a la cubana con huevo",
+      raciones: 2, tiempo: "25 min",
+      ingredientes: [
+        { t: "Arroz, 150 g en crudo", a: "Arroz" },
+        { t: "Huevos, 2", a: "Huevos" },
+        { t: "Tomate triturado, 200 g", a: "Tomate en conserva (entero o troceado)" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO },
+        { t: "Plátano poco maduro, 1 (opcional)", a: "Plátano (poco maduro)" },
+        sal
+      ],
+      pasos: [
+        "Cuece el arroz en agua con sal y escúrrelo.",
+        "Haz una salsa de tomate casera: el tomate con una cucharada de aceite y sal, 10 minutos a fuego suave.",
+        "Fríe o escalfa los huevos. Si pones plátano, dóralo en rodajas en la sartén.",
+        "Sirve el arroz con el tomate, el huevo y el plátano."
+      ],
+      consejos: "El plátano, mejor poco maduro (con la piel aún algo verde): el maduro es alto en FODMAP."
+    },
+    {
+      id: "estofado-rape", tipo: "plato", nombre: "Estofado de rape con patata, zanahoria y judías verdes",
+      raciones: 2, tiempo: "35 min",
+      ingredientes: [
+        { t: "Rape o merluza en trozos, 300 g", a: BLANCO },
+        { t: "Patatas, 2", a: "Patatas" },
+        { t: "Zanahoria, 1", a: "Zanahorias" },
+        { t: "Judías verdes, un puñado", a: "Judías verdes" },
+        { t: "Tomate triturado, 2 cucharadas", a: "Tomate en conserva (entero o troceado)" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO },
+        { t: "Pimentón dulce y laurel", a: ESPECIAS },
+        { ...CALDO, t: "Caldo casero de pescado sin ajo ni cebolla o agua, 500 ml" },
+        sal
+      ],
+      pasos: [
+        "Rehoga la zanahoria en rodajas en el aceite 3 minutos. Añade el tomate y el pimentón.",
+        "Añade las patatas cascadas en trozos, las judías troceadas, el laurel y el caldo. Cuece 15 minutos.",
+        "Añade el pescado salado y cuece 5 minutos más, moviendo la cazuela en vez de remover."
+      ]
+    },
+    {
+      id: "ensalada-pasta-espelta", tipo: "plato", nombre: "Ensalada de pasta de espelta con huevo y pepino",
+      raciones: 2, tiempo: "20 min",
+      ingredientes: [
+        { t: "Pasta corta de espelta, 140 g", a: "Pasta de espelta", nota: "Unos 70 g en crudo por persona" },
+        { t: "Huevos, 2", a: "Huevos" },
+        { t: "Pepino, ½", a: "Pepinos" },
+        { t: "Tomates cherry, 6", a: "Tomates cherry", nota: "3 por persona" },
+        { t: "Brotes verdes, un puñado", a: "Lechugas y hojas de ensalada" },
+        { t: "Aceite de oliva y vinagre de vino", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Cuece la pasta y los huevos (10 minutos). Enfría ambos con agua fría.",
+        "Corta el pepino en dados, los tomates por la mitad y los huevos en cuartos.",
+        "Mezcla todo con los brotes y aliña con aceite, vinagre y sal."
+      ]
+    },
+    {
+      id: "pastel-patata-carne", tipo: "plato", nombre: "Pastel de patata y carne gratinado",
+      raciones: 3, tiempo: "50 min",
+      ingredientes: [
+        { t: "Patatas, 4 medianas", a: "Patatas" },
+        { t: "Carne picada de ternera magra, 300 g", a: TERNERA },
+        { t: "Tomate triturado, 200 g", a: "Tomate en conserva (entero o troceado)" },
+        { t: "Leche sin lactosa, 100 ml", a: SIN_LACTOSA },
+        { t: "Parmesano rallado, 40 g", a: "Queso curado (p. ej. parmesano, Gruyère)" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO },
+        { t: "Orégano y pimentón", a: ESPECIAS },
+        sal
+      ],
+      pasos: [
+        "Cuece las patatas peladas 20 minutos y haz un puré con la leche y sal.",
+        "Dora la carne en el aceite, añade el tomate, el orégano, el pimentón y sal, y cuece 10 minutos.",
+        "En una fuente de horno pon la carne y cúbrela con el puré.",
+        "Espolvorea el parmesano y gratina a 220 °C 10-15 minutos, hasta que se dore."
+      ],
+      consejos: "Acompáñalo con una ensalada de endivias y pepino, como en el menú de la guía."
+    },
+    {
+      id: "mejillones-vapor", tipo: "plato", nombre: "Mejillones al vapor con limón",
+      raciones: 2, tiempo: "15 min",
+      ingredientes: [
+        { t: "Mejillones, 1 kg", a: "Mejillones" },
+        { t: "Limón, 1", a: "Limones" },
+        { t: "Laurel y perejil", a: HIERBAS },
+        { t: "Vino blanco, un chorrito (opcional)", a: "Vino (tinto y blanco)" }
+      ],
+      pasos: [
+        "Limpia los mejillones: quita las barbas y frota las conchas. Tira los que estén abiertos.",
+        "Ponlos en una olla con el laurel, unas rodajas de limón y el vino, tapa y pon a fuego fuerte.",
+        "En 4-5 minutos se abren: sácalos en cuanto lo hagan. Tira los que sigan cerrados.",
+        "Sirve con perejil picado y limón."
+      ]
+    },
+    {
+      id: "hamburguesa-conejo", tipo: "plato", nombre: "Hamburguesa de conejo con boniato y kale",
+      raciones: 2, tiempo: "35 min",
+      ingredientes: [
+        { t: "Carne de conejo picada, 300 g", a: "Conejo" },
+        { t: "Huevo, 1", a: "Huevos" },
+        { t: "Boniato, 1 pequeño", a: "Boniato (batata)", nota: "Como mucho 75 g por persona" },
+        { t: "Col rizada (kale), 2 puñados", a: "Col rizada (kale)" },
+        { t: "Aceite con ajo, 2 cucharadas", a: AJO },
+        { t: "Perejil y pimentón", a: ESPECIAS },
+        sal
+      ],
+      pasos: [
+        "Precalienta el horno a 200 °C. Corta el boniato en bastones, alíñalo con aceite y sal y ásalo 25 minutos.",
+        "Mezcla la carne con el huevo, perejil picado, pimentón y sal. Forma dos hamburguesas.",
+        "Hazlas a la plancha 4-5 minutos por lado, hasta que estén hechas por dentro.",
+        "Saltea la kale sin los tallos duros en una cucharada de aceite 3 minutos. Sirve todo junto."
+      ]
+    },
+    {
+      id: "crema-chirivia-zanahoria", tipo: "plato", nombre: "Crema de chirivía y zanahoria",
+      raciones: 2, tiempo: "30 min",
+      ingredientes: [
+        { t: "Chirivías, 2", a: "Chirivía" },
+        { t: "Zanahorias, 2", a: "Zanahorias" },
+        { t: "Patata, 1", a: "Patatas" },
+        { t: "Aceite de oliva, 2 cucharadas", a: ACEITE },
+        { t: "Jengibre o comino, una pizca", a: ESPECIAS },
+        { ...CALDO, t: "Caldo casero sin ajo ni cebolla o agua, 700 ml" },
+        sal
+      ],
+      pasos: [
+        "Pela y trocea las chirivías, las zanahorias y la patata.",
+        "Rehógalas en el aceite 5 minutos con la especia.",
+        "Añade el caldo y cuece 20 minutos.",
+        "Tritura hasta que quede fina y ajusta de sal."
+      ]
+    },
+    {
+      id: "ensalada-espinacas-huevo", tipo: "plato", nombre: "Ensalada de espinacas con huevo duro y parmesano",
+      raciones: 2, tiempo: "15 min",
+      ingredientes: [
+        { t: "Espinacas tiernas, 2 puñados", a: "Espinacas" },
+        { t: "Huevos, 2", a: "Huevos" },
+        { t: "Parmesano en lascas, 20 g", a: "Queso curado (p. ej. parmesano, Gruyère)" },
+        { t: "Pipas de calabaza, 1 cucharada", a: "Pipas de calabaza" },
+        { t: "Aceite de oliva y vinagre de vino", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Cuece los huevos 10 minutos, enfríalos y córtalos en cuartos.",
+        "Pon las espinacas con el huevo, el parmesano y las pipas.",
+        "Aliña con aceite, vinagre y sal."
+      ],
+      consejos: "Con una rebanada de pan de espelta de masa madre es una cena completa."
+    },
+    {
+      id: "ensalada-rucula-naranja", tipo: "plato", nombre: "Ensalada de rúcula, naranja, aguacate y mozzarella",
+      raciones: 2, tiempo: "10 min",
+      ingredientes: [
+        { t: "Rúcula, 2 puñados", a: "Rúcula" },
+        { t: "Naranja, 1", a: "Naranja" },
+        { t: "Aguacate, ¼", a: "Aguacate", nota: "Como mucho 60 g por persona (un octavo de aguacate)" },
+        { t: "Mozzarella, 100 g", a: "Mozzarella" },
+        { t: "Aceite de oliva", a: ACEITE },
+        sal
+      ],
+      pasos: [
+        "Pela la naranja a lo vivo y córtala en rodajas.",
+        "Pon la rúcula, la naranja, el aguacate en láminas y la mozzarella en trozos.",
+        "Aliña con aceite y sal."
+      ],
+      consejos: "Si eres intolerante a la lactosa, usa mozzarella sin lactosa."
+    },
+    {
+      id: "bocadillo-espelta-pavo", tipo: "desayuno", nombre: "Bocadillo de pan de espelta con pavo y queso",
+      raciones: 1, tiempo: "5 min",
+      ingredientes: [
+        { t: "Pan de espelta de masa madre, 2 rebanadas", a: "Pan de masa madre 100 % espelta" },
+        { t: "Pavo natural en lonchas, 3", a: "Pavo" },
+        { t: "Queso curado, 2 lonchas", a: "Queso curado (p. ej. parmesano, Gruyère)" },
+        { t: "Aceite de oliva, un hilo", a: ACEITE },
+        { t: "Kiwi o mandarina para acompañar", a: "Kiwi" }
+      ],
+      pasos: [
+        "Tuesta el pan y riégalo con un hilo de aceite.",
+        "Pon el pavo y el queso.",
+        "Acompaña con una pieza de fruta permitida."
+      ],
+      consejos: "Mira la etiqueta del pavo: elige uno con más del 90 % de carne y sin cebolla, ajo ni lactosa."
+    },
+    {
+      id: "merienda-tortitas-fruta", tipo: "picoteo", nombre: "Tortitas de arroz con fruta y leche sin lactosa",
+      raciones: 1, tiempo: "2 min",
+      ingredientes: [
+        { t: "Tortitas de arroz o de maíz, 2", a: "Copos de arroz y tortitas de arroz" },
+        { t: "Kiwi, mandarina o naranja, 1 pieza", a: "Kiwi" },
+        { t: "Vaso de leche sin lactosa o bebida de arroz", a: SIN_LACTOSA }
+      ],
+      pasos: [
+        "Una merienda de la guía: dos tortitas, una pieza de fruta permitida y un vaso de leche sin lactosa o bebida vegetal.",
+        "Si quieres, unta las tortitas con una cucharadita de crema de cacahuete."
+      ]
     }
   ];
 

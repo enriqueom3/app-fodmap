@@ -244,6 +244,23 @@ def chocolate_bano(x, y, s=1):
             '<path d="M-7 -10L-3 -15L0 -11L3 -15L7 -10L2 -8L0 -11L-2 -8Z" fill="#3f9a52"/></g>')
 
 
+def gajo_naranja(x, y, r=0):
+    return (f'<g transform="translate({x} {y}) rotate({r})"><path d="M-8 2Q0 -10 8 2Z" fill="#f39a2b"/><path d="M-6 1.5Q0 -7 6 1.5Z" fill="#fbc16a"/></g>')
+
+def mejillon(x, y, r=0):
+    return (f'<g transform="translate({x} {y}) rotate({r})"><path d="M-12 0Q-4 -9 12 -2Q2 7 -12 0Z" fill="#2c2f45"/>'
+            '<path d="M-9 0Q-2 -5 8 -1Q0 3 -9 0Z" fill="#f2a65a"/></g>')
+
+def dados(pos, c, w=7, h=6):
+    return "".join(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="1.6" fill="{c}"/>' for x, y in pos)
+
+def puntos(pos, c, r=1):
+    return "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>' for x, y in pos)
+
+def remolino(c="#fbf6ec"):
+    return f'<path d="M48 49Q60 44 70 49Q62 53 56 50" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/>'
+
+
 # ---------- Recetas ----------
 RECETAS = {
     "filete-ternera-patata": plato() + patatas_gajos([(82, 58, -10), (90, 66, 20), (76, 68, 5), (86, 50, 40)]) + filete_ternera(48, 62, 1.1) + romero(30, 70, -60),
@@ -354,6 +371,58 @@ RECETAS = {
     "pina-asada": plato() + "".join(f'<g transform="translate({x} {y})"><ellipse cx="0" cy="0" rx="15" ry="7" fill="#e9a530"/><ellipse cx="0" cy="-1" rx="13" ry="6" fill="#f8d250"/>'
                                     '<ellipse cx="0" cy="-1" rx="3.5" ry="1.6" fill="#e9a530"/><g stroke="#c9862a" stroke-width="1.6"><line x1="-9" y1="-4" x2="-4" y2="2"/><line x1="0" y1="-6" x2="4" y2="2"/></g></g>' for x, y in [(46, 60), (72, 58), (60, 68)])
         + '<g fill="#b07a3d"><circle cx="44" cy="58" r=".9"/><circle cx="72" cy="56" r=".9"/><circle cx="62" cy="66" r=".9"/></g>',
+    # Menús de la guía de la AEG
+    "solomillo-pure": plato() + '<ellipse cx="78" cy="62" rx="18" ry="8" fill="#f1dca0"/><ellipse cx="76" cy="60" rx="12" ry="5" fill="#fbefc9"/>' + filete_ternera(46, 62, 1) + hoja(84, 56, 30) + hoja(90, 60, 70),
+    "arroz-salteado-verduras": sarten() + arroz(54, 54, 28, 12) + rodaja_zanahoria(42, 52, 3) + rodaja_zanahoria(64, 58, 3) + judias([(46, 58, 52, 54), (66, 50, 72, 53)])
+        + dados([(56, 49), (38, 57), (70, 60)], "#e5484d", 5, 4),
+    "macarrones-sarraceno-tomate": plato() + tomate_salsa(60, 62, 32, 12) + macarrones([(48, 60, 20), (60, 57, -15), (72, 62, 30), (54, 66, -40), (68, 55, 10)]) + hoja(60, 52, 10) + hoja(64, 51, 60),
+    "ensalada-patata-atun": cuenco(relleno="#f4ecd8") + patatas_dados([(46, 49), (58, 47), (72, 49), (52, 52)]) + dados([(64, 51), (40, 47)], "#c98a6b", 8, 5) + huevo_cocido(66, 45, .8) + aceituna(52, 46, "#556b2f"),
+    "acelgas-jamon": plato() + hojas([(46, 60, 14, 7), (62, 64, 12, 6), (74, 58, 13, 6)], "#3f8a4a")
+        + '<g stroke="#f3efe3" stroke-width="2" stroke-linecap="round"><line x1="36" y1="62" x2="54" y2="58"/><line x1="64" y1="60" x2="84" y2="56"/></g>'
+        + '<g fill="#c0464f"><path d="M50 54Q56 50 62 54Q58 58 52 57Z"/><path d="M68 66Q74 62 80 66Q76 70 70 69Z"/></g>',
+    "ensalada-mozzarella-aguacate": plato() + puntos([(44, 60), (60, 56), (76, 62)], "#fbfbf7", 6) + tomate_cherry(52, 67, 5) + tomate_cherry(70, 68, 5)
+        + hoja(52, 56, 60, "#a7c957", 3.5, 8) + hoja(68, 58, 60, "#a7c957", 3.5, 8) + hoja(60, 64, -30, "#4aa35e"),
+    "arroz-conejo": cazuela_barro("#e7b34a") + muslo(46, 47, -10) + muslo(70, 49, 20) + '<g fill="#d93a2b"><rect x="56" y="42" width="10" height="3" rx="1.5"/><rect x="38" y="51" width="9" height="3" rx="1.5"/></g>' + romero(90, 48, 30),
+    "fideos-espelta-cerdo": cazuela_barro("#d98b4a") + fideos(60, 47) + dados([(48, 46), (70, 49), (60, 51)], "#a9653f", 7, 5),
+    "sopa-pescado-fideos": cuenco("#ffffff", "#ebe5d8", "#f2c58a") + fideos(60, 49) + gamba(70, 47, 0, .7) + dados([(48, 48), (58, 45)], "#f6f2e9", 7, 5) + cuchara(92, 30, 30),
+    "ensalada-cesar": cuenco(relleno="#cfe7a6") + hojas([(46, 47, 10, 4), (66, 46, 11, 4), (58, 51, 9, 3.5)], "#8cc56a") + dados([(52, 46), (70, 50)], "#e7b57d", 8, 6)
+        + dados([(60, 44), (44, 51), (76, 47)], "#e2b06e", 5, 5) + puntos([(56, 49), (64, 50), (48, 45)], "#fbf3d6", 1.3),
+    "pollo-limon": plato() + pechuga(50, 61, 1) + limon(82, 58) + limon(80, 70, 180) + hoja(34, 58, -30) + hoja(38, 66, 20),
+    "berenjena-horno": fuente_horno() + "".join(f'<ellipse cx="{x}" cy="60" rx="22" ry="12" fill="#6a3d74"/><ellipse cx="{x}" cy="59" rx="19" ry="9" fill="#e9d9a8"/>'
+        f'<ellipse cx="{x}" cy="59" rx="13" ry="5" fill="#c9442f"/><ellipse cx="{x+2}" cy="58" rx="7" ry="2.6" fill="#f7e7a8"/>' for x in (38, 82)),
+    "merluza-espinacas": plato() + hojas([(72, 62, 14, 7), (82, 68, 10, 5)], "#2f7a3f") + pescado_blanco(46, 60, 1) + limon(86, 54),
+    "bacalao-papillote": plato() + '<path d="M24 64Q60 30 96 64Q60 78 24 64Z" fill="#f3ead6"/><path d="M24 64Q60 54 96 64" fill="none" stroke="#ddcfb2" stroke-width="2"/>'
+        + pescado_blanco(60, 60, .8) + rodaja_zanahoria(44, 63, 3) + rodaja_zanahoria(76, 63, 3) + hoja(60, 52, 80),
+    "wok-fideos-pollo": sarten() + fideos(54, 52) + fideos(54, 58) + dados([(44, 54), (62, 52), (54, 60)], "#e7b57d", 8, 6) + dados([(70, 56), (38, 58)], "#3f9a52", 6, 3) + dados([(50, 50)], "#e5484d", 6, 3),
+    "endivias-yogur-nueces": plato() + "".join(f'<g transform="rotate({r} {x} {y})"><path d="M{x-16} {y}Q{x} {y-14} {x+16} {y}Q{x} {y+6} {x-16} {y}Z" fill="#e8f0c8"/><path d="M{x-12} {y}Q{x} {y-7} {x+12} {y}" fill="none" stroke="#c7d98d" stroke-width="1.4"/>'
+        f'<ellipse cx="{x}" cy="{y-2}" rx="7" ry="2.6" fill="#fbfbf7"/></g>' for x, y, r in [(44, 62, -12), (62, 58, 6), (78, 66, -4)]) + nuez(46, 58) + nuez(78, 61),
+    "polenta-bolonesa": plato() + '<rect x="34" y="50" width="52" height="18" rx="5" fill="#f2c94c"/><rect x="34" y="50" width="52" height="5" rx="2.5" fill="#f7d978"/>' + tomate_salsa(60, 52, 22, 6) + hoja(60, 47, 70),
+    "crema-patata-puerro": cuenco("#ffffff", "#ebe5d8", "#efe6bf") + remolino() + '<g fill="none" stroke="#7fb35a" stroke-width="1.6"><circle cx="66" cy="50" r="2.5"/><circle cx="52" cy="51" r="2"/><circle cx="72" cy="48" r="1.8"/></g>' + cuchara(92, 30, 30),
+    "espaguetis-pesto": plato() + '<ellipse cx="60" cy="60" rx="28" ry="11" fill="#8fbf4f"/>' + fideos(60, 60) + fideos(60, 56) + puntos([(52, 56), (66, 60), (60, 54)], "#efe6c6", 1.6) + hoja(74, 52, 40, "#3f9a52", 3, 5.5),
+    "pizza-sarraceno": tabla() + '<ellipse cx="56" cy="58" rx="34" ry="17" fill="#8c5e3a"/><ellipse cx="56" cy="57" rx="29" ry="13" fill="#c9442f"/>'
+        + puntos([(44, 54), (60, 52), (70, 60), (50, 62)], "#fbfbf7", 4.5) + hoja(56, 58, 30, "#3f9a52") + hoja(66, 54, -20, "#3f9a52") + aceituna(40, 60) + aceituna(74, 55),
+    "ensalada-canonigos-naranja": plato() + "".join(hoja(x, y, r, "#3f8a4a", 3.5, 5.5) for x, y, r in [(42, 60, -30), (50, 56, 20), (58, 64, 70), (70, 56, -10), (78, 64, 40), (64, 60, 0)])
+        + gajo_naranja(50, 66, 10) + gajo_naranja(72, 60, -20) + gajo_naranja(60, 54, 0),
+    "ensalada-quinoa-escarola": cuenco(relleno="#f3e6c4") + puntos([(44, 49), (50, 47), (56, 50), (62, 46), (68, 49), (74, 47), (52, 52), (66, 52)], "#e3cf9a", 1.3)
+        + hojas([(48, 45, 8, 3), (70, 44, 9, 3)], "#c8e39a") + tomate_cherry(60, 48, 3.6) + tomate_cherry(76, 50, 3.2),
+    "poke-atun": cuenco(relleno="#ffffff") + dados([(46, 48), (52, 46)], "#d9485a", 7, 6) + hoja(64, 47, 70, "#a7c957", 3, 7) + rodaja_pepino(74, 49, 4) + rodaja_zanahoria(58, 51, 3) + puntos([(48, 51), (55, 50), (70, 45)], "#f7f3e8", .8),
+    "arroz-cubana": plato() + arroz(46, 60, 18, 9) + tomate_salsa(68, 66, 14, 6) + huevo_frito(76, 56, .9),
+    "estofado-rape": cazuela_barro("#d9824a") + patatas_dados([(48, 47), (70, 49)], "#f2d58a") + dados([(58, 45), (40, 50)], "#f6f2e9", 8, 6) + rodaja_zanahoria(62, 50, 3) + hoja(78, 46, 40),
+    "ensalada-pasta-espelta": cuenco(relleno="#f4ecd8") + macarrones([(48, 48, 10), (62, 46, -20), (70, 50, 30)]) + tomate_cherry(56, 50, 3.6) + aceituna(42, 49) + hoja(76, 46, 40),
+    "pastel-patata-carne": fuente_horno() + '<rect x="20" y="42" width="80" height="34" rx="8" fill="#9b5a3a"/><rect x="20" y="42" width="80" height="22" rx="8" fill="#f2cf6e"/>'
+        + puntos([(34, 50), (52, 47), (70, 52), (86, 48), (44, 56), (78, 57)], "#d9a03e", 2.2),
+    "mejillones-vapor": cuenco("#ffffff", "#ebe5d8", "#f2e3b8") + mejillon(46, 47, -10) + mejillon(62, 44, 10) + mejillon(72, 50, -20) + mejillon(54, 52, 15) + limon(86, 36, 20),
+    "hamburguesa-conejo": plato() + '<ellipse cx="60" cy="64" rx="22" ry="6" fill="#d9a05a"/><ellipse cx="60" cy="58" rx="23" ry="6" fill="#8a4a2e"/>'
+        + '<path d="M36 54Q48 50 60 54Q72 50 84 54L84 56L36 56Z" fill="#8cc56a"/><ellipse cx="60" cy="52" rx="19" ry="3" fill="#e5484d"/>'
+        + '<path d="M38 50Q38 34 60 34Q82 34 82 50Z" fill="#e2a85a"/>' + puntos([(52, 40), (62, 38), (70, 43), (56, 45)], "#fbf0d4", 1),
+    "crema-chirivia-zanahoria": cuenco(relleno="#f3a95a") + remolino("#fde3c2") + puntos([(56, 47), (60, 46), (64, 47)], "#6c9550", 1.3) + cuchara(92, 30, 30),
+    "ensalada-espinacas-huevo": plato() + hojas([(46, 60, 12, 6), (62, 64, 11, 5), (74, 58, 12, 6), (56, 56, 9, 4.5)], "#2f7a3f") + huevo_cocido(50, 60, 1) + huevo_cocido(70, 62, 1) + nuez(62, 54),
+    "ensalada-rucula-naranja": plato() + "".join(hoja(x, y, r, "#4f8f3a", 1.8, 7) for x, y, r in [(42, 60, -50), (50, 56, 30), (58, 64, 80), (70, 56, -20), (80, 62, 50), (64, 60, 10)])
+        + gajo_naranja(52, 64, -10) + gajo_naranja(74, 60, 15) + dados([(60, 56), (46, 58)], "#f3ead0", 6, 2.5),
+    "bocadillo-espelta-pavo": tabla() + '<path d="M18 56Q18 44 30 44L86 44Q98 44 98 56Z" fill="#c08a4a"/><path d="M18 58L98 58Q98 66 86 66L30 66Q18 66 18 58Z" fill="#c08a4a"/>'
+        + '<path d="M20 56L96 56L96 59L20 59Z" fill="#f2b8b0"/><path d="M22 55Q30 52 38 55Q46 52 54 55Q62 52 70 55Q78 52 86 55Q92 53 96 55" fill="none" stroke="#8cc56a" stroke-width="2"/>'
+        + '<g stroke="#9c6a35" stroke-width="1.4" stroke-linecap="round"><line x1="34" y1="47" x2="40" y2="50"/><line x1="54" y1="47" x2="60" y2="50"/><line x1="74" y1="47" x2="80" y2="50"/></g>',
+    "merienda-tortitas-fruta": plato() + tortita_arroz(44, 60) + fresa(74, 54, .8) + rodaja_kiwi(82, 68, 6) + arandano(64, 66) + arandano(68, 70),
 }
 
 if __name__ == "__main__":
