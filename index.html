@@ -406,11 +406,21 @@
     font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
   /* v59: informe por apartados (conclusión de Claude + datos) y recomendaciones en dorado */
   .inf-sec{margin-top:12px}
-  .is-cab{display:flex;align-items:center;gap:10px}
-  .is-cab h3{margin:0;flex:1;font-size:1.05rem}
+  .is-cab{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;min-height:36px}
+  .is-cab::-webkit-details-marker{display:none}
+  .is-tit{flex:1;min-width:0;display:flex;flex-direction:column}
+  .is-cab h3{margin:0;font-size:1.05rem;line-height:1.2}
+  .is-cab .chev{flex:none;margin:0 2px 4px 0;transition:transform .25s ease-out}
+  .inf-sec[open] > .is-cab .chev{transform:rotate(-135deg);margin:4px 2px 0 0}
+  .is-eti{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:2px}
+  .is-lect{margin:10px 0 0;font-size:.9rem;line-height:1.5;background:var(--bg);border-radius:14px;padding:10px 12px}
+  .st-det .is-lect{margin:0 0 10px}
+  .filas-s{margin-top:12px;padding-top:4px;border-top:1px solid var(--line)}
+  .es-fila{gap:18px} .es-ley{flex-direction:column;gap:5px;margin:0}
   .is-ico{width:34px;height:34px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex:none}
-  .is-res{font-size:.8rem;color:var(--muted);font-weight:600;text-align:right}
-  .is-concl{margin:10px 0 0;font-size:.95rem;line-height:1.5;padding-left:12px;border-left:3px solid var(--acc)}
+  .is-res{font-size:.78rem;color:var(--muted);font-weight:600;margin-top:1px}
+  .is-concl{margin:12px 0 0;font-size:.95rem;line-height:1.5;padding-left:12px;border-left:3px solid var(--acc)}
+  .is-concl .is-eti{color:var(--acc)}
   .inf-sec .pistas{margin-top:10px}
   .is-datos{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
   .is-datos .fila-s{box-shadow:none;background:var(--bg)}
@@ -449,7 +459,7 @@
   .b-col i{display:block;width:100%;background:var(--alto);border-radius:4px 4px 0 0;min-height:0}
   .b-eti{font-size:.66rem;color:var(--muted);height:18px;padding-top:3px;white-space:nowrap}
   .hb{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr auto;gap:10px;align-items:center;min-height:30px}
-  .hb-n{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hb-n{font-size:.88rem;line-height:1.25}
   .hb-col{height:10px;background:var(--bg);border-radius:4px;overflow:hidden}
   .hb-col i{display:block;height:100%;background:var(--alto);border-radius:0 4px 4px 0}
   .hb-col i.i-estres{background:var(--ink)}
@@ -563,10 +573,12 @@
   .claude-card .cc-secs em{font-style:normal;letter-spacing:0;opacity:.8;margin-left:2px}
   .claude-card .cc-flecha{grid-column:2;grid-row:1 / span 4;width:42px;height:42px;border-radius:50%;background:#f4f1e8;color:var(--acc);
     display:flex;align-items:center;justify-content:center;font-size:1.2rem}
-  .fila-s{width:100%;display:grid;grid-template-columns:minmax(0,1fr) 72px auto 10px;gap:12px;align-items:center;border:0;background:var(--card);
+  .fila-s{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 10px;grid-template-areas:"n v c" "b b c";gap:7px 12px;align-items:center;border:0;background:var(--card);
     border-radius:16px;padding:12px 14px;margin-top:8px;font:inherit;color:inherit;text-align:left;cursor:pointer;box-shadow:var(--sh)}
-  .fila-s .fs-n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .fila-s .fs-v{font-size:.82rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .fila-s .fs-n{grid-area:n;font-weight:600;line-height:1.25}
+  .fila-s .fs-v{grid-area:v;font-size:.82rem;color:var(--muted);text-align:right;line-height:1.25;font-variant-numeric:tabular-nums}
+  .fila-s .hb-col{grid-area:b}
+  .fila-s .chev{grid-area:c}
   .fila-s .hb-col{height:8px}
   .fila-s .chev{transform:rotate(-45deg);margin:0}
   .semaforo .kpi{cursor:pointer;font:inherit;text-align:left;box-shadow:none}
@@ -620,7 +632,7 @@
   .persona .zc{opacity:.92}
   .z-v{fill:var(--bajo);background:var(--bajo)} .z-a{fill:var(--poco);background:var(--poco)} .z-r{fill:var(--alto);background:var(--alto)}
   .persona .zc.z-v{opacity:.35}
-  .zonas-c{display:grid;gap:7px;font-size:.84rem}
+  .zonas-c{display:grid;gap:9px;font-size:.86rem;align-content:center}
   .zonas-c > span{display:grid;grid-template-columns:10px minmax(0,1fr);gap:2px 8px;align-items:center}
   .zonas-c i{width:10px;height:10px;border-radius:50%;display:block}
   .zonas-c em{grid-column:2;font-style:normal;color:var(--muted);font-size:.74rem;line-height:1.2}
@@ -2527,11 +2539,12 @@
       <section class="ajuste graf inf-resumen"><h3>En resumen</h3><p>${esc(frase1)}</p>
         ${resto.length ? `<details class="inf-mas"><summary class="link">Leer todo</summary><p>${esc(resto.join(" "))}</p></details>` : ""}</section>
       ${cuerpo}
-      ${secc.map(s => `<section class="ajuste inf-sec" id="sec-${s.id}">
-        <div class="is-cab"><span class="is-ico" aria-hidden="true">${s.ico}</span><h3>${s.n}</h3>${s.d ? `<span class="is-res">${s.d.res}</span>` : ""}</div>
-        ${s.c ? `<p class="is-concl">${esc(s.c)}</p>` : ""}
+      ${secc.map(s => `<details class="ajuste inf-sec" id="sec-${s.id}" open>
+        <summary class="is-cab"><span class="is-ico" aria-hidden="true">${s.ico}</span><span class="is-tit"><h3>${s.n}</h3>${s.d ? `<span class="is-res">${s.d.res}</span>` : ""}</span><span class="chev"></span></summary>
+        ${s.c ? `<p class="is-concl"><span class="is-eti">Claude</span>${esc(s.c)}</p>` : ""}
+        ${s.d && s.d.lectura ? `<p class="is-lect"><span class="is-eti">Qué significa</span>${esc(s.d.lectura)}</p>` : ""}
         ${s.ps.length ? `<div class="pistas">${s.ps.map(pistaHtml).join("")}</div>` : ""}
-        ${s.d ? `<div class="is-datos">${s.d.cuerpo}</div>` : ""}</section>`).join("")}
+        ${s.d ? `<div class="is-datos">${s.d.cuerpo}</div>` : ""}</details>`).join("")}
       ${otros.length ? `<h2 class="sec">🔎 Más cosas que ha visto<small>${otros.length}</small></h2><div class="pistas">${otros.map(pistaHtml).join("")}</div>` : ""}
       ${pat.length ? `<p class="ayuda conf-ley"><span class="conf"><i class="on"></i><i></i><i></i></span> confianza baja · <span class="conf"><i class="on"></i><i class="on"></i><i class="on"></i></span> alta</p>` : ""}
       ${sug.length ? `<section class="inf-oro"><span class="oro-eti">Recomendaciones</span><h3>${modo === "semana" ? "Para la semana que viene" : "Para las próximas semanas"}</h3>
@@ -2604,18 +2617,6 @@
       return t ? `<text class="eje" x="${X(i).toFixed(1)}" y="${H - 5}" text-anchor="${i === 0 && n !== 7 ? "start" : i === m - 1 && n !== 7 ? "end" : "middle"}">${esc(t)}</text>` : "";
     }).join("");
     return `<svg class="linea" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cómo has estado: bien, regular o mal">${bandas}${hueco}<path class="tramo" d="${tramos}"/>${puntos}${etiquetas}</svg>`;
-  }
-  // Lo que más comes en un período (con su color)
-  function masComido(desde, max, hastaT = Infinity) {
-    const cuenta = new Map();
-    for (const e of entradas()) if (e.tipo === "comida" && e.t >= desde.getTime() && e.t <= hastaT)
-      itemsDeEntrada(e).forEach(x => { const k = x.k + ":" + x.v; cuenta.set(k, (cuenta.get(k) || 0) + 1); });
-    return [...cuenta.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, n]) => {
-      const i = k.indexOf(":"), x = { k: k.slice(0, i), v: k.slice(i + 1) };
-      const punto = x.k === "a" ? puntoNivel(x.v) : x.k === "r" ? puntoPeor((recPorId[x.v] || { ingredientes: [] }).ingredientes.filter(g => g.a).map(g => g.a))
-        : resolver(x.v) ? puntoPeor(resolver(x.v)) : "";
-      return { x, n, punto };
-    });
   }
   const cabSub = (titulo, atras) => `<div class="sub-cab"><button type="button" class="volver-sub" ${atras ? "data-atras" : `data-ir="#/informe"`} aria-label="Volver">‹</button><h1>${esc(titulo)}</h1></div>`;
   // Sección plegable de Stats: título y resumen; al abrir, gráfica y luego detalles
@@ -2709,39 +2710,133 @@
       ${claude}
       ${tarjetas}${aprenderHtml()}`;
   }
-  // Apartados (síntomas, qué te sienta, lo que comes, deposiciones, medicación, estrés) de un período
+  // Lo que más comes, por ALIMENTO: las recetas y los platos escritos a mano se abren en sus ingredientes (una vez por comida)
+  function alimentosMas(desde, max, hastaT = Infinity) {
+    const cuenta = new Map();
+    for (const e of entradas()) if (e.tipo === "comida" && e.t >= desde.getTime() && e.t <= hastaT) {
+      const vistos = new Set();
+      for (const x of itemsDeEntrada(e)) {
+        if (x.k === "a") vistos.add("a:" + x.v);
+        else if (x.k === "r") (recPorId[x.v] || { ingredientes: [] }).ingredientes.filter(g => g.a && !x.sin.includes(g.a)).forEach(g => vistos.add("a:" + g.a));
+        else { const r = resolver(x.v); if (r && r.length) r.forEach(a => vistos.add("a:" + a)); else if (!r) vistos.add("p:" + x.v.trim()); }
+      }
+      vistos.forEach(k => cuenta.set(k, (cuenta.get(k) || 0) + 1));
+    }
+    return [...cuenta.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, n]) => ({ k: k.slice(0, 1), v: k.slice(2), n, niv: k[0] === "a" ? nivelIng({ a: k.slice(2) }) : "" }));
+  }
+  const SIGNIFICA_SINT = {
+    hinchazon: "La hinchazón suele venir de la fermentación de FODMAP en el intestino grueso, unas 2-8 h después de comer.",
+    gases: "Los gases salen sobre todo de la fermentación de FODMAP (legumbres, cebolla, trigo, algunas frutas).",
+    dolor: "El dolor de tripa puede ir con gases atrapados, pero también con el estrés.",
+    retortijones: "Los retortijones suelen ir con gases o con un intestino más rápido de lo normal.",
+    urgencia: "La urgencia suele ir con fructosa o polioles en exceso, o con nervios.",
+    nauseas: "Las náuseas tienen más que ver con comidas grandes o grasas que con FODMAP.",
+    reflujo: "El ardor o reflujo suele depender más de la grasa, la cantidad o cenar tarde que de los FODMAP.",
+    cansancio: "El cansancio a menudo va con dormir mal o con el estrés, no solo con lo que comes."
+  };
+  const anilloEstres = (cuenta, media) => {
+    const r = 30, L = 2 * Math.PI * r, tot = cuenta.reduce((a, b) => a + b, 0), cols = ["var(--bajo)", "color-mix(in srgb, var(--bajo) 55%, var(--poco))", "var(--poco)", "color-mix(in srgb, var(--poco) 45%, var(--alto))", "var(--alto)"];
+    let ac = 0;
+    const arcos = cuenta.map((n, i) => { if (!n) return ""; const largo = L * n / tot, hueco = tot > n ? 2.5 : 0;
+      const s = `<circle cx="40" cy="40" r="${r}" style="stroke:${cols[i]}" stroke-dasharray="${Math.max(largo - hueco, .5).toFixed(1)} ${L.toFixed(1)}" stroke-dashoffset="${(-ac).toFixed(1)}" transform="rotate(-90 40 40)"/>`;
+      ac += largo; return s; }).join("");
+    return `<div class="rp-fila es-fila"><svg class="rp-anillo es-anillo" viewBox="0 0 80 80" role="img" aria-label="Estrés medio ${media}"><circle cx="40" cy="40" r="${r}" class="rp-fondo"/>${arcos}
+      <text x="40" y="43" text-anchor="middle" class="rp-num" style="font-size:18px">${media}</text><text x="40" y="55" text-anchor="middle" class="rp-de">de 5</text></svg>
+      <div class="pila-ley es-ley">${[1, 2, 3, 4, 5].map((nv, i) => `<span><i style="background:${cols[i]}"></i>${NIVEL_ESTRES[nv]}: <b>${cuenta[i]}</b></span>`).join("")}</div></div>`;
+  };
+  function estresHtmlStats(p) {
+    const diasAp = p.lista.filter(x => x.apunt);
+    const conE = p.lista.filter(x => x.estres);
+    const grupos = [{ n: "Nada o poco", f: e => e <= 2 }, { n: "Algo", f: e => e === 3 }, { n: "Bastante o mucho", f: e => e >= 4 }]
+      .map(g => { const ds = diasAp.filter(x => x.estres && g.f(x.estres)); return { ...g, d: ds.length, s: ds.filter(x => x.sint).length }; });
+    if (conE.length < 3) return "";
+    const cuenta = [1, 2, 3, 4, 5].map(nv => conE.filter(x => x.estres === nv).length);
+    const media = (conE.reduce((a, x) => a + x.estres, 0) / conE.length).toLocaleString("es-ES", { maximumFractionDigits: 1 });
+    const alto = grupos[2], bajo = grupos[0];
+    plegable("estres", "🧠", "Estrés", `media ${media}/5`,
+      `${anilloEstres(cuenta, media)}
+      <p class="graf-sub" style="margin-top:12px">Días con síntomas según el estrés de ese día.</p>
+      ${grupos.map(g => filaBarra(g.n, g.d ? g.s / g.d : 0, 1, g.d ? `${pct(g.s / g.d)} de ${g.d}` : "sin días", "i-estres")).join("")}`);
+    const ult = stCol[stCol.length - 1];
+    ult.lectura = alto.d >= 2 && bajo.d >= 2
+      ? alto.s / alto.d >= bajo.s / bajo.d + .15
+        ? `Con bastante o mucho estrés tienes síntomas el ${pct(alto.s / alto.d)} de los días, frente al ${pct(bajo.s / bajo.d)} con poco. El estrés parece pesar en tu tripa (el intestino y el cerebro están muy conectados).`
+        : `Con estrés alto no tienes muchos más síntomas que con poco (${pct(alto.s / alto.d)} frente a ${pct(bajo.s / bajo.d)}): aquí el estrés no parece lo principal.`
+      : `Estrés medio de ${media} sobre 5. Aún hay pocos días con estrés alto y bajo para compararlos.`;
+  }
+  // Apartados (síntomas, qué te sienta, lo que comes, deposiciones, medicación, estrés) de un período, con una lectura de qué significa
   function seccionesDe(p, v) {
     const tipos = Object.entries(p.tipos).sort((a, b) => b[1].n - a[1].n), maxT = tipos.length ? tipos[0][1].n : 0, totS = tipos.reduce((a, [, t]) => a + t.n, 0);
-    const top = masComido(p.desde, 6, p.hastaT), maxC = top.length ? top[0].n : 0;
+    const top = alimentosMas(p.desde, 8, p.hastaT), maxC = top.length ? top[0].n : 0;
     const totB = p.bristol.estr + p.bristol.normal + p.bristol.diarr;
+    const dias = p.lista.filter(x => x.apunt), conS = dias.filter(x => x.sint).length;
+    const fuertes = tipos.reduce((a, [, t]) => a + t.f, 0);
+    // Período anterior igual de largo, para comparar
+    const ini = new Date(p.desde), largo = p.lista.length || 7, iniA = new Date(ini); iniA.setDate(iniA.getDate() - largo);
+    const finA = new Date(ini); finA.setDate(finA.getDate() - 1);
+    const pa = datosRango(iniA, finA, false), totSA = Object.values(pa.tipos).reduce((a, t) => a + t.n, 0);
     stCol = [];
-    const sintomas = plegable("sintomas", "⚡", "Síntomas", totS ? `${totS} ${totS === 1 ? "vez" : "veces"}` : "Ninguno",
-      personita(p.tipos) + (tipos.length ? tipos.map(([s, t]) => `<button type="button" class="fila-s" data-ir="#/informe/s/${encodeURIComponent(s)}">
+    const lect = {};
+    plegable("sintomas", "⚡", "Síntomas", totS ? `${totS} ${totS === 1 ? "vez" : "veces"}` : "Ninguno",
+      personita(p.tipos) + (tipos.length ? `<div class="filas-s">${tipos.map(([s, t]) => `<button type="button" class="fila-s" data-ir="#/informe/s/${encodeURIComponent(s)}">
           <span class="fs-n">${esc(nombreSint(s))}</span><span class="hb-col"><i style="width:${Math.max(t.n / maxT * 100, 4)}%"></i></span>
-          <span class="fs-v">${t.n}${t.f ? ` · ${t.f} fuerte${t.f === 1 ? "" : "s"}` : ""}</span><span class="chev"></span></button>`).join("")
+          <span class="fs-v">${t.n}${t.f ? ` · ${t.f} fuerte${t.f === 1 ? "" : "s"}` : ""}</span><span class="chev"></span></button>`).join("")}</div>`
         : `<p class="ayuda">Ningún síntoma en este período. 🎉</p>`));
+    if (totS) {
+      const [s1, t1] = tipos[0];
+      lect.sintomas = `${conS} de ${dias.length} días apuntados con síntomas. Lo que más se repite: ${nombreSint(s1).toLowerCase()} (${t1.n} ${t1.n === 1 ? "vez" : "veces"}). `
+        + (SIGNIFICA_SINT[s1] ? SIGNIFICA_SINT[s1] + " " : "")
+        + (fuertes ? `Hubo ${fuertes} fuerte${fuertes === 1 ? "" : "s"}: mira en el diario qué comiste en las horas de antes.` : "Ninguno fuerte, buena señal.")
+        + (totSA ? ` El período anterior: ${totSA} ${totSA === 1 ? "vez" : "veces"}${totS < totSA ? ", ahora vas a mejor" : totS > totSA ? ", ahora vas a peor" : ", igual que ahora"}.` : "");
+    } else if (dias.length) lect.sintomas = `${dias.length} días apuntados y ningún síntoma: lo que comes ahora te está sentando bien.`;
     const filaV = x => `<button type="button" class="fila-s" data-ir="${x.receta ? irItem("r", x.clave) : irItem("a", x.clave)}">
         <span class="fs-n">${puntoNivel(x.clave)}${esc(x.nombre)}</span><span class="hb-col"><i style="width:${Math.round(x.h.k / x.h.n * 100)}%"></i></span>
         <span class="fs-v">${x.h.k} de ${x.h.n}</span><span class="chev"></span></button>`;
     const malL = v.mal.filter(y => !/^[px]:/.test(y.clave));
-    const sienta = plegable("sienta", "🚦", "Qué te sienta", `${v.mal.length} mal · ${v.vigilar.length} vigilar · ${v.bien.length} bien`,
+    plegable("sienta", "🚦", "Qué te sienta", `${v.mal.length} mal · ${v.vigilar.length} vigilar · ${v.bien.length} bien`,
       `<div class="kpis kpis-3 semaforo">
         <button type="button" class="kpi k-mal" data-ir="#/informe/sienta"><b>${v.mal.length}</b><span>te sientan mal</span></button>
         <button type="button" class="kpi k-vig" data-ir="#/informe/sienta"><b>${v.vigilar.length}</b><span>para vigilar</span></button>
         <button type="button" class="kpi k-bien" data-ir="#/informe/sienta"><b>${v.bien.length}</b><span>te sientan bien</span></button>
       </div>
-      ${malL.length ? `<p class="graf-sub" style="margin:14px 0 0">Parece sentarte mal (veces con síntomas). Toca uno para ver su informe.</p>${malL.slice(0, 5).map(filaV).join("")}` : ""}
+      ${malL.length ? `<p class="graf-sub" style="margin:14px 0 0">Parece sentarte mal (veces con síntomas después). Toca uno para ver su informe.</p>${malL.slice(0, 5).map(filaV).join("")}` : ""}
       <a class="link st-mas" href="#/informe/sienta">Ver todo: mal, vigilar y bien ›</a>`);
-    const comes = top.length ? plegable("comes", "🍽️", "Lo que más comes", esc(nombreItem(top[0].x)), `<div class="top-com">${top.map(t => {
-        const nom = `${t.punto}${t.x.k === "a" || t.x.k === "r" ? linkItem(t.x.k, t.x.v, nombreItem(t.x)) : esc(nombreItem(t.x))}`;
-        return `<div class="hb"><span class="hb-n">${nom}</span><span class="hb-col"><i class="i-ok" style="width:${t.n / maxC * 100}%"></i></span><span class="hb-v">${t.n} ${t.n === 1 ? "vez" : "veces"}</span></div>`;
-      }).join("")}</div>`) : "";
-    const depos = totB ? plegable("depos", "🚽", "Deposiciones", `${totB} · ${GRUPO_BRISTOL[["normal", "diarr", "estr"].sort((a, b) => p.bristol[b] - p.bristol[a])[0]].toLowerCase()}`,
-      `<div class="pila">${["estr", "normal", "diarr"].filter(g => p.bristol[g]).map(g =>
-          `<i class="g-${g}" style="flex:${p.bristol[g]}" title="${GRUPO_BRISTOL[g]}: ${p.bristol[g]}"></i>`).join("")}</div>
-       <div class="pila-ley">${["estr", "normal", "diarr"].map(g => `<span><i class="g-${g}"></i>${GRUPO_BRISTOL[g]}: <b>${p.bristol[g]}</b></span>`).join("")}</div>`) : "";
-    medsHtmlStats(p); estresHtmlStats(p);
+    lect.sienta = (malL.length ? `Lo más claro: ${malL[0].nombre.toLowerCase()}, con síntomas después ${malL[0].h.k} de ${malL[0].h.n} veces. ` : "Aún no hay nada que claramente te siente mal. ")
+      + (v.vigilar.length ? `${v.vigilar.length} más para vigilar: has tenido síntomas después, pero aún pocas veces para saberlo. ` : "")
+      + "Se cuenta con todo tu historial, comparando cuando lo comes y cuando no; con menos de 3 veces es solo una pista.";
+    if (top.length) {
+      plegable("comes", "🍽️", "Lo que comes", esc(top[0].k === "a" ? corto(top[0].v) : mayus(top[0].v)),
+        `<p class="graf-sub">Por alimento: las recetas y los platos cuentan por sus ingredientes.</p>${top.map(t => `<button type="button" class="fila-s"${t.k === "a" ? ` data-ir="${irItem("a", t.v)}"` : ""}>
+          <span class="fs-n">${t.k === "a" ? puntoNivel(t.v) : ""}${esc(mayus(t.k === "a" ? corto(t.v) : t.v))}</span><span class="hb-col"><i class="i-ok" style="width:${t.n / maxC * 100}%"></i></span>
+          <span class="fs-v">${t.n} ${t.n === 1 ? "vez" : "veces"}</span><span class="chev"${t.k === "a" ? "" : ' style="visibility:hidden"'}></span></button>`).join("")}`);
+      const rojos = top.filter(t => t.niv === "alto"), amar = top.filter(t => t.niv === "poco");
+      const nom = l => l.map(t => corto(t.v).toLowerCase()).join(", ");
+      lect.comes = `Tu base es ${nom(top.slice(0, 3))}. `
+        + (rojos.length ? `Entre lo que más repites hay alto en FODMAP: ${nom(rojos)}. Si tienes síntomas, es lo primero que conviene vigilar. ` : "")
+        + (amar.length ? `${mayus(nom(amar))} ${amar.length === 1 ? "es amarillo" : "son amarillos"}: bien en poca cantidad, pero si se juntan varios en la misma comida, los FODMAP se suman.` : !rojos.length ? "Todo lo que más repites es verde: una base segura." : "");
+    }
+    if (totB) {
+      plegable("depos", "🚽", "Deposiciones", `${totB} · ${GRUPO_BRISTOL[["normal", "diarr", "estr"].sort((a, b) => p.bristol[b] - p.bristol[a])[0]].toLowerCase()}`,
+        `<div class="pila">${["estr", "normal", "diarr"].filter(g => p.bristol[g]).map(g =>
+            `<i class="g-${g}" style="flex:${p.bristol[g]}" title="${GRUPO_BRISTOL[g]}: ${p.bristol[g]}"></i>`).join("")}</div>
+         <div class="pila-ley">${["estr", "normal", "diarr"].map(g => `<span><i class="g-${g}"></i>${GRUPO_BRISTOL[g]}: <b>${p.bristol[g]}</b></span>`).join("")}</div>`);
+      const b = p.bristol, pn = b.normal / totB;
+      lect.depos = pn >= .7 ? `El ${pct(pn)} normales (Bristol 3-5): tu tránsito va bien.`
+        : b.diarr >= b.estr ? `Solo el ${pct(pn)} normales y ${b.diarr} blandas (Bristol 6-7). Las heces blandas pueden ir con fructosa, polioles, comidas grasas o estrés; mira qué comiste el día antes.`
+        : `Solo el ${pct(pn)} normales y ${b.estr} duras (Bristol 1-2). Tiende a estreñimiento: suelen ayudar el agua, la fibra soluble (avena, kiwi) y moverse.`;
+    }
+    const nAntes = stCol.length;
+    medsHtmlStats(p);
+    if (stCol.length > nAntes) {
+      const tomas = entradas().filter(e => e.tipo === "medicacion" && e.t >= p.desde.getTime() && e.t <= (p.hastaT || Infinity));
+      const tras = tomas.filter(m => entradas().some(e => e.tipo === "comida" && e.t <= m.t && m.t - e.t <= 3 * 36e5)).length;
+      lect.meds = `${tomas.length} ${tomas.length === 1 ? "toma" : "tomas"} en el período.`
+        + (tras ? ` ${tras === tomas.length ? "Todas" : tras} fueron en las 3 h después de comer: un antiespasmódico así puede tapar los síntomas de esa comida, y esa comida parecería sentarte mejor de lo que es.` : "")
+        + " Toca el medicamento para ver si te ayuda.";
+    }
+    estresHtmlStats(p);
     const l = stCol; stCol = null;
+    l.forEach(s => { if (lect[s.id]) s.lectura = lect[s.id]; });
     return l;
   }
   // Rejilla de apartados: cifra grande; al tocar uno se abre su detalle debajo
@@ -2754,7 +2849,7 @@
         <span class="stt-ico" aria-hidden="true">${x.ico}</span><span class="stt-tit">${x.titulo}</span>
         ${m ? `<span class="stt-val"><b>${m[1]}</b> ${m[2]}</span>` : `<span class="stt-val txt"><b>${x.res}</b></span>`}</button>`;
     }).join("")}</div>${ab ? `<section class="st-det"><div class="st-det-cab"><b><span aria-hidden="true">${ab.ico}</span> ${ab.titulo}</b>
-      <button type="button" class="st-cerrar" data-sttile="${ab.id}" aria-label="Cerrar ${ab.titulo}">×</button></div>${ab.cuerpo}</section>` : ""}`;
+      <button type="button" class="st-cerrar" data-sttile="${ab.id}" aria-label="Cerrar ${ab.titulo}">×</button></div>${ab.lectura ? `<p class="is-lect"><span class="is-eti">Qué significa</span>${esc(ab.lectura)}</p>` : ""}${ab.cuerpo}</section>` : ""}`;
   }
   // Período de Entender: tres iconos arriba a la derecha; el elegido muestra su nombre
   const ICO_PER = { 7: "7", 30: "30", 365: "365" };
@@ -2833,17 +2928,6 @@
           ${x.antes.length ? `<div class="note">Antes: ${esc(textoSintomas(ss(x.antes)))}</div>` : ""}
           ${x.desp.length ? `<div class="note">Después: ${esc(textoSintomas(ss(x.desp)))}</div>` : ""}
           ${x.m.nota ? `<div class="note">${esc(x.m.nota)}</div>` : ""}</button>`).join("")}`;
-  }
-  function estresHtmlStats(p) {
-    const diasAp = p.lista.filter(x => x.apunt);
-    const grupos = [{ n: "Nada o poco", f: e => e <= 2 }, { n: "Algo", f: e => e === 3 }, { n: "Bastante o mucho", f: e => e >= 4 }]
-      .map(g => { const ds = diasAp.filter(x => x.estres && g.f(x.estres)); return { ...g, d: ds.length, s: ds.filter(x => x.sint).length }; });
-    const n = grupos.reduce((a, g) => a + g.d, 0);
-    if (n < 5) return "";
-    const alto = grupos[2];
-    return plegable("estres", "🧠", "Estrés y síntomas", alto.d ? `con mucho estrés: ${pct(alto.s / alto.d)}` : `${n} días`,
-      `<p class="graf-sub">Días con síntomas según el estrés de ese día.</p>
-      ${grupos.map(g => filaBarra(g.n, g.d ? g.s / g.d : 0, 1, g.d ? `${pct(g.s / g.d)} de ${g.d} día${g.d === 1 ? "" : "s"}` : "sin días", "i-estres")).join("")}`);
   }
   function vistaClaude(modo = "semana") {
     const inf = leerInforme();

@@ -192,6 +192,7 @@ alimentos** (semáforo verde / amarillo / rojo).
   final, aparte, en dorado): 2-5, concretas y accionables, sin repetir las
   conclusiones. En Entender, si hay informe del período, los apartados ya no
   salen como tarjetas sueltas: están dentro del informe (tarjeta verde).
+- **v60**: apartados del informe plegables (abiertos por defecto); cada apartado lleva «Qué significa» (`lectura`, la calcula la app en `seccionesDe`) además de la conclusión de Claude; «Lo que comes» cuenta por ALIMENTO (`alimentosMas`: recetas y platos se abren en sus ingredientes); Estrés con anillo por niveles (`anilloEstres`) y media; filas `.fila-s` en dos líneas (nombre y cifra arriba, barra abajo) para que no se corten.
 - **Modo noche (v59)**: `@media (prefers-color-scheme: dark)` al final del
   `<style>` cambia las variables (fondo `#141411`); sigue al móvil.
 
