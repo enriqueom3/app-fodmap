@@ -405,6 +405,10 @@
   .sugs li::before{content:counter(s);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:50%;background:var(--bajo-bg);color:var(--bajo);
     font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
   /* v59: informe por apartados (conclusión de Claude + datos) y recomendaciones en dorado */
+  /* Informe: todo apilado con el mismo aire entre tarjetas */
+  .inf-pila{display:flex;flex-direction:column;gap:12px}
+  .inf-pila > *{margin-top:0!important;margin-bottom:0!important}
+  .inf-pila > h2.sec{margin-top:8px!important}
   .inf-sec{margin-top:12px}
   .is-cab{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;min-height:36px}
   .is-cab::-webkit-details-marker{display:none}
@@ -2532,7 +2536,7 @@
       for (const s of seccionesDe(p, listaVeredictos())) datos[s.id] = s;
       const ap = dias.filter(d => d.apunt).length, conS = dias.filter(d => d.sint).length;
       cuerpo = `<div class="kpis">
-          ${kpi(`${conS}<small>/${ap}</small>`, `días con síntomas<br>de ${ap} apuntado${ap === 1 ? "" : "s"}`, ap ? conS / ap : 0, "i-alto")}
+          ${kpi(`${conS}<small>/${ap}</small>`, `días con síntomas, de ${ap} apuntado${ap === 1 ? "" : "s"}`, ap ? conS / ap : 0, "i-alto")}
           ${kpi(`${p.comidasMal}<small>/${p.comidas}</small>`, "comidas con síntomas después", p.comidas ? p.comidasMal / p.comidas : 0, "i-alto")}
         </div>
         ${dias.length <= 7 ? tarjetaInf("Día a día", "Toca un día para verlo en el diario.", tiraSemana(dias)) : ""}`;
@@ -2543,7 +2547,7 @@
     const otros = pat.filter(y => !ids.has(y.seccion));
     return `<div class="inf-cab"><span class="inf-eti">📋 Informe de Claude · ${MODO_INF[modo].n}</span>
         <h2>${esc(tituloInf(x, modo))}</h2></div>
-      <section class="ajuste graf inf-resumen"><h3>En resumen</h3><p>${esc(frase1)}</p>
+      <div class="inf-pila"><section class="ajuste graf inf-resumen"><h3>En resumen</h3><p>${esc(frase1)}</p>
         ${resto.length ? `<details class="inf-mas"><summary class="link">Leer todo</summary><p>${esc(resto.join(" "))}</p></details>` : ""}</section>
       ${cuerpo}
       ${secc.map(s => `<details class="ajuste inf-sec" id="sec-${s.id}" open>
@@ -2558,7 +2562,7 @@
         <ol class="sugs">${sug.map(y => `<li>${esc(y)}</li>`).join("")}</ol></section>` : ""}
       ${cif.length ? `<details class="grupo" style="margin-top:14px"><summary><span class="g-nombre">📊 Cifras detalladas</span><span class="g-num">${cif.length}</span></summary>
         <dl class="inf-dl">${cif.map(c => `<div><dt>${esc(mayus(c.n))}</dt><dd>${esc(c.v)}</dd></div>`).join("")}</dl></details>` : ""}
-      ${x.aviso ? `<p class="ayuda" style="margin-top:14px">⚠️ ${esc(x.aviso)}</p>` : ""}`;
+      ${x.aviso ? `<p class="ayuda">⚠️ ${esc(x.aviso)}</p>` : ""}</div>`;
   }
   function vistaQueMeSienta() {
     const v = listaVeredictos();
