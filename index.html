@@ -1713,8 +1713,7 @@
   function vistaCategorias() {
     const nP = Object.keys(productos).length;
     return faseNotaComer() + `<div class="atajos">
-      <button type="button" data-ir="#/productos"><span>📷</span>Tus productos${nP ? `<small>${nP}</small>` : ""}</button>
-      <button type="button" data-ir="#/fichas"><span>📖</span>Fichas<small>${Object.keys(FI.items).length}</small></button></div>
+      <button type="button" data-ir="#/productos"><span>📷</span>Tus productos${nP ? `<small>${nP}</small>` : ""}</button></div>
       <div class="grid cats">${D.categorias.map(c => {
       const n = NIVELES.map(k => c[k].length), total = n[0] + n[1] + n[2];
       return `<button class="tile cat" data-ir="#/c/${c.id}" style="--tile:${TONO[c.id]}" aria-label="${esc(c.nombre)}: ${n[0]} bajos de ${total}">
@@ -1736,9 +1735,13 @@
 
   function vistaResultados(lista, conCategoria) {
     const res = filtrarAlimentos(lista);
+    // Fichas que no tienen alimento en la lista: salen al buscar (las demás van dentro de cada alimento)
+    const palabras = state.q.split(/\s+/).filter(Boolean);
+    const sueltas = conCategoria && palabras.length ? fichasSueltas().filter(sl => palabras.every(p => norm(FI.items[sl].n).split(/[^a-z0-9ñ]+/).some(w => w.startsWith(p)))).slice(0, 8) : [];
     return `<div class="count">${res.length} alimento${res.length === 1 ? "" : "s"}</div>` +
       (res.length ? `<ul>${res.map(it => filaAlimento(it, conCategoria)).join("")}</ul>`
-                  : `<div class="empty">No está en la lista. Prueba con otra palabra.</div>`);
+                  : sueltas.length ? "" : `<div class="empty">No está en la lista. Prueba con otra palabra.</div>`) +
+      (sueltas.length ? `<h2 class="sec">📖 Más fichas</h2><div class="chips-item">${sueltas.map(chipFicha).join("")}</div>` : "");
   }
 
   function avisoOcultos(n, texto) {
@@ -3215,6 +3218,10 @@
   const nombreDeFicha = {};
   for (const [n, sl] of Object.entries(FI.mapa)) if (!nombreDeFicha[sl]) nombreDeFicha[sl] = n;
   const claseG = { A: "bajo", B: "poco", C: "alto" };
+  let cacheSueltas = null;
+  const fichasSueltas = () => cacheSueltas || (cacheSueltas = (() => { const hay = new Set(items.map(it => it.nombre));
+    const con = new Set(Object.entries(FI.mapa).filter(([n]) => hay.has(n)).map(([, sl]) => sl));
+    return Object.keys(FI.items).filter(sl => !con.has(sl)).sort((x, y) => FI.items[x].n.localeCompare(FI.items[y].n, "es")); })());
   const chipFicha = sl => FI.items[sl] ? `<button type="button" class="chip" data-ir="#/f/${sl}"><span class="dot d-${claseG[FI.items[sl].g]}"></span>${esc(FI.items[sl].n)}</button>` : "";
   function fichaHtml(sl) {
     const f = FI.items[sl]; if (!f) return "";
