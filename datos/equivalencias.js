@@ -87,4 +87,6 @@ window.EQUIVALENCIAS = {
   // Revisión semanal 2026-12-06 (2): platos de pescado (ingredientes ya clasificados en la lista)
   "patata gambas y atun": ["Patatas", "Gambas", "Pescado azul (salmón, atún, sardina, caballa)"],
   "merluza plancha": "Pescado blanco (merluza, bacalao, dorada, lubina)",
+  // Revisión semanal 2026-12-07: plato de huevo y pavo (ingredientes ya clasificados)
+  "tortilla francesa de pavo": ["Huevos", "Pavo", "Todos los aceites vegetales"],
 };
