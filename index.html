@@ -760,7 +760,7 @@
   .ent.e-medicacion{box-shadow:inset 4px 0 0 var(--med),var(--sh)}
   .acciones.n5{grid-template-columns:repeat(5,1fr)}
   .acciones.n5 .accion{font-size:.74rem}
-  .hb-col i.i-med{background:var(--med)}
+  .hb-col i.i-med{background:var(--med)} .hb-col i.i-dep{background:var(--dep)}
   /* ===== v46: diseño elegido (color C1, Montserrat, cabecera C, barra A, semana A2, apuntes B) ===== */
   @font-face{font-family:"Montserrat";font-style:normal;font-weight:100 900;font-display:swap;
     src:url(fuentes/montserrat-latin.woff2) format("woff2")}
@@ -878,7 +878,7 @@
   .st-tile.abierta{box-shadow:0 0 0 2px var(--acc),var(--sh)}
   .stt-ico{font-size:1.15rem;line-height:1}
   .stt-tit{margin-top:7px;font-size:.78rem;font-weight:600;color:var(--muted)}
-  .stt-val{font-size:.76rem;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stt-val{font-size:.76rem;color:var(--muted);max-width:100%;line-height:1.3;text-wrap:balance}
   .stt-val b{font-size:1.35rem;font-weight:700;color:var(--ink);letter-spacing:-.02em}
   .stt-val.txt b{font-size:1rem}
   .st-det{background:var(--card);border-radius:var(--radius);box-shadow:var(--sh);padding:14px 16px 16px;margin-top:10px;animation:entra .3s cubic-bezier(.22,1,.36,1)}
@@ -2543,7 +2543,7 @@
   // Apartados del informe, en este orden; Claude escribe su conclusión en x.secciones[id] y puede asignar patrones con «seccion»
   const SECC_INF = [
     { id: "sintomas", ico: "⚡", n: "Síntomas" }, { id: "sienta", ico: "🚦", n: "Qué te sienta" }, { id: "comes", ico: "🍽️", n: "Lo que comes" },
-    { id: "depos", ico: "🚽", n: "Deposiciones" }, { id: "meds", ico: "💊", n: "Medicación" }, { id: "estres", ico: "🧠", n: "Estrés" }];
+    { id: "depos", ico: "🚽", n: "Deposiciones" }, { id: "meds", ico: "💊", n: "Medicación" }, { id: "deporte", ico: "🏅", n: "Deporte" }, { id: "estres", ico: "🧠", n: "Estrés" }];
   const pistaHtml = y => {
     const c = CONF[y.confianza] || 1;
     return `<details class="pista conf-${c}"><summary><span class="pista-tit">${esc(y.titulo)}</span>
@@ -2785,6 +2785,40 @@
       <text x="40" y="43" text-anchor="middle" class="rp-num" style="font-size:18px">${media}</text><text x="40" y="55" text-anchor="middle" class="rp-de">de 5</text></svg>
       <div class="pila-ley es-ley">${[1, 2, 3, 4, 5].map((nv, i) => `<span><i style="background:${cols[i]}"></i>${NIVEL_ESTRES[nv]}: <b>${cuenta[i]}</b></span>`).join("")}</div></div>`;
   };
+  // Deporte del período: tiempo, qué haces, la tripa durante y síntomas en los días con y sin deporte
+  function deporteStats(p, lect) {
+    const hasta = p.hastaT || Infinity, todas = entradas();
+    const ses = todas.filter(e => e.tipo === "deporte" && e.t >= p.desde.getTime() && e.t <= hasta);
+    if (!ses.length) return;
+    const min = ses.reduce((a, e) => a + (e.min || 0), 0), diasDep = new Set(ses.map(e => claveDia(e.t)));
+    const porDep = new Map();
+    ses.forEach(e => { const k = norm(e.deporte || "Otro"), x = porDep.get(k) || { n: e.deporte || "Otro", s: 0, m: 0 }; x.s++; x.m += e.min || 0; porDep.set(k, x); });
+    const l = [...porDep.values()].sort((a, b) => b.m - a.m), maxM = l[0].m || 1;
+    // Síntomas en las 6 h después de cada sesión
+    const tras = ses.filter(e => todas.some(x => (x.tipo === "sintoma" || (x.tipo === "heces" && x.bristol >= 6)) && x.t > e.t && x.t - e.t <= 6 * 36e5)).length;
+    const tripa = { bien: 0, algo: 0, mal: 0 }; ses.forEach(e => { if (tripa[e.tripa] != null) tripa[e.tripa]++; });
+    const ap = p.lista.filter(x => x.apunt), conD = ap.filter(x => diasDep.has(x.k)), sinD = ap.filter(x => !diasDep.has(x.k));
+    const pc = l2 => l2.length ? l2.filter(x => x.sint).length / l2.length : 0;
+    const semanas = Math.max(1, p.lista.length / 7);
+    plegable("deporte", "🏅", "Deporte", `${textoMin(min)} · ${ses.length} ${ses.length === 1 ? "sesión" : "sesiones"}`,
+      `<div class="kpis kpis-3">
+        ${kpi(textoMin(Math.round(min / semanas)).replace(/ (h|min)/, "<small> $1</small>"), "por semana")}
+        ${kpi(ses.length, ses.length === 1 ? "sesión" : "sesiones")}
+        ${kpi(`${tras}<small>/${ses.length}</small>`, "con síntomas después", tras / ses.length, "i-alto")}
+      </div>
+      <div class="filas-s">${l.map(x => `<div class="fila-s" style="cursor:default"><span class="fs-n">${icoDep(x.n)} ${esc(x.n)}</span>
+        <span class="hb-col"><i class="i-dep" style="width:${Math.max(x.m / maxM * 100, 4)}%"></i></span>
+        <span class="fs-v">${textoMin(x.m)} · ${x.s}×</span><span></span></div>`).join("")}</div>
+      ${conD.length && sinD.length ? `<p class="graf-sub" style="margin-top:12px">Días con síntomas</p>
+        ${filaBarra("Con deporte", pc(conD), 1, `${pct(pc(conD))} de ${conD.length}`, "i-dep")}${filaBarra("Sin deporte", pc(sinD), 1, `${pct(pc(sinD))} de ${sinD.length}`, "i-estres")}` : ""}
+      ${tripa.bien + tripa.algo + tripa.mal ? `<div class="pila-ley" style="margin-top:10px"><span>La tripa durante:</span><span>bien <b>${tripa.bien}</b></span><span>algo <b>${tripa.algo}</b></span><span>mal <b>${tripa.mal}</b></span></div>` : ""}`);
+    const top = l[0], dif = conD.length >= 2 && sinD.length >= 2 ? pc(conD) - pc(sinD) : null;
+    lect.deporte = `${textoMin(Math.round(min / semanas))} por semana, sobre todo ${top.n.toLowerCase()}. `
+      + (min / semanas >= 150 ? "Llegas a lo recomendado (150 min a la semana de actividad moderada). " : "Lo recomendado son unos 150 min a la semana de actividad moderada; caminar también cuenta. ")
+      + (dif == null ? "" : dif <= -0.15 ? `Los días con deporte tienes menos síntomas (${pct(pc(conD))} frente a ${pct(pc(sinD))}): el ejercicio mueve el intestino y baja el estrés. `
+        : dif >= 0.15 ? `Los días con deporte tienes más síntomas (${pct(pc(conD))} frente a ${pct(pc(sinD))}). Mira si comes justo antes o si es muy intenso. ` : "Los días con y sin deporte tienes síntomas parecidos. ")
+      + (tras ? `En ${tras} de ${ses.length} sesiones hubo síntomas en las 6 h siguientes${tripa.mal + tripa.algo ? " y notaste la tripa durante " + (tripa.mal + tripa.algo === 1 ? "1 vez" : (tripa.mal + tripa.algo) + " veces") : ""}: el ejercicio intenso puede dar urgencia o gases.` : "Después del deporte no hubo síntomas: buena señal.");
+  }
   function estresHtmlStats(p) {
     const diasAp = p.lista.filter(x => x.apunt);
     const conE = p.lista.filter(x => x.estres);
@@ -2875,6 +2909,7 @@
         + (tras ? ` ${tras === tomas.length ? "Todas" : tras} fueron en las 3 h después de comer: un antiespasmódico así puede tapar los síntomas de esa comida, y esa comida parecería sentarte mejor de lo que es.` : "")
         + " Toca el medicamento para ver si te ayuda.";
     }
+    deporteStats(p, lect);
     estresHtmlStats(p);
     const l = stCol; stCol = null;
     l.forEach(s => { if (lect[s.id]) s.lectura = lect[s.id]; });

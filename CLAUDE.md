@@ -183,7 +183,7 @@ alimentos** (semáforo verde / amarillo / rojo).
   momentos, efecto acumulativo), `depos` (deposiciones y Bristol), `meds`
   (medicación) y `estres` (estrés y síntomas). En la semana, `mes` y `anio`
   añade `secciones: { sintomas: "…", sienta: "…", comes: "…", depos: "…",
-  meds: "…", estres: "…" }`: 1-3 frases por apartado con la CONCLUSIÓN de ese
+  meds: "…", deporte: "…", estres: "…" }` (`deporte`: tiempo, qué deporte, síntomas los días con y sin deporte y en las 6 h después de cada sesión, la tripa durante): 1-3 frases por apartado con la CONCLUSIÓN de ese
   período, con las cifras clave y la comparación con el período anterior (p. ej.
   «5 episodios, 2 menos que la semana anterior; casi todos hinchazón leve por la
   tarde»); omite los apartados sin datos. Cada patrón lleva `seccion` con uno de
@@ -192,7 +192,7 @@ alimentos** (semáforo verde / amarillo / rojo).
   final, aparte, en dorado): 2-5, concretas y accionables, sin repetir las
   conclusiones. En Entender, si hay informe del período, los apartados ya no
   salen como tarjetas sueltas: están dentro del informe (tarjeta verde).
-- **Deporte en el diario (v65, 2026-12-07)**: botón «Deporte» junto a Medicina. Apunte `tipo: "deporte"` con `deporte` (nombre; lista `DEPORTES` en index.html con emoji, primero los que más hace Enrique, buscador y «Añadir» si no está), `min` (minutos), `intensidad` (1 suave, 2 moderada, 3 intensa), `sensacion` (energia | normal | cansado | agotado) y `tripa` (bien | algo | mal: cómo fue la tripa durante), más `nota`. `api/diario.js` acepta esos campos. Como la medicación, no cuenta como «día apuntado» en las estadísticas de síntomas. PARA LA RUTINA: tenlo en cuenta como contexto (ejercicio intenso o justo después de comer puede dar urgencia o gases; el ejercicio suave suele ayudar al tránsito y al estrés). Siguiente paso pendiente: llevarlo a Entender e informes.
+- **Deporte en el diario (v65, 2026-12-07)**: botón «Deporte» junto a Medicina. Apunte `tipo: "deporte"` con `deporte` (nombre; lista `DEPORTES` en index.html con emoji, primero los que más hace Enrique, buscador y «Añadir» si no está), `min` (minutos), `intensidad` (1 suave, 2 moderada, 3 intensa), `sensacion` (energia | normal | cansado | agotado) y `tripa` (bien | algo | mal: cómo fue la tripa durante), más `nota`. `api/diario.js` acepta esos campos. Como la medicación, no cuenta como «día apuntado» en las estadísticas de síntomas. PARA LA RUTINA: tenlo en cuenta como contexto (ejercicio intenso o justo después de comer puede dar urgencia o gases; el ejercicio suave suele ayudar al tránsito y al estrés). En Entender e informes tiene su apartado 🏅 Deporte (v66, `deporteStats`).
 - **v60**: apartados del informe plegables (abiertos por defecto); cada apartado lleva «Qué significa» (`lectura`, la calcula la app en `seccionesDe`) además de la conclusión de Claude; «Lo que comes» cuenta por ALIMENTO (`alimentosMas`: recetas y platos se abren en sus ingredientes); Estrés con anillo por niveles (`anilloEstres`) y media; filas `.fila-s` en dos líneas (nombre y cifra arriba, barra abajo) para que no se corten.
 - **Modo noche (v59)**: `@media (prefers-color-scheme: dark)` al final del
   `<style>` cambia las variables (fondo `#141411`); sigue al móvil.
