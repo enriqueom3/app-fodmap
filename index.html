@@ -713,7 +713,7 @@
   .ajuste .btn{margin-top:12px}
   li.clic{cursor:pointer}
   /* v33: medicación */
-  :root{--med:#5f7f9e}
+  :root{--med:#5f7f9e;--dep:#3f8f86}
   html,body{overscroll-behavior-y:contain}
   .prod-entrada{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);
     border-radius:var(--radius);background:var(--card);box-shadow:var(--sh);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
@@ -752,7 +752,11 @@
   #ptr.listo,#ptr.girando{color:var(--acc)}
   #ptr.girando svg{animation:ptr-gira .8s linear infinite}
   @keyframes ptr-gira{to{transform:rotate(360deg)}}
-  .m-med{background:var(--med)}
+  .m-med{background:var(--med)} .m-dep{background:var(--dep)}
+  .ent.e-deporte{box-shadow:inset 4px 0 0 var(--dep),var(--sh)}
+  .dep-sel{display:flex;align-items:center;gap:10px;background:var(--acc-bg);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+  .dep-sel b{flex:1;font-size:1.02rem} .dep-sel .dep-ico{font-size:1.5rem}
+  .dep-min{display:flex;align-items:center;gap:8px;margin-top:8px} .dep-min .inp{width:110px}
   .ent.e-medicacion{box-shadow:inset 4px 0 0 var(--med),var(--sh)}
   .acciones.n5{grid-template-columns:repeat(5,1fr)}
   .acciones.n5 .accion{font-size:.74rem}
@@ -939,7 +943,7 @@
   .hoy-c .dia:active{transform:scale(.93)}
   .hoy-c .mes{background:var(--card);box-shadow:var(--sh);border:0}
   .redondas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-  .redondas.n5{grid-template-columns:repeat(5,1fr)}
+  .redondas.n5{grid-template-columns:repeat(5,1fr)} .redondas.n6{grid-template-columns:repeat(6,1fr)}
   .redonda{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;font:inherit;font-size:.78rem;font-weight:600;color:var(--ink);cursor:pointer;padding:0}
   .rd-ico{width:58px;height:58px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;transition:transform .15s ease-out}
   .rd-ico svg{width:23px;height:23px}
@@ -1001,7 +1005,7 @@
       --poco:#ddb05a; --poco-bg:#33291a;
       --alto:#e2805f; --alto-bg:#3a221a;
       --oro:#e2bb5e; --oro-bg:#2b2416; --oro-borde:#4a3c1d; --oro-ink:#f1d792;
-      --tile-mix:20%; --negro:#ece7da; --med:#86a6c4;
+      --tile-mix:20%; --negro:#ece7da; --med:#86a6c4; --dep:#6dbbb1;
       --sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
       color-scheme:dark;
     }
@@ -1478,7 +1482,7 @@
     if ((m = h.match(/^#\/r\/([\w-]+)/)) && recPorId[m[1]]) return { tab: "recetas", rec: recPorId[m[1]] };
     if ((m = h.match(/^#\/re\/([\w-]+)/)) && (m[1] === "nueva" || recPorId[m[1]])) return { tab: "recetas", editor: m[1] };
     if (h.startsWith("#/d/voz")) return { tab: "diario", form: "comida", voz: true };
-    if ((m = h.match(/^#\/d\/(comida|sintoma|heces|medicacion)(?:\/([\w-]+))?/))) return { tab: "diario", form: m[1], receta: recPorId[m[2]] ? m[2] : null };
+    if ((m = h.match(/^#\/d\/(comida|sintoma|heces|medicacion|deporte)(?:\/([\w-]+))?/))) return { tab: "diario", form: m[1], receta: recPorId[m[2]] ? m[2] : null };
     if ((m = h.match(/^#\/d\/e\/([\w-]+)/)) && diario[m[1]] && !diario[m[1]].borrado) return { tab: "diario", form: diario[m[1]].tipo, editar: m[1] };
     if ((m = h.match(/^#\/informe\/s\/(.+)/))) return { tab: "informe", sint: decodeURIComponent(m[1]) };
     if ((m = h.match(/^#\/informe\/m\/(.+)/))) return { tab: "informe", med: decodeURIComponent(m[1]) };
@@ -1507,6 +1511,28 @@
     for (const n of MEDS_BASE) vistos.set(norm(n), n);
     for (const e of entradas()) if (e.tipo === "medicacion") (e.meds || []).forEach(n => { if (!vistos.has(norm(n))) vistos.set(norm(n), n); });
     return [...vistos.values()];
+  }
+  // ---------- Deporte ----------
+  const DEPORTES = [["Fútbol", "⚽"], ["Pádel", "🎾"], ["Gimnasio", "🏋️"], ["Correr", "🏃"], ["Caminar", "🚶"], ["Bicicleta", "🚴"], ["Fútbol sala", "⚽"],
+    ["Natación", "🏊"], ["Tenis", "🎾"], ["Spinning", "🚴"], ["Yoga", "🧘"], ["Pilates", "🧘"], ["Baloncesto", "🏀"], ["Crossfit", "🏋️"], ["HIIT", "🔥"],
+    ["Calistenia", "🤸"], ["Senderismo", "🥾"], ["Ciclismo de montaña", "🚵"], ["Boxeo", "🥊"], ["Artes marciales", "🥋"], ["Escalada", "🧗"], ["Esquí", "⛷️"],
+    ["Snowboard", "🏂"], ["Surf", "🏄"], ["Remo", "🚣"], ["Kayak", "🛶"], ["Golf", "⛳"], ["Voleibol", "🏐"], ["Balonmano", "🤾"], ["Rugby", "🏉"],
+    ["Baile", "💃"], ["Patinaje", "⛸️"], ["Elíptica", "🏃"], ["Estiramientos", "🤸"], ["Bádminton", "🏸"], ["Squash", "🎾"], ["Ping-pong", "🏓"],
+    ["Hockey", "🏑"], ["Equitación", "🏇"], ["Aquagym", "🏊"]];
+  const icoDep = n => (DEPORTES.find(([x]) => norm(x) === norm(n || "")) || [0, "🏅"])[1];
+  const INT_DEP = { 1: "Suave", 2: "Moderada", 3: "Intensa" };
+  const SENS_DEP = [{ id: "energia", n: "Con energía", e: "⚡" }, { id: "normal", n: "Normal", e: "🙂" }, { id: "cansado", n: "Cansado", e: "😓" }, { id: "agotado", n: "Agotado", e: "🥵" }];
+  const TRIPA_DEP = [{ id: "bien", n: "Bien" }, { id: "algo", n: "Algo de molestia" }, { id: "mal", n: "Mal" }];
+  const MIN_DEP = [15, 30, 45, 60, 90, 120];
+  const textoMin = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) : "");
+  // Deportes: primero los que más haces; con búsqueda, los que empiezan por lo escrito
+  function listaDeportes(q) {
+    const veces = new Map(), nom = new Map();
+    DEPORTES.forEach(([n]) => nom.set(norm(n), n));
+    for (const e of entradas()) if (e.tipo === "deporte" && e.deporte) { const k = norm(e.deporte); veces.set(k, (veces.get(k) || 0) + 1); if (!nom.has(k)) nom.set(k, e.deporte); }
+    let l = [...nom.entries()].map(([k, n]) => ({ n, v: veces.get(k) || 0 }));
+    if (q) { const ps = norm(q).split(/\s+/).filter(Boolean); l = l.filter(x => ps.every(p => norm(x.n).split(/[^a-z0-9ñ]+/).some(w => w.startsWith(p)))); }
+    return l.sort((a, b) => b.v - a.v);
   }
   const tomasDe = nombre => entradas().filter(e => e.tipo === "medicacion" && (e.meds || []).some(n => norm(n) === norm(nombre))).sort((a, b) => a.t - b.t);
 
@@ -2198,6 +2224,8 @@
       tit = "Síntomas";
       cuerpo = `<div class="ent-txt">${esc(mayus(textoSintomas(e.sintomas || [])))}</div>`;
       if (e.de && diario[e.de] && !diario[e.de].borrado) cuerpo += `<div class="note">Apuntado con la comida de las ${hora(diario[e.de].t)}</div>`;
+    } else if (e.tipo === "deporte") {
+      tit = "Deporte";
     } else if (e.tipo === "medicacion") {
       tit = "Medicación";
       cuerpo = `<div class="ent-txt">${(e.meds || []).map(n => `<b>${esc(n)}</b>`).join(", ")}</div>`;
@@ -2238,6 +2266,7 @@
       </div>`;
     }
     const res = e.tipo === "heces" ? (() => { const b = BRISTOL[(e.bristol || 4) - 1]; return `<span class="badge g-${b.g}">Tipo ${b.n}</span><span>${esc(b.t)}</span>`; })()
+      : e.tipo === "deporte" ? `<span>${icoDep(e.deporte)} <b>${esc(e.deporte || "")}</b>${[e.min ? textoMin(e.min) : "", (INT_DEP[e.intensidad] || "").toLowerCase()].filter(Boolean).map(x => " · " + esc(x)).join("")}${e.sensacion ? " " + (SENS_DEP.find(x => x.id === e.sensacion) || {}).e : ""}</span>`
       : `<span>${esc((e.meds || []).join(", "))}</span>`;
     return `<button class="ent e-${e.tipo} e-fila" data-ir="#/d/e/${e.id}">
       <span class="ent-hora">${hora(e.t)}</span>
@@ -2256,8 +2285,8 @@
       if (d.getMonth() !== m - 1) celdas.push(`<span></span>`);
       else {
         const es = porDia[k] || [];
-        const marcas = ["comida", "sintoma", "heces", "medicacion"].filter(t => es.some(e => e.tipo === t))
-          .map(t => `<i class="m-${t === "sintoma" ? "sint" : t === "medicacion" ? "med" : t}"></i>`).join("");
+        const marcas = ["comida", "sintoma", "heces", "medicacion", "deporte"].filter(t => es.some(e => e.tipo === t))
+          .map(t => `<i class="m-${t === "sintoma" ? "sint" : t === "medicacion" ? "med" : t === "deporte" ? "dep" : t}"></i>`).join("");
         celdas.push(`<button class="md${k === hoyK ? " hoy" : ""}${es.length ? " con" : ""}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
           <b>${d.getDate()}</b><span class="marcas">${marcas}</span></button>`);
       }
@@ -2276,10 +2305,10 @@
     const dias = DIAS.map((l, i) => {
       const d = new Date(lunes); d.setDate(lunes.getDate() + i);
       const k = claveDia(d), es = porDia[k] || [];
-      const marcas = ["comida", "sintoma", "heces", "medicacion"].filter(t => es.some(e => e.tipo === t))
-        .map(t => `<i class="m-${t === "sintoma" ? "sint" : t === "medicacion" ? "med" : t}"></i>`).join("");
+      const marcas = ["comida", "sintoma", "heces", "medicacion", "deporte"].filter(t => es.some(e => e.tipo === t))
+        .map(t => `<i class="m-${t === "sintoma" ? "sint" : t === "medicacion" ? "med" : t === "deporte" ? "dep" : t}"></i>`).join("");
       // Color del día (mismo criterio que «Cómo has estado»): sin síntomas = bien, leves = regular, moderados o fuertes = mal
-      const apunt = es.some(e => e.tipo !== "medicacion" && e.tipo !== "estres");
+      const apunt = es.some(e => e.tipo !== "medicacion" && e.tipo !== "estres" && e.tipo !== "deporte");
       const sMax = Math.max(0, ...es.filter(e => e.tipo === "sintoma").flatMap(e => (e.sintomas || []).map(s => s.i || 1)));
       const zona = !apunt ? "" : sMax >= 2 ? " z-mal" : sMax === 1 ? " z-reg" : " z-bien";
       return `<button class="dia${k === hoyK ? " hoy" : ""}${es.some(e => e.tipo !== "estres") ? " con" : ""}${zona}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
@@ -2308,8 +2337,8 @@
         <div class="dias">${dias}</div>
         <button class="flecha" data-semana="1" aria-label="Semana siguiente" ${claveDia(domingo) >= hoyK ? "disabled" : ""}>›</button>
       </div>
-      <div class="redondas${dictarOn ? " n5" : ""}">
-        ${[["comida", "Comida"], ["sintoma", "Síntoma"], ["heces", "Heces"], ["medicacion", "Medicina"], ...(dictarOn ? [["voz", "Dictar"]] : [])]
+      <div class="redondas${dictarOn ? " n6" : " n5"}">
+        ${[["comida", "Comida"], ["sintoma", "Síntoma"], ["heces", "Heces"], ["medicacion", "Medicina"], ["deporte", "Deporte"], ...(dictarOn ? [["voz", "Dictar"]] : [])]
           .map(([k, n]) => `<button type="button" class="redonda" data-ir="#/d/${k}"><span class="rd-ico">${ICO_APUNTE[k]}</span>${n}</button>`).join("")}
       </div></div>
       ${bannerEstresAyer()}
@@ -2324,7 +2353,7 @@
   // Resumen de una línea y, con muchas entradas, agrupadas por franja del día
   function resumenDia(es) {
     const n = t => es.filter(e => e.tipo === t).length;
-    const p = [["🍽️", n("comida")], ["⚡", n("sintoma")], ["🚽", n("heces")], ["💊", n("medicacion")]].filter(x => x[1]);
+    const p = [["🍽️", n("comida")], ["⚡", n("sintoma")], ["🚽", n("heces")], ["💊", n("medicacion")], ["🏅", n("deporte")]].filter(x => x[1]);
     return p.length > 1 ? `<div class="dia-res">${p.map(([i, c]) => `<span>${i} <b>${c}</b></span>`).join("")}</div>` : "";
   }
   function listaDiaHtml(es) {
@@ -2384,6 +2413,7 @@
     sintoma: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></svg>`,
     heces: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>`,
     medicacion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="m9.6 8.5 4.8 7"/></svg>`,
+    deporte: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>`,
     voz: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`
   };
 
@@ -2414,7 +2444,7 @@
     let episodios = 0, fuertes = 0;
     for (const e of es) {
       const x = dias[claveDia(e.t)]; if (!x) continue;
-      if (e.tipo !== "medicacion") x.apunt = true;
+      if (e.tipo !== "medicacion" && e.tipo !== "deporte") x.apunt = true;
       if (e.tipo === "sintoma") {
         episodios++;
         for (const s of e.sintomas || []) {
@@ -2590,7 +2620,7 @@
     const fin = deClaveDia(hoy()); fin.setDate(fin.getDate() - atras);
     const ini = new Date(fin); ini.setDate(ini.getDate() - n + 1);
     const p = datosRango(ini, fin, false), iniK = claveDia(ini), hoyK = hoy();
-    const ts = entradas().filter(e => e.tipo !== "estres" && e.tipo !== "medicacion").map(e => e.t), primero = ts.length ? claveDia(Math.min(...ts)) : hoyK;
+    const ts = entradas().filter(e => e.tipo !== "estres" && e.tipo !== "medicacion" && e.tipo !== "deporte").map(e => e.t), primero = ts.length ? claveDia(Math.min(...ts)) : hoyK;
     p.lista = Object.values(p.dias).filter(x => x.k >= iniK && !x.futuro).sort((a, b) => a.k < b.k ? -1 : 1);
     p.lista.forEach(x => { x.prov = !x.apunt && x.k >= primero && x.k < hoyK; });
     p.desde = ini;
@@ -2908,7 +2938,7 @@
     const diasCon = new Set(tomas.map(m => claveDia(m.t))), dias = new Map();
     const primero = claveDia(tomas[0].t);
     for (const e of entradas()) {
-      if (e.tipo === "estres" || e.tipo === "medicacion") continue;
+      if (e.tipo === "estres" || e.tipo === "medicacion" || e.tipo === "deporte") continue;
       const k = claveDia(e.t); if (k < primero) continue;
       const x = dias.get(k) || { s: false }; if (e.tipo === "sintoma" || (e.tipo === "heces" && e.bristol >= 6)) x.s = true; dias.set(k, x);
     }
@@ -3508,11 +3538,12 @@
     ].map(x => x.k === "r" ? x : { ...x, lleva: (e.lleva && e.lleva[x.k + ":" + x.v]) || [] });
   }
   function nuevoBorrador(rt) {
-    const b = { ruta: location.hash, tipo: rt.form, items: [], sint: {}, tras: "1-3", bristol: 0, nota: "", q: "", abiertas: new Set(), meds: [] };
+    const b = { ruta: location.hash, tipo: rt.form, items: [], sint: {}, tras: "1-3", bristol: 0, nota: "", q: "", abiertas: new Set(), meds: [], dep: "", depQ: "", min: 0, dint: 0, sens: "", tripa: "" };
     if (rt.editar) {
       const e = diario[rt.editar];
       Object.assign(b, { id: e.id, t: aLocal(e.t), momento: e.momento || "", lugar: e.lugar || "", nota: e.nota || "", bristol: e.bristol || 0,
-        items: itemsDeEntrada(e), de: e.de, trasOrig: e.tras, meds: (e.meds || []).slice() });
+        items: itemsDeEntrada(e), de: e.de, trasOrig: e.tras, meds: (e.meds || []).slice(),
+        dep: e.deporte || "", min: e.min || 0, dint: e.intensidad || 0, sens: e.sensacion || "", tripa: e.tripa || "" });
       if (e.tipo === "sintoma") (e.sintomas || []).forEach(s => b.sint[idSint(s.s)] = s.i);
       if (e.tipo === "comida") {
         const ligado = entradas().find(x => x.de === e.id);
@@ -3698,6 +3729,14 @@
       <span class="pl-ico">${ico}</span><span class="pl-tit">${titulo}</span><span class="pl-val">${resumen}</span><span class="chev"></span></button>
       ${ab ? `<div class="pl-cuerpo">${cuerpo}</div>` : ""}</div>`;
   };
+  // Deportes para elegir: sin buscar, los que más haces y los más comunes; buscando, los que coinciden y «Añadir»
+  function depResHtml() {
+    const b = borrador, q = b.depQ.trim(), l = listaDeportes(q);
+    const ver = q ? l.slice(0, 12) : l.slice(0, 9), hace = !q && ver.some(x => x.v);
+    return `${hace ? `<div class="lbl2">Los que más haces</div>` : ""}<div class="chips" style="margin-top:8px">${ver.map(x =>
+        `<button type="button" class="chip" data-dep="${esc(x.n)}">${icoDep(x.n)} ${esc(x.n)}</button>`).join("")}
+      ${q && !l.length ? `<button type="button" class="chip chip-otro" data-dep="${esc(mayus(q))}">＋ Añadir «${esc(mayus(q))}»</button>` : ""}</div>`;
+  }
   const resumenNota = b => b.nota.trim() ? esc(b.nota.trim().length > 34 ? b.nota.trim().slice(0, 32) + "…" : b.nota.trim()) : `<span class="opc">Opcional</span>`;
   function vistaForm() {
     const b = borrador;
@@ -3742,6 +3781,23 @@
         ${nota}</div>`;
     } else if (b.tipo === "sintoma") {
       h += `<div class="campo"><div class="lbl">Qué notas</div>${sintomasHtml()}</div><div class="pliegues">${nota}</div>`;
+    } else if (b.tipo === "deporte") {
+      const sens = SENS_DEP.find(x => x.id === b.sens), tri = TRIPA_DEP.find(x => x.id === b.tripa);
+      h += `<div class="campo"><div class="lbl">Qué deporte</div>
+          ${b.dep ? `<div class="dep-sel"><span class="dep-ico" aria-hidden="true">${icoDep(b.dep)}</span><b>${esc(b.dep)}</b><button type="button" class="link" data-dep="${esc(b.dep)}">Cambiar</button></div>`
+            : `<input id="f-dq" class="inp" type="search" placeholder="Busca: fútbol, pádel, gimnasio…" value="${esc(b.depQ)}" autocomplete="off" enterkeyhint="done" aria-label="Buscar deporte">
+          <div id="f-dres">${depResHtml()}</div>`}</div>
+        <div class="campo"><div class="lbl">Cuánto tiempo</div>
+          <div class="chips">${MIN_DEP.map(m => `<button type="button" class="chip" data-dmin="${m}" aria-pressed="${b.min === m}">${textoMin(m)}</button>`).join("")}</div>
+          <div class="dep-min"><input id="f-dmin" class="inp" type="number" inputmode="numeric" min="1" max="600" placeholder="Otro" value="${b.min && !MIN_DEP.includes(b.min) ? b.min : ""}" aria-label="Minutos"><span class="ayuda" style="margin:0">minutos</span></div></div>
+        <div class="campo"><div class="lbl">Intensidad</div><div class="seg">${[1, 2, 3].map(i =>
+          `<button type="button" data-dint="${i}" aria-pressed="${b.dint === i}">${INT_DEP[i]}</button>`).join("")}</div></div>
+        <div class="campo"><div class="lbl">Cómo acabaste</div><div class="chips">${SENS_DEP.map(x =>
+          `<button type="button" class="chip" data-dsens="${x.id}" aria-pressed="${b.sens === x.id}">${x.e} ${x.n}</button>`).join("")}</div></div>
+        <div class="pliegues">${pliegue("tripa", "💨", "La tripa durante", tri ? tri.n : `<span class="opc">Opcional</span>`,
+          `<div class="chips">${TRIPA_DEP.map(x => `<button type="button" class="chip" data-dtripa="${x.id}" aria-pressed="${b.tripa === x.id}">${x.n}</button>`).join("")}</div>
+          <p class="ayuda">El ejercicio fuerte puede mover la tripa (urgencia, gases). Así se ve si te pasa.</p>`)}
+        ${pliegue("nota", "📝", "Nota", resumenNota(b), `<textarea id="f-nota" class="inp" placeholder="Con quién, si comiste justo antes…">${esc(b.nota)}</textarea>`)}</div>`;
     } else if (b.tipo === "medicacion") {
       const lista = listaMeds();
       b.meds.forEach(n => { if (!lista.some(x => norm(x) === norm(n))) lista.push(n); });
@@ -3780,6 +3836,8 @@
     if (b.tipo === "sintoma" && !sintomas.length) return avisar("Elige al menos un síntoma", null);
     if (b.tipo === "heces" && !b.bristol) return avisar("Elige cómo eran", null);
     if (b.tipo === "medicacion" && !b.meds.length) return avisar("Elige qué has tomado", null);
+    if (b.tipo === "deporte" && !b.dep) return avisar("Elige qué deporte", null);
+    if (b.tipo === "deporte" && !(b.min > 0)) return avisar("Pon cuánto tiempo", null);
     const id = b.id || nuevoId();
     const e = { id, mod: ahora, tipo: b.tipo, t, nota: b.nota.trim() || undefined };
     if (b.tipo === "comida") {
@@ -3798,6 +3856,7 @@
       } else if (b.ligado) diario[b.ligado] = { id: b.ligado, mod: ahora, borrado: true };
     } else if (b.tipo === "sintoma") Object.assign(e, { sintomas, de: b.de, tras: b.trasOrig });
     else if (b.tipo === "medicacion") e.meds = b.meds.slice();
+    else if (b.tipo === "deporte") Object.assign(e, { deporte: b.dep, min: Math.round(b.min), intensidad: b.dint || undefined, sensacion: b.sens || undefined, tripa: b.tripa || undefined });
     else e.bristol = b.bristol;
     diario[id] = JSON.parse(JSON.stringify(e)); // sin campos vacíos
     cambioDiario();
@@ -4008,7 +4067,7 @@
         los FODMAP se suman entre comidas y el estrés o el sueño también influyen. Es una pista para hablar con tu dietista.</p>`;
       if (rt.form) {
         if (!borrador || borrador.ruta !== location.hash) borrador = nuevoBorrador(rt);
-        $("sticky-title").textContent = (borrador.id ? "Editar: " : "") + { comida: "Comida", sintoma: "Síntomas", heces: "Heces", medicacion: "Medicación" }[rt.form];
+        $("sticky-title").textContent = (borrador.id ? "Editar: " : "") + { comida: "Comida", sintoma: "Síntomas", heces: "Heces", medicacion: "Medicación", deporte: "Deporte" }[rt.form];
         $("vista").innerHTML = vistaForm();
       } else {
         borrador = null;
@@ -4150,6 +4209,8 @@
     if (!borrador) return;
     const id = e.target.id;
     if (id === "f-q") { borrador.q = e.target.value; $("f-res").innerHTML = resultadosHtml(); }
+    if (id === "f-dq") { borrador.depQ = e.target.value; $("f-dres").innerHTML = depResHtml(); }
+    if (id === "f-dmin") { borrador.min = Number(e.target.value) || 0; document.querySelectorAll("[data-dmin]").forEach(x => x.setAttribute("aria-pressed", Number(x.dataset.dmin) === borrador.min)); }
     else if (id === "f-t") borrador.t = e.target.value;
     else if (id === "f-nota") borrador.nota = e.target.value;
     else if (id === "f-voz") borrador.voz = e.target.value;
@@ -4159,6 +4220,8 @@
     if (e.target.id === "f-ptxt" && e.key === "Enter") { e.preventDefault(); guardarTextoP(); }
     if (e.target.id === "f-sint-txt" && e.key === "Enter") { e.preventDefault(); anadirSintoma(); }
     if (e.target.id === "f-med-txt" && e.key === "Enter") { e.preventDefault(); anadirMed(); }
+    if (e.target.id === "f-dq" && e.key === "Enter") { e.preventDefault(); const q = borrador.depQ.trim(); if (q) { const l = listaDeportes(q); borrador.dep = l.length ? l[0].n : mayus(q); borrador.depQ = ""; render(); } }
+    if (e.target.id === "f-dmin" && e.key === "Enter") e.target.blur();
   });
   $("cab-seg").addEventListener("click", e => {
     const b = e.target.closest("[data-ir],[data-statsper]"); if (!b) return;
@@ -4256,6 +4319,11 @@
     else if (d.med) { const i = b.meds.findIndex(x => norm(x) === norm(d.med)); i >= 0 ? b.meds.splice(i, 1) : b.meds.push(d.med); render(); }
     else if (el.id === "f-otro-med") { b.otroMed = true; render(); const t = $("f-med-txt"); if (t) t.focus(); }
     else if (el.id === "f-med-ok") anadirMed();
+    else if (d.dep) { b.dep = b.dep === d.dep ? "" : d.dep; b.depQ = ""; render(); if (!b.dep) { const t = $("f-dq"); if (t) t.focus(); } }
+    else if (d.dmin) { b.min = Number(d.dmin); render(); }
+    else if (d.dint) { b.dint = b.dint === Number(d.dint) ? 0 : Number(d.dint); render(); }
+    else if (d.dsens) { b.sens = b.sens === d.dsens ? "" : d.dsens; render(); }
+    else if (d.dtripa) { b.tripa = b.tripa === d.dtripa ? "" : d.dtripa; render(); }
     else if (d.tras) { b.tras = d.tras; render(); }
     else if (d.bristol) { b.bristol = Number(d.bristol); render(); }
     else if (el.id === "f-voz-abrir") { b.vozAbierta = true; render(); const ta = $("f-voz"); if (ta) ta.focus(); if (SR) dictar(); }

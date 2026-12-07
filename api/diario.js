@@ -32,7 +32,7 @@ function limpiarEntrada(e) {
   if (!e || typeof e !== "object" || typeof e.id !== "string" || !e.id || e.id.length > 40) return null;
   const out = { id: e.id, mod: num(e.mod) || 0 };
   if (e.borrado === true) return { ...out, borrado: true };
-  if (!["comida", "sintoma", "heces", "estres", "medicacion"].includes(e.tipo) || num(e.t) === undefined) return null;
+  if (!["comida", "sintoma", "heces", "estres", "medicacion", "deporte"].includes(e.tipo) || num(e.t) === undefined) return null;
   Object.assign(out, {
     tipo: e.tipo,
     t: e.t,
@@ -49,6 +49,11 @@ function limpiarEntrada(e) {
     bristol: [1, 2, 3, 4, 5, 6, 7].includes(e.bristol) ? e.bristol : undefined,
     estres: [1, 2, 3, 4, 5].includes(e.estres) ? e.estres : undefined, // estrés del día (1 nada … 5 mucho)
     meds: lista(e.meds, x => txt(x, 80), 20), // medicación tomada (nombres)
+    deporte: txt(e.deporte, 60), // deporte: nombre, minutos, intensidad (1 suave … 3 intensa), cómo acabó y la tripa durante
+    min: Number.isInteger(e.min) && e.min > 0 && e.min <= 1440 ? e.min : undefined,
+    intensidad: [1, 2, 3].includes(e.intensidad) ? e.intensidad : undefined,
+    sensacion: ["energia", "normal", "cansado", "agotado"].includes(e.sensacion) ? e.sensacion : undefined,
+    tripa: ["bien", "algo", "mal"].includes(e.tripa) ? e.tripa : undefined,
     nota: txt(e.nota, 1000),
   });
   return out;
