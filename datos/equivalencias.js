@@ -89,4 +89,6 @@ window.EQUIVALENCIAS = {
   "merluza plancha": "Pescado blanco (merluza, bacalao, dorada, lubina)",
   // Revisión semanal 2026-12-07: plato de huevo y pavo (ingredientes ya clasificados)
   "tortilla francesa de pavo": ["Huevos", "Pavo", "Todos los aceites vegetales"],
+  // Revisión semanal 2026-12-08: plato casero (ingredientes ya clasificados; «carne» sin especificar = ternera)
+  "patatas con carne y zanahoria": ["Patatas", "Ternera", "Zanahorias"],
 };
