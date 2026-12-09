@@ -91,4 +91,7 @@ window.EQUIVALENCIAS = {
   "tortilla francesa de pavo": ["Huevos", "Pavo", "Todos los aceites vegetales"],
   // Revisión semanal 2026-12-08: plato casero (ingredientes ya clasificados; «carne» sin especificar = ternera)
   "patatas con carne y zanahoria": ["Patatas", "Ternera", "Zanahorias"],
+  // Revisión semanal 2026-12-09: platos caseros (ingredientes ya clasificados)
+  "arroz con pollo y zanahoria": ["Arroz", "Pollo", "Zanahorias"],
+  "tortilla francesa atun natural": ["Huevos", "Pescado azul (salmón, atún, sardina, caballa)", "Todos los aceites vegetales"],
 };
