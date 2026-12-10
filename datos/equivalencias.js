@@ -94,4 +94,6 @@ window.EQUIVALENCIAS = {
   // Revisión semanal 2026-12-09: platos caseros (ingredientes ya clasificados)
   "arroz con pollo y zanahoria": ["Arroz", "Pollo", "Zanahorias"],
   "tortilla francesa atun natural": ["Huevos", "Pescado azul (salmón, atún, sardina, caballa)", "Todos los aceites vegetales"],
+  // Revisión semanal 2026-12-10: plato casero (ingredientes ya clasificados)
+  "acelgas con patatas": ["Acelgas", "Patatas"],
 };
