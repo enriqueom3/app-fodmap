@@ -96,4 +96,6 @@ window.EQUIVALENCIAS = {
   "tortilla francesa atun natural": ["Huevos", "Pescado azul (salmón, atún, sardina, caballa)", "Todos los aceites vegetales"],
   // Revisión semanal 2026-12-10: plato casero (ingredientes ya clasificados)
   "acelgas con patatas": ["Acelgas", "Patatas"],
+  // Revisión semanal 2026-12-11: plato casero (ingredientes ya clasificados; los guisantes son altos)
+  "menestra de ternera y verduras con zanahoria patata judia verde y guisantes": ["Ternera", "Zanahorias", "Patatas", "Judías verdes", "Guisantes"],
 };
