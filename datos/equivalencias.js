@@ -97,5 +97,7 @@ window.EQUIVALENCIAS = {
   // Revisión semanal 2026-12-10: plato casero (ingredientes ya clasificados)
   "acelgas con patatas": ["Acelgas", "Patatas"],
   // Revisión semanal 2026-12-11: plato casero (ingredientes ya clasificados; los guisantes son altos)
+  // Revisión semanal 2026-12-12: estofado con champiñón (champiñón fresco = alto en manitol)
+  "estofado carne patatas zanahoria y champinon": ["Ternera", "Patatas", "Zanahorias", "Champiñón (fresco)", "Todos los aceites vegetales"],
   "menestra de ternera y verduras con zanahoria patata judia verde y guisantes": ["Ternera", "Zanahorias", "Patatas", "Judías verdes", "Guisantes"],
 };
