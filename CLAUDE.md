@@ -355,7 +355,9 @@ alimentos** (semáforo verde / amarillo / rojo).
 
 ## Notion: página «FODMAP APP» (2026-12-02)
 
-- En Notion (SALUD › ANÁLISIS DIGESTIVO › FODMAP APP) hay cuatro bases: **Diario**
+- Desde 2026-12-13 viven en el proyecto **App FODMAP** de Emprendimiento con IA › Sala de máquinas ›
+  Proyectos (página 435abf33c6128195b6c7f213746f66e4; la antigua «FODMAP APP» de SALUD solo enlaza ahí).
+  Mismos ids de colección, así que la rutina no cambia. Son cuatro bases: **Diario**
   (`collection://42aabf33-c612-8198-ab76-000b0e167e78`), **Alimentos**,
   (`collection://42aabf33-c612-8148-845c-000b666a20d7`), **Recetas**
   (`collection://42aabf33-c612-81f8-9473-000baa101af8`) y **Medicación** (ver arriba). Son una copia para
