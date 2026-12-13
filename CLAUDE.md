@@ -220,7 +220,7 @@ alimentos** (semáforo verde / amarillo / rojo).
   «Cómo has estado» = línea en CINCO franjas desde v73 (`zonaDia`, por episodios
   de síntoma del día según su intensidad mayor: muy bien = ninguno, bien = 1-2
   leves, regular = 3+ leves o un moderado, mal = 2+ moderados o un fuerte, muy
-  mal = 2+ fuertes o un fuerte con 2+ moderados; el color de los días de la
+  mal = un fuerte con otro moderado o fuerte, o un fuerte con 4+ síntomas a la vez (`fm`); el color de los días de la
   semana en Hoy usa lo mismo; «Días bien» = muy bien + bien; días sin apuntes = hueco; en Año
   un punto por semana); tarjeta oscura del informe de Claude; Síntomas (filas
   que abren el detalle); Qué te sienta (semáforo); Lo que más comes;

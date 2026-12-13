@@ -2313,9 +2313,9 @@
         .map(t => `<i class="m-${t === "sintoma" ? "sint" : t === "medicacion" ? "med" : t === "deporte" ? "dep" : t}"></i>`).join("");
       // Color del día (mismo criterio que «Cómo has estado», escala de 5: muy bien … muy mal)
       const apunt = es.some(e => e.tipo !== "medicacion" && e.tipo !== "estres" && e.tipo !== "deporte");
-      const ep = [0, 0, 0, 0];
-      es.filter(e => e.tipo === "sintoma").forEach(e => ep[Math.min(3, Math.max(1, ...(e.sintomas || []).map(s => s.i || 1)))]++);
-      const zona = !apunt ? "" : " " + ["z-bien", "z-bien1", "z-reg", "z-mal1", "z-mal"][zonaDia({ apunt, ep })];
+      const ep = [0, 0, 0, 0]; let fm = 0;
+      es.filter(e => e.tipo === "sintoma").forEach(e => { const i = Math.min(3, Math.max(1, ...(e.sintomas || []).map(s => s.i || 1))); ep[i]++; if (i === 3 && (e.sintomas || []).length >= 4) fm++; });
+      const zona = !apunt ? "" : " " + ["z-bien", "z-bien1", "z-reg", "z-mal1", "z-mal"][zonaDia({ apunt, ep, fm })];
       return `<button class="dia${k === hoyK ? " hoy" : ""}${es.some(e => e.tipo !== "estres") ? " con" : ""}${zona}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
         <small>${l}</small><b>${d.getDate()}</b><span class="marcas">${marcas}</span></button>`;
     }).join("");
@@ -2440,7 +2440,7 @@
     const finT = new Date(fin); finT.setHours(23, 59, 59, 999);
     const dias = {}, semanas = [];
     for (const d = new Date(ini); d <= fin || semanas.length && semanas[semanas.length - 1].length < 7; d.setDate(d.getDate() + 1)) {
-      const k = claveDia(d), x = { k, fecha: new Date(d), sint: 0, ep: [0, 0, 0, 0], apunt: false, estres: 0, futuro: k > hoy() };
+      const k = claveDia(d), x = { k, fecha: new Date(d), sint: 0, ep: [0, 0, 0, 0], fm: 0, apunt: false, estres: 0, futuro: k > hoy() };
       dias[k] = x;
       if (!semanas.length || semanas[semanas.length - 1].length === 7) semanas.push([]);
       semanas[semanas.length - 1].push(x);
@@ -2452,7 +2452,9 @@
       if (e.tipo !== "medicacion" && e.tipo !== "deporte") x.apunt = true;
       if (e.tipo === "sintoma") {
         episodios++;
-        x.ep[Math.max(0, ...(e.sintomas || []).map(s => s.i || 0))]++;
+        const iMax = Math.max(0, ...(e.sintomas || []).map(s => s.i || 0));
+        x.ep[iMax]++;
+        if (iMax === 3 && (e.sintomas || []).length >= 4) x.fm++; // fuerte con 4 o más síntomas a la vez
         for (const s of e.sintomas || []) {
           x.sint = Math.max(x.sint, s.i);
           const t = tipos[idSint(s.s)] || (tipos[idSint(s.s)] = { n: 0, f: 0, m: 0 }); t.n++; if (s.i === 3) t.f++; if (s.i === 2) t.m++;
@@ -2621,13 +2623,13 @@
   const ZONA_N = ["Muy bien", "Bien", "Regular", "Mal", "Muy mal"];
   // Un día, por sus episodios de síntomas (cada apunte cuenta por su síntoma más fuerte):
   // muy bien = ninguno · bien = 1 o 2 leves · regular = 3 o más leves, o un moderado
-  // mal = 2 o más moderados, o un fuerte · muy mal = 2 o más fuertes, o un fuerte con 2 o más moderados.
+  // mal = 2 o más moderados, o un fuerte · muy mal = un fuerte y otro moderado o fuerte, o un fuerte con 4 o más síntomas a la vez.
   // Días sin nada apuntado (desde que usas el diario y antes de hoy) = muy bien provisional.
   const zonaDia = x => {
     if (x.prov) return 0;
     if (!x.apunt) return null;
     const [, l, m, f] = x.ep || [0, 0, 0, 0];
-    return f >= 2 || (f && m >= 2) ? 4 : f || m >= 2 ? 3 : m || l >= 3 ? 2 : l ? 1 : 0;
+    return f >= 2 || (f && m) || x.fm ? 4 : f || m >= 2 ? 3 : m || l >= 3 ? 2 : l ? 1 : 0;
   };
   function ultimosDias(n, atras = 0) { // atras: desplaza el período (n = el período anterior)
     const fin = deClaveDia(hoy()); fin.setDate(fin.getDate() - atras);
@@ -2760,7 +2762,7 @@
       <section class="ajuste graf"><div class="estado-cab"><h3>Cómo has estado</h3>
         <span class="zonas-n">${zs.map((n, z) => `<span class="z${z}"><b>${n}</b>${ZONA_N[z].toLowerCase()}</span>`).join("")}</span></div>
         ${zs.reduce((a, b) => a + b, 0) + nProv ? graficaEstado(p.lista, per.d) : `<p class="ayuda">Nada apuntado en este período.</p>`}
-        <p class="graf-sub" style="margin:8px 0 0">Muy bien: sin síntomas · Bien: 1 o 2 leves · Regular: más leves o un moderado · Mal: varios moderados o un fuerte · Muy mal: varios fuertes.${per.d === 365 ? " Cada punto es una semana." : ""}${nProv ? ` Días sin apuntes: «muy bien» provisional (punto hueco), ${nProv}.` : ""}</p></section>
+        <p class="graf-sub" style="margin:8px 0 0">Muy bien: sin síntomas · Bien: 1 o 2 leves · Regular: más leves o un moderado · Mal: varios moderados o un fuerte · Muy mal: un fuerte con otro moderado o fuerte, o un fuerte con 4 o más síntomas.${per.d === 365 ? " Cada punto es una semana." : ""}${nProv ? ` Días sin apuntes: «muy bien» provisional (punto hueco), ${nProv}.` : ""}</p></section>
       ${claude}
       ${tarjetas}${aprenderHtml()}`;
   }
