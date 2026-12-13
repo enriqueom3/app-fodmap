@@ -217,8 +217,11 @@ alimentos** (semáforo verde / amarillo / rojo).
   más comes» ya no está en el formulario: pasó a Stats.
 - Segunda pestaña **Stats** (antes «Informe»; rutas internas siguen siendo
   `#/informe…`). `#/informe`: Semana / Mes / Año (`state.statsPer` 7/30/365);
-  «Cómo has estado» = línea en tres franjas (bien = sin síntomas, regular =
-  solo leves, mal = algún moderado o fuerte; días sin apuntes = hueco; en Año
+  «Cómo has estado» = línea en CINCO franjas desde v67 (`zonaDia`, por episodios
+  de síntoma del día según su intensidad mayor: muy bien = ninguno, bien = 1-2
+  leves, regular = 3+ leves o un moderado, mal = 2+ moderados o un fuerte, muy
+  mal = 2+ fuertes o un fuerte con 2+ moderados; el color de los días de la
+  semana en Hoy usa lo mismo; «Días bien» = muy bien + bien; días sin apuntes = hueco; en Año
   un punto por semana); tarjeta oscura del informe de Claude; Síntomas (filas
   que abren el detalle); Qué te sienta (semáforo); Lo que más comes;
   Deposiciones; Estrés (desde 5 días). Subvistas: `#/informe/claude` (informe
@@ -267,7 +270,7 @@ alimentos** (semáforo verde / amarillo / rojo).
   (push que toca `peticiones/**`) la lanza. Si el disparador no salta, puede
   faltar la app de GitHub de Claude en app-fodmap-datos.
 - **Stats**: días sin apuntes, desde el primer apunte y antes de hoy, cuentan
-  como «bien» provisional (punto hueco; no suman en el recuento bien/regular/mal).
+  como «muy bien» provisional (punto hueco; no suman en el recuento de las cinco franjas).
   El informe de Claude va con el período: Semana = campos de arriba de
   informe.json; Mes = `informe.mes`; Año = `informe.anio` (misma forma, con
   `desde`/`hasta`); rutas `#/informe/claude`, `/mes`, `/anio`. Secciones

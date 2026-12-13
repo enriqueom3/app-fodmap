@@ -558,14 +558,15 @@
   .estado-cab h3{margin:0;font-size:1rem}
   .zonas-n{display:flex;gap:10px;font-size:.8rem;color:var(--muted)}
   .zonas-n b{font-size:.95rem;margin-right:2px}
-  .zonas-n .z0 b{color:var(--bajo)} .zonas-n .z1 b{color:var(--poco)} .zonas-n .z2 b{color:var(--alto)}
+  .zonas-n .z0 b{color:var(--bajo)} .zonas-n .z1 b{color:var(--bien5)} .zonas-n .z2 b{color:var(--poco)} .zonas-n .z3 b{color:var(--mal5)} .zonas-n .z4 b{color:var(--alto)}
   .linea{width:100%;height:auto;display:block}
-  .linea .zona{opacity:.55} .linea .z-0{fill:var(--bajo-bg)} .linea .z-1{fill:var(--poco-bg)} .linea .z-2{fill:var(--alto-bg)}
+  .linea .zona{opacity:.55} .linea .z-0{fill:var(--bajo-bg)} .linea .z-1{fill:color-mix(in srgb,var(--bajo-bg),var(--poco-bg))} .linea .z-2{fill:var(--poco-bg)} .linea .z-3{fill:color-mix(in srgb,var(--poco-bg),var(--alto-bg))} .linea .z-4{fill:var(--alto-bg)}
   .linea .zona-t{font-size:9px;font-weight:600;fill:var(--muted)}
   .linea .eje{font-size:9px;fill:var(--muted)}
   .linea .tramo{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
   .linea .hueco{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-dasharray:2 4;opacity:.7}
-  .linea .p0{fill:var(--bajo)} .linea .p1{fill:var(--poco)} .linea .p2{fill:var(--alto)}
+  .linea .p0{fill:var(--bajo)} .linea .p1{fill:var(--bien5)} .linea .p2{fill:var(--poco)} .linea .p3{fill:var(--mal5)} .linea .p4{fill:var(--alto)}
+  :root{--bien5:color-mix(in srgb,var(--bajo) 55%,var(--poco));--mal5:color-mix(in srgb,var(--poco) 45%,var(--alto))}
   .linea circle{stroke:var(--card);stroke-width:1.5}
   .claude-card{width:100%;text-align:left;border:0;border-radius:var(--radius);padding:16px 18px;margin-top:12px;cursor:pointer;font:inherit;
     background:var(--acc);color:#f4f1e8;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;box-shadow:var(--sh)}
@@ -792,6 +793,8 @@
   .panel-dia .semana .dia.z-bien{background:var(--bajo-bg)} .panel-dia .semana .dia.z-bien small{color:var(--bajo)}
   .panel-dia .semana .dia.z-reg{background:var(--poco-bg)} .panel-dia .semana .dia.z-reg small{color:var(--poco)}
   .panel-dia .semana .dia.z-mal{background:var(--alto-bg)} .panel-dia .semana .dia.z-mal small{color:var(--alto)}
+  .panel-dia .semana .dia.z-bien1{background:color-mix(in srgb,var(--bajo-bg),var(--poco-bg))} .panel-dia .semana .dia.z-bien1 small{color:var(--bien5)}
+  .panel-dia .semana .dia.z-mal1{background:color-mix(in srgb,var(--poco-bg),var(--alto-bg))} .panel-dia .semana .dia.z-mal1 small{color:var(--mal5)}
   .panel-dia .semana .dia.dia[aria-pressed="true"]{background:var(--ink)}
   .panel-dia .semana .dia.dia[aria-pressed="true"] small{color:rgba(255,255,255,.7)}
   .panel-dia .semana .dia.dia[aria-pressed="true"] b{color:#fff}
@@ -938,7 +941,7 @@
   .hoy-c .dia.hoy:not([aria-pressed="true"]) b{box-shadow:inset 0 0 0 1.5px var(--line)!important}
   .hoy-c .dia .marcas{display:block;width:6px;height:6px;border-radius:50%;background:transparent}
   .hoy-c .dia .marcas i{display:none}
-  .hoy-c .dia.z-bien .marcas{background:var(--bajo)} .hoy-c .dia.z-reg .marcas{background:var(--poco)} .hoy-c .dia.z-mal .marcas{background:var(--alto)}
+  .hoy-c .dia.z-bien .marcas{background:var(--bajo)} .hoy-c .dia.z-reg .marcas{background:var(--poco)} .hoy-c .dia.z-mal .marcas{background:var(--alto)} .hoy-c .dia.z-bien1 .marcas{background:var(--bien5)} .hoy-c .dia.z-mal1 .marcas{background:var(--mal5)}
   .hoy-c .dia:disabled{opacity:.35}
   .hoy-c .dia:active{transform:scale(.93)}
   .hoy-c .mes{background:var(--card);box-shadow:var(--sh);border:0}
@@ -981,7 +984,8 @@
   .rp-anillo .rp-num{font-weight:700;fill:var(--ink)}
   .rp-anillo .rp-de{font:600 9px Montserrat,system-ui,sans-serif;fill:var(--muted)}
   .estado-cab{flex-wrap:wrap;row-gap:4px}
-  .zonas-n{flex-wrap:nowrap;white-space:nowrap;gap:8px}
+  .zonas-n{flex-wrap:wrap;gap:2px 8px}
+  .zonas-n>span{white-space:nowrap}
   .linea .zona-t{font-size:9.5px}
   .al-fila{transition:transform .15s ease-out,box-shadow .2s ease-out}
   .al-fila:active{transform:scale(.985)}
@@ -2307,10 +2311,11 @@
       const k = claveDia(d), es = porDia[k] || [];
       const marcas = ["comida", "sintoma", "heces", "medicacion", "deporte"].filter(t => es.some(e => e.tipo === t))
         .map(t => `<i class="m-${t === "sintoma" ? "sint" : t === "medicacion" ? "med" : t === "deporte" ? "dep" : t}"></i>`).join("");
-      // Color del día (mismo criterio que «Cómo has estado»): sin síntomas = bien, leves = regular, moderados o fuertes = mal
+      // Color del día (mismo criterio que «Cómo has estado», escala de 5: muy bien … muy mal)
       const apunt = es.some(e => e.tipo !== "medicacion" && e.tipo !== "estres" && e.tipo !== "deporte");
-      const sMax = Math.max(0, ...es.filter(e => e.tipo === "sintoma").flatMap(e => (e.sintomas || []).map(s => s.i || 1)));
-      const zona = !apunt ? "" : sMax >= 2 ? " z-mal" : sMax === 1 ? " z-reg" : " z-bien";
+      const ep = [0, 0, 0, 0];
+      es.filter(e => e.tipo === "sintoma").forEach(e => ep[Math.min(3, Math.max(1, ...(e.sintomas || []).map(s => s.i || 1)))]++);
+      const zona = !apunt ? "" : " " + ["z-bien", "z-bien1", "z-reg", "z-mal1", "z-mal"][zonaDia({ apunt, ep })];
       return `<button class="dia${k === hoyK ? " hoy" : ""}${es.some(e => e.tipo !== "estres") ? " con" : ""}${zona}" data-dia="${k}" aria-pressed="${k === state.dia}" ${k > hoyK ? "disabled" : ""}>
         <small>${l}</small><b>${d.getDate()}</b><span class="marcas">${marcas}</span></button>`;
     }).join("");
@@ -2435,7 +2440,7 @@
     const finT = new Date(fin); finT.setHours(23, 59, 59, 999);
     const dias = {}, semanas = [];
     for (const d = new Date(ini); d <= fin || semanas.length && semanas[semanas.length - 1].length < 7; d.setDate(d.getDate() + 1)) {
-      const k = claveDia(d), x = { k, fecha: new Date(d), sint: 0, apunt: false, estres: 0, futuro: k > hoy() };
+      const k = claveDia(d), x = { k, fecha: new Date(d), sint: 0, ep: [0, 0, 0, 0], apunt: false, estres: 0, futuro: k > hoy() };
       dias[k] = x;
       if (!semanas.length || semanas[semanas.length - 1].length === 7) semanas.push([]);
       semanas[semanas.length - 1].push(x);
@@ -2447,6 +2452,7 @@
       if (e.tipo !== "medicacion" && e.tipo !== "deporte") x.apunt = true;
       if (e.tipo === "sintoma") {
         episodios++;
+        x.ep[Math.max(0, ...(e.sintomas || []).map(s => s.i || 0))]++;
         for (const s of e.sintomas || []) {
           x.sint = Math.max(x.sint, s.i);
           const t = tipos[idSint(s.s)] || (tipos[idSint(s.s)] = { n: 0, f: 0, m: 0 }); t.n++; if (s.i === 3) t.f++; if (s.i === 2) t.m++;
@@ -2612,10 +2618,17 @@
   }
   // ---------- Stats: cómo has estado (línea en 3 zonas), síntomas, lo que más comes ----------
   const PER_STATS = [{ d: 7, n: "Semana" }, { d: 30, n: "Mes" }, { d: 365, n: "Año" }];
-  const ZONA_N = ["Bien", "Regular", "Mal"];
-  // Un día: sin síntomas = bien; solo leves = regular; alguno moderado o fuerte = mal.
-  // Días sin nada apuntado (desde que usas el diario y antes de hoy) = bien provisional.
-  const zonaDia = x => x.prov ? 0 : !x.apunt ? null : x.sint >= 2 ? 2 : x.sint === 1 ? 1 : 0;
+  const ZONA_N = ["Muy bien", "Bien", "Regular", "Mal", "Muy mal"];
+  // Un día, por sus episodios de síntomas (cada apunte cuenta por su síntoma más fuerte):
+  // muy bien = ninguno · bien = 1 o 2 leves · regular = 3 o más leves, o un moderado
+  // mal = 2 o más moderados, o un fuerte · muy mal = 2 o más fuertes, o un fuerte con 2 o más moderados.
+  // Días sin nada apuntado (desde que usas el diario y antes de hoy) = muy bien provisional.
+  const zonaDia = x => {
+    if (x.prov) return 0;
+    if (!x.apunt) return null;
+    const [, l, m, f] = x.ep || [0, 0, 0, 0];
+    return f >= 2 || (f && m >= 2) ? 4 : f || m >= 2 ? 3 : m || l >= 3 ? 2 : l ? 1 : 0;
+  };
   function ultimosDias(n, atras = 0) { // atras: desplaza el período (n = el período anterior)
     const fin = deClaveDia(hoy()); fin.setDate(fin.getDate() - atras);
     const ini = new Date(fin); ini.setDate(ini.getDate() - n + 1);
@@ -2639,17 +2652,17 @@
         return { k, fecha: deClaveDia(k), v: zs.length ? zs.reduce((a, b) => a + b, 0) / zs.length : null, prov: xs.every(x => x.prov || zonaDia(x) == null) };
       });
     } else pts = lista.map(x => ({ k: x.k, fecha: x.fecha, v: zonaDia(x), prov: !!x.prov }));
-    const W = 320, H = 168, T = 4, B = 20, G = 48, L = G + 8, R = 8, alto = H - T - B, m = pts.length; // G: columna de las etiquetas
+    const W = 320, H = 168, T = 4, B = 20, G = 54, L = G + 8, R = 8, alto = H - T - B, m = pts.length; // G: columna de las etiquetas
     const X = i => L + (m <= 1 ? (W - L - R) / 2 : i * (W - L - R) / (m - 1));
-    const Y = v => T + alto / 6 + v * alto / 3;
-    const bandas = [0, 1, 2].map(z => `<rect class="zona z-${z}" x="${G}" y="${T + z * alto / 3}" width="${W - G}" height="${alto / 3}" rx="4"/>
-      <text class="zona-t" x="${G - 6}" y="${T + z * alto / 3 + alto / 6 + 3}" text-anchor="end">${ZONA_N[z]}</text>`).join("");
+    const Y = v => T + alto / 10 + v * alto / 5;
+    const bandas = [0, 1, 2, 3, 4].map(z => `<rect class="zona z-${z}" x="${G}" y="${(T + z * alto / 5).toFixed(1)}" width="${W - G}" height="${(alto / 5).toFixed(1)}" rx="4"/>
+      <text class="zona-t" x="${G - 6}" y="${(T + z * alto / 5 + alto / 10 + 3).toFixed(1)}" text-anchor="end">${ZONA_N[z]}</text>`).join("");
     const con = pts.map((p, i) => ({ ...p, i })).filter(p => p.v != null);
     const hueco = con.length > 1 ? `<path class="hueco" d="${con.map((p, j) => (j ? "L" : "M") + X(p.i).toFixed(1) + " " + Y(p.v).toFixed(1)).join("")}"/>` : "";
     let tramos = "", prev = null;
     for (const p of con) { if (prev && p.i === prev.i + 1 && !p.prov && !prev.prov) tramos += `M${X(prev.i).toFixed(1)} ${Y(prev.v).toFixed(1)}L${X(p.i).toFixed(1)} ${Y(p.v).toFixed(1)}`; prev = p; }
     const r = m > 40 ? 2.6 : m > 10 ? 3.4 : 4.6;
-    const puntos = con.map(p => `<circle class="p${Math.round(p.v)}${p.prov ? " prov" : ""}" cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${r}"><title>${esc((n === 365 ? "Semana del " + fCorta(p.fecha) : fechaLarga(p.k)) + ": " + (p.prov ? "sin apuntes (bien, provisional)" : ZONA_N[Math.round(p.v)].toLowerCase()))}</title></circle>`).join("");
+    const puntos = con.map(p => `<circle class="p${Math.round(p.v)}${p.prov ? " prov" : ""}" cx="${X(p.i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${r}"><title>${esc((n === 365 ? "Semana del " + fCorta(p.fecha) : fechaLarga(p.k)) + ": " + (p.prov ? "sin apuntes (muy bien, provisional)" : ZONA_N[Math.round(p.v)].toLowerCase()))}</title></circle>`).join("");
     const etiquetas = pts.map((p, i) => {
       let t = "";
       if (n === 7) t = DIAS[(p.fecha.getDay() + 6) % 7];
@@ -2657,7 +2670,7 @@
       else if (i === 0 || p.fecha.getMonth() !== pts[i - 1].fecha.getMonth()) t = p.fecha.toLocaleDateString("es-ES", { month: "short" }).replace(".", "");
       return t ? `<text class="eje" x="${X(i).toFixed(1)}" y="${H - 5}" text-anchor="${i === 0 && n !== 7 ? "start" : i === m - 1 && n !== 7 ? "end" : "middle"}">${esc(t)}</text>` : "";
     }).join("");
-    return `<svg class="linea" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cómo has estado: bien, regular o mal">${bandas}${hueco}<path class="tramo" d="${tramos}"/>${puntos}${etiquetas}</svg>`;
+    return `<svg class="linea" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cómo has estado, de muy bien a muy mal">${bandas}${hueco}<path class="tramo" d="${tramos}"/>${puntos}${etiquetas}</svg>`;
   }
   const cabSub = (titulo, atras) => `<div class="sub-cab"><button type="button" class="volver-sub" ${atras ? "data-atras" : `data-ir="#/informe"`} aria-label="Volver">‹</button><h1>${esc(titulo)}</h1></div>`;
   // Sección plegable de Stats: título y resumen; al abrir, gráfica y luego detalles
@@ -2705,7 +2718,7 @@
   // La respuesta en una frase: cómo ha ido el período, frente al anterior, y qué se repite antes de los síntomas
   function resumenPeriodo(p, per, v) {
     // Cuentan todos los días desde que usas el diario (los sin apuntes, como «bien provisional»)
-    const cuenta = l => { const z = l.map(zonaDia).filter(x => x != null); return [z.filter(x => x >= 1).length, z.length]; };
+    const cuenta = l => { const z = l.map(zonaDia).filter(x => x != null); return [z.filter(x => x >= 2).length, z.length]; };
     const [con, tot] = cuenta(p.lista);
     if (!tot) return "";
     const [conQ, totQ] = cuenta(ultimosDias(per.d, per.d).lista);
@@ -2740,14 +2753,14 @@
     if (!entradas().some(e => e.tipo !== "estres"))
       return seg + faseCardHtml() + claude + `<div class="empty" style="padding:28px 0">Cuando apuntes comidas y síntomas en Hoy, aquí verás cómo vas.</div>` + aprenderHtml();
     const p = ultimosDias(per.d);
-    const zs = [0, 1, 2].map(z => p.lista.filter(d => !d.prov && zonaDia(d) === z).length), nProv = p.lista.filter(d => d.prov).length;
+    const zs = [0, 1, 2, 3, 4].map(z => p.lista.filter(d => !d.prov && zonaDia(d) === z).length), nProv = p.lista.filter(d => d.prov).length;
     const v = listaVeredictos();
     const tarjetas = x ? "" : stGrid(seccionesDe(p, v)); // con informe de Claude, los apartados van dentro del informe
     return `${seg}${faseCardHtml()}${resumenPeriodo(p, per, v)}
       <section class="ajuste graf"><div class="estado-cab"><h3>Cómo has estado</h3>
         <span class="zonas-n">${zs.map((n, z) => `<span class="z${z}"><b>${n}</b>${ZONA_N[z].toLowerCase()}</span>`).join("")}</span></div>
-        ${zs[0] + zs[1] + zs[2] + nProv ? graficaEstado(p.lista, per.d) : `<p class="ayuda">Nada apuntado en este período.</p>`}
-        <p class="graf-sub" style="margin:8px 0 0">Bien: sin síntomas · Regular: solo leves · Mal: alguno moderado o fuerte.${per.d === 365 ? " Cada punto es una semana." : ""}${nProv ? ` Días sin apuntes: «bien» provisional (punto hueco), ${nProv}.` : ""}</p></section>
+        ${zs.reduce((a, b) => a + b, 0) + nProv ? graficaEstado(p.lista, per.d) : `<p class="ayuda">Nada apuntado en este período.</p>`}
+        <p class="graf-sub" style="margin:8px 0 0">Muy bien: sin síntomas · Bien: 1 o 2 leves · Regular: más leves o un moderado · Mal: varios moderados o un fuerte · Muy mal: varios fuertes.${per.d === 365 ? " Cada punto es una semana." : ""}${nProv ? ` Días sin apuntes: «muy bien» provisional (punto hueco), ${nProv}.` : ""}</p></section>
       ${claude}
       ${tarjetas}${aprenderHtml()}`;
   }
