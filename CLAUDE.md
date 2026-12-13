@@ -217,7 +217,7 @@ alimentos** (semáforo verde / amarillo / rojo).
   más comes» ya no está en el formulario: pasó a Stats.
 - Segunda pestaña **Stats** (antes «Informe»; rutas internas siguen siendo
   `#/informe…`). `#/informe`: Semana / Mes / Año (`state.statsPer` 7/30/365);
-  «Cómo has estado» = línea en CINCO franjas desde v67 (`zonaDia`, por episodios
+  «Cómo has estado» = línea en CINCO franjas desde v73 (`zonaDia`, por episodios
   de síntoma del día según su intensidad mayor: muy bien = ninguno, bien = 1-2
   leves, regular = 3+ leves o un moderado, mal = 2+ moderados o un fuerte, muy
   mal = 2+ fuertes o un fuerte con 2+ moderados; el color de los días de la
