@@ -100,4 +100,6 @@ window.EQUIVALENCIAS = {
   // Revisión semanal 2026-12-12: estofado con champiñón (champiñón fresco = alto en manitol)
   "estofado carne patatas zanahoria y champinon": ["Ternera", "Patatas", "Zanahorias", "Champiñón (fresco)", "Todos los aceites vegetales"],
   "menestra de ternera y verduras con zanahoria patata judia verde y guisantes": ["Ternera", "Zanahorias", "Patatas", "Judías verdes", "Guisantes"],
+  // Revisión semanal 2026-12-13: pasta sin gluten (maíz/arroz, baja en FODMAP), ternera y queso sin lactosa
+  "macarrones sin gluten con ternera y quesos sin lactosa": ["Pasta de maíz", "Ternera", "Productos sin lactosa (p. ej. leche, yogur, quark)"],
 };
