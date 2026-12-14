@@ -66,7 +66,21 @@
         "Sirve con la patata abierta y un hilo de aceite. Si quieres, añade un huevo duro."
       ],
       consejos: "Usa solo orégano o hierbas sueltas: las mezclas de especias y adobos pueden llevar ajo o cebolla en polvo."
-    }
+    },
+    {
+      id: "tortitas-maiz-nueces", tipo: "picoteo", nombre: "Tortitas de maíz con nueces",
+      raciones: 1, tiempo: "2 min",
+      ingredientes: [
+        { t: "Tortitas de maíz, 3", a: "Copos de maíz (sin malta de cebada) y tortitas de maíz", nota: "Mira que sean solo de maíz (sin trigo ni centeno)" },
+        { t: "Nueces, un puñado (30 g)", a: "Nueces", nota: "Un puñado al día (30 g)" }
+      ],
+      pasos: [
+        "Pon las tortitas en un plato.",
+        "Parte las nueces en trozos y acompáñalas o espárcelas por encima.",
+        "Tómalo a media mañana o como picoteo."
+      ],
+      consejos: "Mira la etiqueta de las tortitas: que solo lleven maíz, sin trigo ni inulina. Las nueces, mejor sin sal ni aderezos."
+    },
   ];
 
   for (const r of delDiario) r.origen = "diario";

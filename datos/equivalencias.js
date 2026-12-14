@@ -102,4 +102,7 @@ window.EQUIVALENCIAS = {
   "menestra de ternera y verduras con zanahoria patata judia verde y guisantes": ["Ternera", "Zanahorias", "Patatas", "Judías verdes", "Guisantes"],
   // Revisión semanal 2026-12-13: pasta sin gluten (maíz/arroz, baja en FODMAP), ternera y queso sin lactosa
   "macarrones sin gluten con ternera y quesos sin lactosa": ["Pasta de maíz", "Ternera", "Productos sin lactosa (p. ej. leche, yogur, quark)"],
+  // Revisión semanal 2026-12-14: zanahoria cocida (Monash: zanahoria baja); judías verdes con jamón (judías hasta 75 g; jamón curado, el habitual en España)
+  "zanahoria cocida": "Zanahorias",
+  "judias con jamon salteado": ["Judías verdes", "Jamón curado", "Todos los aceites vegetales"],
 };

@@ -188,7 +188,8 @@ window.SUSTITUCIONES = {
     "natillas": { f: ["Huevos"], p: ["Productos sin lactosa (p. ej. leche, yogur, quark)"] },
     "yogur-coco-frutos-rojos": { p: ["Yogur de coco"] },
     "fresas-chocolate": { f: ["Fresa", "Chocolate negro"] },
-    "pina-asada": { f: ["Piña (fresca)"] }
+    "pina-asada": { f: ["Piña (fresca)"] },
+    "tortitas-maiz-nueces": { f: ["Copos de maíz (sin malta de cebada) y tortitas de maíz"], p: ["Nueces"] }
   },
 
   // Nombre corto para mostrar un sustituto ("En su lugar: …"). Si no está aquí, se quita el paréntesis.
