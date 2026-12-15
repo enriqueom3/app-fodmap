@@ -1403,6 +1403,17 @@
   @keyframes bqEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion: reduce){body.bq-over .sticky,body.bq-over #vista{animation:none}}
   .bq-hint{margin:28px 4px;color:var(--muted);font-size:.95rem;text-align:center}
+
+  /* v98 Qué sí puede comer */
+  .qf-ir.si .li{color:var(--bajo)}
+  .qf-chip.ok{background:var(--bajo-bg);color:var(--bajo)}
+  .qc-n i.v{background:var(--bajo-bg);color:var(--bajo)} .qc-n i.p{background:var(--poco-bg);color:var(--poco)}
+  .qc-chips span.v{background:var(--bajo-bg);color:var(--bajo)}
+  .qc-chips span.p{background:var(--poco-bg);color:var(--poco)}
+  .sp-poco{flex-basis:100%;margin:8px 0 0;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .sp-ley{display:flex;gap:8px;margin:0 0 12px}
+  .sp-ley span{font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px}
+  .sp-ley .v{background:var(--bajo-bg);color:var(--bajo)} .sp-ley .p{background:var(--poco-bg);color:var(--poco)}
 </style>
 </head>
 <body>
@@ -1913,7 +1924,7 @@
     if (!familiar) return rt;
     if (location.hash.startsWith("#/evitar")) return { tab: "evitar" };
     if (location.hash.startsWith("#/comido")) return { tab: "como", comido: true };
-    const mb = location.hash.match(/^#\/b\/(fav|sus|nocome|todos)/);
+    const mb = location.hash.match(/^#\/b\/(fav|sus|nocome|todos|sipuede)/);
     if (mb) return { tab: "alimentos", bsub: mb[1] };
     if (rt.tab === "diario") return { tab: "como" };
     if (rt.tab === "informe" && !(rt.item && (rt.item.k === "a" || rt.item.k === "r"))) return { tab: "evitar" };
@@ -2337,17 +2348,37 @@
     const f = faseDat.f, F = FASES[f], r = retoActivo();
     const orden = ["sin", "eliminacion", "reintroduccion", "personalizacion"], pos = orden.indexOf(f);
     const dias = f !== "sin" && faseDat.desde ? diasEntre(faseDat.desde, hoy()) + 1 : 0;
-    const malG = GRUPOS.filter(g => estadoGrupo(g.id) === "mal");
+    const okG = GRUPOS.filter(g => estadoGrupo(g.id) === "ok");
     const gr = r && GRUPOS.find(g => g.id === r.g);
     const diaReto = r ? diasEntre(r.ini, hoy()) + 1 : 0;
     const chips = [gr && `<span class="qf-chip">Probando ${esc(gr.n.toLowerCase())}${diaReto > 0 && diaReto <= 3 ? ` · ${diaReto}/3` : ""}</span>`,
-      ...malG.map(g => `<span class="qf-chip mal">${esc(g.n)}</span>`)].filter(Boolean).join("");
+      ...okG.map(g => `<span class="qf-chip ok">✓ ${esc(g.n)}</span>`)].filter(Boolean).join("");
     return `<section class="qf-fase">
       <div class="qf-cab"><span class="qf-emo">${FASE_ICO[f] || LI.hoja}</span><div><b>${esc(F.n)}</b>${dias ? `<small>Día ${dias}</small>` : ""}</div></div>
       <div class="qf-pasos" aria-hidden="true">${orden.map((o, k) => `<i class="${k < pos ? "hecho" : k === pos ? "ahora" : ""}"></i>`).join("")}</div>
       <p class="qf-frase">${esc(fraseFaseFam(f))}</p>
       ${chips ? `<div class="qf-chips">${chips}</div>` : ""}
-      <button type="button" class="qf-ir" data-ir="#/b/nocome">${LI.sin}Qué no puede comer<span class="chev"></span></button></section>`;
+      <button type="button" class="qf-ir si" data-ir="#/b/sipuede"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>Qué sí puede comer<span class="chev"></span></button></section>`;
+  }
+  // Lo que SÍ puede comer: bajo en FODMAP (verde) y, aparte, en poca cantidad (ocre); sin lo que le sienta mal, no le gusta
+  // ni (si es intolerante) lo que lleva lactosa. Por categorías, plegado.
+  function siPuedeHtml() {
+    const fuera = new Set([...sientaMal, ...noMeGusta, ...(lactosa ? D.lactosa.con : [])]);
+    const okG = GRUPOS.filter(g => estadoGrupo(g.id) === "ok");
+    const cats = D.categorias.map(c => {
+      const de = items.filter(it => it.cat === c && !fuera.has(it.nombre));
+      const verde = de.filter(it => it.niveles.includes("bajo")).map(it => it.nombre).sort((a, b) => a.localeCompare(b, "es"));
+      const poco = de.filter(it => !it.niveles.includes("bajo") && it.niveles.includes("poco")).map(it => it.nombre).sort((a, b) => a.localeCompare(b, "es"));
+      if (!verde.length && !poco.length) return "";
+      const id = "sp-" + c.id;
+      return `<details class="qc-cat" data-grupo="${id}"${gruposAbiertos.has(id) ? " open" : ""}><summary><img src="${img(c)}" alt=""><span class="g-nombre">${esc(c.nombre)}</span>
+          <span class="qc-n">${verde.length ? `<i class="v">${verde.length}</i>` : ""}${poco.length ? `<i class="p">${poco.length}</i>` : ""}</span><span class="chev"></span></summary>
+        <div class="qc-chips">${verde.map(n => `<span class="v">${esc(corto(n))}</span>`).join("")}${poco.length ? `<p class="sp-poco">Solo un poco</p>${poco.map(n => `<span class="p">${esc(corto(n))}</span>`).join("")}` : ""}</div></details>`;
+    }).join("");
+    return `<div class="qc-plano">
+      <p class="sp-ley"><span class="v">Sin problema</span><span class="p">Solo un poco</span></p>
+      ${okG.length ? `<p class="qc-fase">Ya tolera: <b>${esc(okG.map(g => g.n.toLowerCase()).join(", "))}</b>.</p>` : ""}
+      ${cats}</div>`;
   }
   function noComeHtml(plano) {
     const f = faseDat.f, malG = GRUPOS.filter(g => estadoGrupo(g.id) === "mal"), okG = GRUPOS.filter(g => estadoGrupo(g.id) === "ok");
@@ -3219,6 +3250,7 @@
     if (sub === "fav") return subCab("Comidas favoritas", "#/alimentos") + famFavHtml();
     if (sub === "sus") return subCab("Lo que más suele comer", "#/alimentos") + famSusHtml();
     if (sub === "nocome") return subCab("No puede comer", "#/alimentos") + noComeHtml(true);
+    if (sub === "sipuede") return subCab("Qué sí puede comer", "#/evitar") + siPuedeHtml();
     return subCab("Todos los alimentos", "#/alimentos") + vistaCategorias();
   }
 
@@ -4982,7 +5014,7 @@
   // ---------- Pintado general ----------
   const enDiarioTab = rt => rt.tab === "diario";
   // Pestaña de la barra que se ilumina: Alimentos y Recetas son «Comer»; las guías, «Entender»
-  const tabActiva = rt => rt.guia || rt.guias ? "informe" : rt.item && (rt.item.k === "a" || rt.item.k === "r") ? "comer" : rt.tab === "alimentos" || rt.tab === "recetas" ? "comer" : rt.tab;
+  const tabActiva = rt => rt.bsub === "sipuede" ? "evitar" : rt.guia || rt.guias ? "informe" : rt.item && (rt.item.k === "a" || rt.item.k === "r") ? "comer" : rt.tab === "alimentos" || rt.tab === "recetas" ? "comer" : rt.tab;
   // Barra de abajo: píldora que se desliza hasta la sección activa; el contenido entra con un fundido suave
   const barraTabs = document.querySelector(".tabbar");
   const pildora = document.createElement("span"); pildora.className = "tab-pill"; pildora.setAttribute("aria-hidden", "true"); barraTabs.prepend(pildora);

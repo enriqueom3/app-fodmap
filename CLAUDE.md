@@ -187,6 +187,10 @@ alimentos** (semáforo verde / amarillo / rojo).
   - **v97**: el botón de buscar es una píldora alargada «🔍 Buscar» (`.cb-pill`). Al tocarla, el buscador ocupa toda la
     pantalla (`body.bq-over`: sin cabecera, sin barra de pestañas ni pie; buscador arriba con «Cancelar» `#bq-cerrar`).
     Al cambiar de ruta se cierra solo.
+  - **v98 (Enrique: «quita lo de que no puedo comer, cámbialo por que sí que puedo comer»)**: en Qué comer, la tarjeta de fase
+    ya no muestra lo que le sienta mal; muestra en verde los grupos que ya tolera y el botón «Qué sí puede comer» →
+    `#/b/sipuede` (`siPuedeHtml`): por categorías plegadas, verde «sin problema» (nivel bajo) y ocre «solo un poco» (solo
+    poca cantidad), sin lo que le sienta mal, no le gusta ni (si es intolerante) lleva lactosa. «No puede comer» sigue en Buscar.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 
