@@ -176,6 +176,10 @@ alimentos** (semáforo verde / amarillo / rojo).
   - **v93 Inicio**: tarjeta «Hoy» (etiqueta, cara de línea con su color, «Muy bien» y «N comidas · ninguna le sentó mal») con
     los últimos 7 días como puntos de color (`.ini-d`, solo se ven, no se tocan). Debajo, dos filas de lado a lado (`.ini-fila`):
     «¿Qué ha comido ya?» (blanca) y «¿Qué puede comer?» (negra), con flecha. Ya no hay botones cuadrados.
+  - **v94 Qué comer**: cada propuesta del plan = texto a la izquierda y columna compacta a la derecha (`.pl-col`: Otra,
+    Elegir, Guardar); la lista de Elegir ocupa todo el ancho debajo. Lo ya comido lleva etiqueta junto al momento
+    (`.pl-hecho`: «✓ Ya comido · le sentó bien», «… le sentó mal» o «ya venía mal»). Fase: icono, nombre, «Día N», barra de
+    4 pasos (sin dieta → personalización), una frase y chips (reto en marcha, grupos que le sientan mal).
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

@@ -1341,6 +1341,35 @@
   .ini-fila .chev{flex:none;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:.5}
   .ini-fila:active{transform:scale(.98)}
   @media (prefers-color-scheme: dark){.ini-fila.osc{background:var(--ink);color:var(--bg)}.ini-fila.osc .ini-ico{background:rgba(0,0,0,.08)}.ini-cara.z-reg{color:#e2b75a}}
+
+  /* v94 Plan compacto, ya comido claro y fase visual */
+  .pl-prop{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+  .pl-izq{min-width:0}
+  .pl-prop .pl-nom{padding:0}
+  .pl-col{display:flex;flex-direction:column;gap:4px}
+  .pl-c{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 8px;border:0;border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;min-width:92px}
+  .pl-c svg{width:16px;height:16px;flex:none}
+  .pl-c.on{background:var(--ink);color:var(--card)}
+  .pl-c.cor.on{background:var(--alto-bg);color:var(--alto)}
+  .pl-ancho{grid-column:1/-1}
+  .pl-prop .pl-acc{display:none}
+  .pl-m{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pl-hecho{font-size:.7rem;font-weight:700;letter-spacing:0;text-transform:none;padding:2px 8px;border-radius:999px;background:var(--bajo-bg);color:var(--bajo)}
+  .pl-hecho.mal{background:var(--alto-bg);color:var(--alto)}
+  .pl-slot.hecha .cm-est{display:none}
+  .qf-fase .qf-tit{display:none}
+  .qf-cab small{display:block;font-size:.8rem;color:var(--muted);margin-top:1px}
+  .qf-pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:14px 0 10px}
+  .qf-pasos i{height:5px;border-radius:3px;background:var(--line)}
+  .qf-pasos i.hecho{background:color-mix(in srgb,var(--bajo) 45%,var(--line))}
+  .qf-pasos i.ahora{background:var(--bajo)}
+  .qf-frase{margin:0;font-size:.9rem;color:var(--ink);text-wrap:pretty}
+  .qf-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .qf-chip{font-size:.76rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--poco-bg);color:var(--poco)}
+  .qf-chip.mal{background:var(--alto-bg);color:var(--alto)}
+  .qf-ir{gap:10px}
+  .qf-ir .li{width:20px;height:20px;color:var(--alto)}
+  @media (prefers-color-scheme: dark){.pl-c{background:#1a1916}}
 </style>
 </head>
 <body>
@@ -2271,16 +2300,19 @@
   // Qué comer: arriba, en qué momento está (fase, reto en marcha, grupos que le sientan mal)
   function faseFamHtml() {
     const f = faseDat.f, F = FASES[f], r = retoActivo();
-    const dias = faseDat.desde ? diasEntre(faseDat.desde, hoy()) + 1 : 0;
+    const orden = ["sin", "eliminacion", "reintroduccion", "personalizacion"], pos = orden.indexOf(f);
+    const dias = f !== "sin" && faseDat.desde ? diasEntre(faseDat.desde, hoy()) + 1 : 0;
     const malG = GRUPOS.filter(g => estadoGrupo(g.id) === "mal");
     const gr = r && GRUPOS.find(g => g.id === r.g);
     const diaReto = r ? diasEntre(r.ini, hoy()) + 1 : 0;
-    const extra = [gr && `Probando ${gr.n.toLowerCase()}${diaReto > 0 && diaReto <= 3 ? ` · día ${diaReto} de 3` : ""}`,
-      malG.length && `Le sienta mal: ${malG.map(g => g.n.toLowerCase()).join(", ")}`].filter(Boolean);
-    return `<section class="qf-fase"><p class="qf-tit">En qué momento está</p>
-      <div class="qf-cab"><span class="qf-emo">${FASE_ICO[f] || LI.hoja}</span><div><b>${esc(F.n)}</b><small>${esc(fraseFaseFam(f))}</small></div></div>
-      ${extra.map(x => `<p class="qf-x">${esc(x)}</p>`).join("")}
-      <button type="button" class="qf-ir" data-ir="#/b/nocome">Qué no puede comer<span class="chev"></span></button></section>`;
+    const chips = [gr && `<span class="qf-chip">Probando ${esc(gr.n.toLowerCase())}${diaReto > 0 && diaReto <= 3 ? ` · ${diaReto}/3` : ""}</span>`,
+      ...malG.map(g => `<span class="qf-chip mal">${esc(g.n)}</span>`)].filter(Boolean).join("");
+    return `<section class="qf-fase">
+      <div class="qf-cab"><span class="qf-emo">${FASE_ICO[f] || LI.hoja}</span><div><b>${esc(F.n)}</b>${dias ? `<small>Día ${dias}</small>` : ""}</div></div>
+      <div class="qf-pasos" aria-hidden="true">${orden.map((o, k) => `<i class="${k < pos ? "hecho" : k === pos ? "ahora" : ""}"></i>`).join("")}</div>
+      <p class="qf-frase">${esc(fraseFaseFam(f))}</p>
+      ${chips ? `<div class="qf-chips">${chips}</div>` : ""}
+      <button type="button" class="qf-ir" data-ir="#/b/nocome">${LI.sin}Qué no puede comer<span class="chev"></span></button></section>`;
   }
   function noComeHtml(plano) {
     const f = faseDat.f, malG = GRUPOS.filter(g => estadoGrupo(g.id) === "mal"), okG = GRUPOS.filter(g => estadoGrupo(g.id) === "ok");
@@ -2433,18 +2465,22 @@
     const slot = (d, m) => {
       const id = d + "|" + m;
       const hecha = d === hoyK && comidasHoy.find(e => e.momento === m);
-      if (hecha) return `<div class="pl-slot hecha"><p class="pl-m">${momPorId[m].n}</p>${filaComo(hecha)}</div>`;
+      if (hecha) {
+        const hs = historial(), mal = hs.conSint.has(hecha.id), ya = hs.yaMal.has(hecha.id);
+        const et = mal ? `<span class="pl-hecho mal">Ya comido · le sentó mal</span>` : ya ? `<span class="pl-hecho">Ya comido · ya venía mal</span>` : `<span class="pl-hecho">✓ Ya comido · le sentó bien</span>`;
+        return `<div class="pl-slot hecha"><p class="pl-m">${momPorId[m].n}${et}</p>${filaComo(hecha)}</div>`;
+      }
       const p = plan[id];
       if (!p) return `<div class="pl-slot"><p class="pl-m">${momPorId[m].n}</p><p class="pl-vacio">Sin ideas por ahora</p></div>`;
       const r = p.k.startsWith("r:") && recPorId[p.k.slice(2)], fav = esFav(p.k), el = state.plElegir === id;
       const nombre = `${icoFav(p.k, m)}<span class="cm-txt"><b>${esc(p.n)}</b>${etiquetaComido(p.k, p.n)}</span>`;
-      return `<div class="pl-slot"><p class="pl-m">${momPorId[m].n}</p>
-        ${r ? `<button type="button" class="pl-nom" data-ir="#/r/${r.id}">${nombre}</button>` : `<div class="pl-nom">${nombre}</div>`}
-        <div class="pl-acc">
-          <button type="button" class="pl-i" data-plotra="${id}">${ICO_OTRA}Otra</button>
-          <button type="button" class="pl-i${el ? " on" : ""}" data-plelegir="${id}" aria-expanded="${el}">${ICO_ELEGIR}Elegir</button>
-          <button type="button" class="pl-i cor${fav ? " on" : ""}" data-fav="${esc(p.k)}" aria-pressed="${fav}" aria-label="${fav ? "Quitar de favoritas" : "Guardar en favoritas"}">${icoCor(fav)}</button>
-        </div>${el ? eleccionHtml(id, m) : ""}</div>`;
+      return `<div class="pl-slot pl-prop"><div class="pl-izq"><p class="pl-m">${momPorId[m].n}</p>
+        ${r ? `<button type="button" class="pl-nom" data-ir="#/r/${r.id}">${nombre}</button>` : `<div class="pl-nom">${nombre}</div>`}</div>
+        <div class="pl-col">
+          <button type="button" class="pl-c" data-plotra="${id}">${ICO_OTRA}Otra</button>
+          <button type="button" class="pl-c${el ? " on" : ""}" data-plelegir="${id}" aria-expanded="${el}">${ICO_ELEGIR}Elegir</button>
+          <button type="button" class="pl-c cor${fav ? " on" : ""}" data-fav="${esc(p.k)}" aria-pressed="${fav}">${icoCor(fav)}${fav ? "Guardada" : "Guardar"}</button>
+        </div>${el ? `<div class="pl-ancho">${eleccionHtml(id, m)}</div>` : ""}</div>`;
     };
     const ab = state.plDias || (state.plDias = new Set([hoyK]));
     return `<h2 class="sec">Plan de la semana</h2>
