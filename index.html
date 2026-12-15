@@ -141,6 +141,10 @@
   .gusto:active{background:var(--line)}
   .gusto.mostrar{color:var(--bajo)}
   .gustos{display:flex;flex:none;gap:2px}
+  .seg-modo{margin-bottom:8px}.seg-modo button{flex:1;min-height:44px}
+  .ev-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .ev-chips span{background:var(--alto-bg,#f6e3dc);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:.88rem}
+  .ev-chips.suave span{background:var(--line)}
   .gustos .gusto+.gusto{margin-left:0}
   .aviso{display:flex;align-items:center;gap:10px;background:var(--card);border:1px dashed var(--line);
     border-radius:12px;padding:10px 14px;margin:14px 0 4px;color:var(--muted);font-size:.88rem}
@@ -1093,6 +1097,10 @@
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M12 16V7M17 16v-6"/></svg></span>
     <span class="tab-n">Entender</span>
   </button>
+  <button class="tab" data-tab="evitar" aria-label="Qué evitar" hidden>
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span>
+    <span class="tab-n">Evitar</span>
+  </button>
   <button class="tab" data-tab="ajustes" aria-label="Ajustes">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></span>
     <span class="tab-n">Ajustes</span>
@@ -1482,7 +1490,26 @@
   //                                       #/d/e/<id>           editar un apunte
   // #/alimentos   categorías              #/c/<id>   una categoría
   // #/recetas     lista de recetas        #/r/<id>   una receta
+  // Modo de este dispositivo: la persona que hace la dieta o un familiar / conviviente (solo Comer, Qué evitar y Ajustes)
+  const K_MODO = "fodmap.modo";
+  let familiar = ls.get(K_MODO) === "familiar";
+  function aplicarModo() {
+    document.body.classList.toggle("familiar", familiar);
+    document.querySelectorAll(".tabbar .tab").forEach(t => {
+      t.hidden = familiar ? (t.dataset.tab === "diario" || t.dataset.tab === "informe") : t.dataset.tab === "evitar";
+    });
+  }
   function ruta() {
+    const rt = rutaBase();
+    if (!familiar) return rt;
+    if (location.hash.startsWith("#/evitar")) return { tab: "evitar" };
+    if (rt.tab === "diario") return { tab: "alimentos" };
+    if (rt.tab === "informe" && !(rt.item && (rt.item.k === "a" || rt.item.k === "r"))) return { tab: "evitar" };
+    if (rt.editor) return { tab: "recetas" };
+    return rt;
+  }
+  aplicarModo();
+  function rutaBase() {
     const h = location.hash;
     let m;
     if ((m = h.match(/^#\/c\/([\w-]+)/)) && catPorId[m[1]]) return { tab: "alimentos", cat: catPorId[m[1]] };
@@ -1812,7 +1839,7 @@
         ${meta ? `<div class="meta">${meta}</div>` : ""}
         ${nota ? `<div class="note">${esc(nota)}</div>` : ""}${D.aeg && D.aeg[it.nombre] ? `<div class="note n-aeg"><b>Guía AEG</b> ${esc(D.aeg[it.nombre])}</div>` : ""}${doble}${hist}
       </div>
-      ${oculto(it.nombre)
+      ${familiar ? "" : oculto(it.nombre)
         ? `<button class="gusto mostrar" data-mostrar="${esc(it.nombre)}" aria-label="Volver a mostrar ${esc(it.nombre)}">${ICO_MOSTRAR}</button>`
         : `<span class="gustos"><button class="gusto" data-sientamal="${esc(it.nombre)}" aria-label="Me sienta mal: evitar ${esc(it.nombre)}" title="Me sienta mal">${ICO_MAL}</button><button class="gusto" data-ocultar="${esc(it.nombre)}" aria-label="No me gusta: ocultar ${esc(it.nombre)}" title="No me gusta">${ICO_OCULTAR}</button></span>`}
     </li>`;
@@ -1880,12 +1907,45 @@
     }).join("") + aviso;
   }
 
+  // Modo familiar: lo que no hay que comprar ni cocinar para la persona que hace la dieta
+  function vistaEvitar() {
+    const chips = (ns, suave, crudo) => `<div class="ev-chips${suave ? " suave" : ""}">${[...ns].sort((a, b) => a.localeCompare(b, "es")).map(n => `<span>${esc(crudo ? n : corto(n))}</span>`).join("")}</div>`;
+    const f = faseDat.f, malG = GRUPOS.filter(g => estadoGrupo(g.id) === "mal"), okG = GRUPOS.filter(g => estadoGrupo(g.id) === "ok");
+    const altos = items.filter(it => it.niveles.includes("alto") && !oculto(it.nombre));
+    const sec = (t, n, d, cuerpo) => `<h2 class="sec">${t}${n ? `<small>${n}</small>` : ""}</h2>${d ? `<p class="sec-desc">${d}</p>` : ""}${cuerpo}`;
+    return `
+      <div class="ajuste"><b>${FASES[f].e} Fase: ${esc(FASES[f].n)}</b>
+        <span class="sub">${f === "eliminacion" ? "Ahora mismo no puede tomar nada de lo rojo, ni siquiera en poca cantidad."
+          : f === "reintroduccion" ? "Está probando grupos de alimentos poco a poco. Mientras, mejor sin lo rojo salvo lo que toque probar."
+          : f === "personalizacion" ? "Ya sabe qué le sienta mal: evita eso y come variado con todo lo demás."
+          : "Aún no ha empezado la dieta. Lo de abajo es lo que más suele sentar mal."}</span>
+        <button class="btn" data-ir="#/recetas" style="width:100%;margin-top:10px">Ver recetas ya adaptadas</button></div>
+      ${sientaMal.size ? sec("Le sienta mal", sientaMal.size, "Que no lleve nada de esto, ni en salsas ni en especias.", chips(sientaMal)) : ""}
+      ${malG.length ? sec("Grupos que le sientan mal", malG.length, "Lo ha comprobado en la reintroducción.", chips(malG.map(g => `${g.n} (${g.ej})`), false, true)) : ""}
+      ${lactosa ? sec("Lactosa", "", "Es intolerante: compra la versión sin lactosa. Lleva lactosa:", chips(D.lactosa.con)) : ""}
+      ${noMeGusta.size ? sec("No le gusta", noMeGusta.size, "", chips(noMeGusta, true)) : ""}
+      ${f === "personalizacion" && okG.length ? `<div class="aviso"><span>Ya tolera: ${esc(okG.map(g => g.n.toLowerCase()).join(", "))}.</span></div>` : ""}
+      ${sec("Altos en FODMAP", altos.length, f === "personalizacion" ? "Con moderación: solo los de los grupos que le sientan mal hay que evitarlos del todo." : "Los que más suelen sentar mal. Toca una categoría para verlos.", grupos(altos, "ev-"))}
+      ${sec("Al comprar, mira la etiqueta", "", "", `<div class="ajuste"><span class="sub" style="font-size:.92rem">Evita productos que lleven <b>ajo</b> o <b>cebolla</b> (también en polvo), <b>inulina</b> o achicoria, <b>miel</b>, sirope de agave o fructosa, y <b>polioles</b> (sorbitol, manitol, xilitol, maltitol). Suelen esconderse en caldos de brik, tomate frito, embutidos, salsas, panes y galletas «sin azúcar».</span></div>`)}`;
+  }
+
   function vistaAjustes() {
     const aItems = set => [...set].sort((a, b) => a.localeCompare(b, "es"))
       .map(n => items.find(it => it.nombre === n)).filter(Boolean);
     const lista = aItems(noMeGusta), listaMal = aItems([...sientaMal].filter(n => !noMeGusta.has(n)));
     const nombres = nivel => D.lactosa[nivel].map(n => esc(corto(n))).join(", ");
-    return `
+    const modoHtml = `
+      <h2 class="sec">Quién usa este móvil</h2>
+      <div class="ajuste">
+        <div class="seg seg-modo" role="group" aria-label="Quién usa este móvil">
+          <button data-modo="persona" aria-pressed="${!familiar}">Hago la dieta</button>
+          <button data-modo="familiar" aria-pressed="${familiar}">Familiar o conviviente</button>
+        </div>
+        <span class="sub">${familiar
+          ? "Ves solo lo necesario para comprar y cocinar: Comer y Qué evitar, con sus recetas ya adaptadas. No cambia nada de sus datos."
+          : "Si quien usa este móvil es un familiar o alguien con quien vives, elige «Familiar»: verá qué comprar y qué cocinar, sin el diario ni los análisis."}</span>
+      </div>`;
+    const arriba = `
       <h2 class="sec">Intolerancias</h2>
       <div class="ajuste">
         <label class="ajuste-fila">
@@ -1913,6 +1973,8 @@
 
       ${revisionHtml()}
 
+`;
+    const nubeHtml = `
       <h2 class="sec">Guardar en GitHub</h2>
       <div class="ajuste">
         ${nube.clave ? `
@@ -1932,8 +1994,9 @@
             <button class="btn" type="submit" ${nube.trabajando ? "disabled" : ""}>${nube.trabajando ? "…" : "Conectar"}</button>
           </form>
           ${nube.error ? `<div class="nube-error">${esc(nube.error)}</div>` : ""}`}
-      </div>
-
+      </div>`;
+    if (familiar) return modoHtml + nubeHtml;
+    return modoHtml + arriba + `
       ${listaMal.length ? `<h2 class="sec">No te sienta bien<small>${listaMal.length}</small></h2>
         <p class="sec-desc">Lo que marcaste con el triángulo en Alimentos o desde tu historial del diario. Se oculta y las recetas se rehacen sin ello, igual que lo que no te gusta. Toca el ojo para recuperarlo.</p>
         ${grupos(listaMal, "mal-")}` : ""}
@@ -1994,7 +2057,7 @@
     const res = candidatas.filter(r => !recetaOculta(r));
     const nOc = candidatas.length - res.length;
     const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque su base no te gusta${sientaMal.size ? ", no te sienta bien" : ""}${lactosa ? " o lleva lactosa" : ""}.`);
-    const nueva = palabras.length ? "" : `<button class="btn sec" data-ir="#/re/nueva" style="width:100%;margin:8px 0 2px">＋ Nueva receta</button>`;
+    const nueva = palabras.length || familiar ? "" : `<button class="btn sec" data-ir="#/re/nueva" style="width:100%;margin:8px 0 2px">＋ Nueva receta</button>`;
     if (!res.length) return nueva + `<div class="empty">Ninguna receta con eso. Prueba con otra palabra.</div>` + aviso;
     // Fondo semáforo: el peor nivel FODMAP de sus ingredientes
     const nivelRec = r => ["alto", "poco", "bajo"].find(l => r.ingredientes.some(i => nivelIng(i) === l)) || "bajo";
@@ -2072,8 +2135,8 @@
     return `
       ${estadoReceta(r)}
       <div class="hist-fila">${etiquetaHist(h, true, "r:" + r.id)}<button class="link" data-ir="${irItem("r", r.id)}">Ver informe ›</button></div>
-      <div class="form-botones" style="margin-top:12px"><button class="btn" data-ir="#/d/comida/${r.id}">＋ La he comido</button>
-        <button class="btn sec" data-ir="#/re/${r.id}">✎ Editar</button></div>
+      ${familiar ? "" : `<div class="form-botones" style="margin-top:12px"><button class="btn" data-ir="#/d/comida/${r.id}">＋ La he comido</button>
+        <button class="btn sec" data-ir="#/re/${r.id}">✎ Editar</button></div>`}
       ${ad.oculta ? `<div class="callout"><b>${titOculta}</b>Su base es ${esc(ad.motivo.toLowerCase())}, ${porqueOculta}.</div>` : ""}
       ${ad.cambios.length && !ad.oculta ? `<div class="callout tip"><b>Adaptada para ti</b>${resumen.replace(/^./, m => m.toUpperCase())}.
         ${ad.cambios.some(c => c.por) ? "En los pasos, usa lo nuevo donde se nombre lo antiguo." : "Sáltate en los pasos lo que ya no lleva."}</div>` : ""}
@@ -4062,7 +4125,7 @@
   // Barra de abajo: píldora que se desliza hasta la sección activa; el contenido entra con un fundido suave
   const barraTabs = document.querySelector(".tabbar");
   const pildora = document.createElement("span"); pildora.className = "tab-pill"; pildora.setAttribute("aria-hidden", "true"); barraTabs.prepend(pildora);
-  const ORDEN_TABS = ["diario", "comer", "informe", "ajustes"];
+  const ORDEN_TABS = ["diario", "comer", "informe", "evitar", "ajustes"];
   let ultHash = null, ultTab = null, pildoraHasta = 0;
   function moverPildora() {
     const a = barraTabs.querySelector(".tab[aria-current=\"page\"]");
@@ -4109,11 +4172,11 @@
     $("cabecera-det").hidden = !det;
     const ajustes = rt.tab === "ajustes", enDiario = rt.tab === "diario";
     $("volver").hidden = !det && !rt.form && !rt.editor;
-    $("q").hidden = !!rt.rec || ajustes || enDiario || rt.tab === "informe" || !!rt.editor;
+    $("q").hidden = !!rt.rec || ajustes || enDiario || rt.tab === "informe" || rt.tab === "evitar" || !!rt.editor;
     $("sticky-title").hidden = !rt.rec && !rt.form && !rt.editor;
     if (rt.editor) $("cabecera-det").hidden = true;
     $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
-    document.querySelector(".sticky").hidden = ajustes || rt.tab === "informe" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas || !!rt.guia || !!rt.guias;
+    document.querySelector(".sticky").hidden = ajustes || rt.tab === "informe" || rt.tab === "evitar" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas || !!rt.guia || !!rt.guias;
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
     if (!rt.form && escuchando) escuchando.stop();
     if (!enDiario || rt.form) { state.estresAbierto = false; state.estresNota = null; }
@@ -4139,6 +4202,11 @@
       $("pie").innerHTML = `<p>Coincidir no demuestra que algo sea la causa: los FODMAP se suman entre comidas y el estrés o el sueño también influyen.
         Hacen falta al menos ${MIN_VECES} veces para sacar conclusiones. Es una pista para hablar con tu dietista.</p>`;
       $("vista").innerHTML = rt.med ? vistaMed(rt.med) : rt.item ? vistaItem(rt.item.k, rt.item.v) : rt.sint ? vistaSintoma(rt.sint) : rt.sub === "claude" ? vistaClaude(rt.modo) : rt.sub === "sienta" ? vistaSienta() : rt.sub === "fase" ? vistaFase() : vistaStats();
+    } else if (rt.tab === "evitar") {
+      $("titulo").textContent = "Evitar";
+      $("subtitulo").textContent = "";
+      $("pie").innerHTML = `<p>Lista orientativa: la ración manda. No sustituye el consejo de un médico o dietista.</p>`;
+      $("vista").innerHTML = vistaEvitar();
     } else if (ajustes) {
       $("titulo").textContent = "Ajustes";
       $("subtitulo").textContent = nube.clave ? "Se guardan en este dispositivo y en tu GitHub privado." : "Se guardan solo en este dispositivo.";
@@ -4509,6 +4577,13 @@
     clearTimeout(temporizador);
     temporizador = setTimeout(() => { $("toast").hidden = true; }, 4500);
   }
+  $("vista").addEventListener("click", e => {
+    const b = e.target.closest("[data-modo]"); if (!b) return;
+    const nuevo = b.dataset.modo === "familiar";
+    if (nuevo === familiar) return;
+    familiar = nuevo; ls.set(K_MODO, familiar ? "familiar" : null); aplicarModo(); render();
+    avisar(familiar ? "Modo familiar: Comer y Qué evitar" : "Modo de la persona que hace la dieta", null);
+  });
   $("toast-deshacer").addEventListener("click", () => { if (ultimo) ultimo(); $("toast").hidden = true; });
   $("vista").addEventListener("click", e => {
     const o = e.target.closest("[data-ocultar]"), m = e.target.closest("[data-mostrar]");
@@ -4532,7 +4607,7 @@
   });
   document.querySelector(".tabbar").addEventListener("click", e => {
     const t = e.target.closest(".tab"); if (!t) return;
-    const destino = { comer: state.comerSub === "recetas" ? "#/recetas" : "#/alimentos", ajustes: "#/ajustes", informe: "#/informe" }[t.dataset.tab] || "#/";
+    const destino = { comer: state.comerSub === "recetas" ? "#/recetas" : "#/alimentos", ajustes: "#/ajustes", informe: "#/informe", evitar: "#/evitar" }[t.dataset.tab] || "#/";
     if (location.hash === destino || (destino === "#/" && !location.hash)) window.scrollTo({ top: 0, behavior: "smooth" });
     else location.hash = destino;
   });

@@ -85,6 +85,18 @@ alimentos** (semáforo verde / amarillo / rojo).
   Para que funcione con especias concretas, las recetas con comino usan `a: "Comino"` (no «Todas las especias»).
 - **Filtro «Tuyas» en Recetas (v76)**: chip y tarjeta «Tus recetas» (`state.tipo = "_tuyas"`): las `tuya` y `version`.
 
+## Modo familiar / conviviente (v77, 2026-12-15)
+
+- Ajustes › «Quién usa este móvil»: «Hago la dieta» o «Familiar o conviviente» (`localStorage fodmap.modo` =
+  "familiar", por dispositivo, no se sincroniza). Misma contraseña (lo decidió Enrique): ocultar pestañas NO
+  protege el diario; con la contraseña se puede leer todo.
+- En modo familiar: pestañas Comer, Evitar (`#/evitar`, `vistaEvitar`) y Ajustes (solo el selector y la
+  conexión). `ruta()` envuelve a `rutaBase()` y redirige Diario → Comer y Entender → Evitar (salvo el informe
+  de un alimento o receta). Sin ojo/triángulo, sin «La he comido», «Editar» ni «Nueva receta»: el familiar
+  no cambia los datos de la persona.
+- Evitar: fase, «Le sienta mal», grupos con reto «mal», lactosa, no le gusta, altos por categoría y qué mirar
+  en la etiqueta. Pendiente si hace falta: lista de la compra.
+
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 
 - Tercera pestaña **Ajustes**: interruptor «Soy intolerante a la lactosa»
