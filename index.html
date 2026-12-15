@@ -1248,6 +1248,53 @@
   .bq small{color:var(--muted);font-size:.8rem}
   .qc-plano{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:6px 12px 10px}
   .tit-volver{display:inline-flex;vertical-align:middle;margin-right:10px;width:40px;height:40px}
+
+  /* v91 Menos es más: jerarquía por peso y color, 3 tamaños (1.06 / .95 / .8 rem), espacios 4·8·12·16, alineado a la izquierda */
+  h1,h2,.cm-txt b,.bq b,.cs-cuad b,.qf-cab b,.cs-hero b,.tile-name{text-wrap:balance}
+  .sec-desc,.cm-det,.qc-fase,.qc-etq,.cs-hero span{text-wrap:pretty}
+  .pl-slot{background:none;border-radius:0;padding:12px 0;margin:0;border-top:1px solid var(--line)}
+  details.pl-dia[open]>summary+.pl-slot{border-top:0;padding-top:0}
+  .pl-slot.fijo{box-shadow:none}
+  .pl-m{margin:0 0 6px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .pl-vacio{margin:0;color:var(--muted)}
+  .pl-nom{display:flex;align-items:center;gap:12px;padding:0;min-height:44px}
+  .pl-nom .cm-txt b{font-size:1.02rem;font-weight:650;line-height:1.25}
+  .pl-est{display:block;margin-top:3px;font-size:.8rem;font-weight:600}
+  .pl-est.ya{color:var(--bajo)}
+  .pl-est.nueva{color:var(--muted);font-weight:500}
+  .pl-acc{display:flex;gap:4px;justify-content:flex-start;margin:8px 0 0 52px}
+  .pl-i{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:0;border-radius:999px;background:var(--bg);
+    color:var(--ink);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+  .pl-i svg{width:17px;height:17px;flex:none}
+  .pl-i.on{background:var(--ink);color:var(--bg)}
+  .pl-i.cor{margin-left:auto;width:40px;padding:0;justify-content:center;background:none;color:var(--muted)}
+  .pl-i.cor.on{background:none;color:var(--alto)}
+  .pl-i:active{transform:scale(.95)}
+  .pl-slot.hecha .cm-fila{grid-template-columns:1fr}
+  .pl-slot.hecha .cm-hora{display:none}
+  .pl-op .pl-est{margin-top:2px}
+  .qf-fase{padding:16px}
+  .qf-cab small{display:block;margin-top:2px;font-size:.88rem;line-height:1.35}
+  .qf-x{margin:10px 0 0!important;font-size:.88rem;color:var(--ink)}
+  .qf-ir{display:flex;align-items:center;width:100%;min-height:44px;margin-top:12px;padding:0;border:0;border-top:1px solid var(--line);background:none;
+    font:inherit;font-size:.92rem;font-weight:600;color:var(--ink);cursor:pointer}
+  .qf-ir .chev,.bq.ancho .chev{margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg)}
+  .cs-cuad{justify-content:space-between;gap:14px;aspect-ratio:auto;min-height:150px}
+  .cs-cuad b{font-size:1.06rem}
+  .bq{min-height:112px;justify-content:flex-start;gap:12px}
+  .bq.ancho{min-height:60px}
+  details.pl-dia>summary .pl-res{font-size:.82rem}
+  @media (prefers-color-scheme: dark){.pl-slot{background:none}.pl-i{background:#1a1916}}
+  .pl-slot.hecha{display:block;padding:12px 0}
+  .pl-slot.hecha .cm-card{background:none;box-shadow:none;padding:0;min-height:44px}
+  .pl-slot.hecha .cm-det{margin-left:56px}
+  details.pl-dia>summary{min-height:52px}
+  .pl-slot.hecha .cm-card:not(.mal) .cm-txt small{display:none}
+  .bq-ico,.cs-cuad-ico{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:var(--bg);color:var(--ink);font-size:0}
+  .bq-ico svg,.cs-cuad-ico svg{width:24px;height:24px}
+  .cs-cuad.osc .cs-cuad-ico{background:rgba(255,255,255,.12);color:#fff}
+  .bq.ancho .bq-ico{width:40px;height:40px;color:var(--alto)}
+  @media (prefers-color-scheme: dark){.cs-cuad.osc .cs-cuad-ico{background:rgba(0,0,0,.08);color:var(--bg)}}
 </style>
 </head>
 <body>
@@ -2166,10 +2213,10 @@
   // Modo familiar: «Qué comer» = lo que no puede comer o no le gusta (plegable, por categorías) y plan de 7 días
   function vistaEvitar() { return faseFamHtml() + planHtml(); }
   // Lo que no puede comer y lo que no le gusta: va arriba en Comer › Alimentos (modo invitado)
-  const fraseFaseFam = f => f === "eliminacion" ? "Fase de eliminación: nada de lo rojo, ni en poca cantidad."
-    : f === "reintroduccion" ? "Reintroducción: sin lo rojo salvo lo que toque probar."
-    : f === "personalizacion" ? "Ya sabe qué le sienta mal: evita eso y come variado con lo demás."
-    : "Aún no ha empezado la dieta: lo rojo es lo que más suele sentar mal.";
+  const fraseFaseFam = f => f === "eliminacion" ? "Nada de lo rojo, ni en poca cantidad."
+    : f === "reintroduccion" ? "Sin lo rojo, salvo lo que toque probar."
+    : f === "personalizacion" ? "Solo evita lo que le sienta mal."
+    : "Aún no ha empezado la dieta.";
   function nNoCome() {
     const f = faseDat.f, n = new Set([...sientaMal, ...(lactosa ? D.lactosa.con : []), ...(f === "personalizacion" ? [] : items.filter(it => it.niveles.includes("alto") && !it.niveles.includes("bajo")).map(it => it.nombre))]);
     noMeGusta.forEach(x => n.delete(x));
@@ -2182,12 +2229,12 @@
     const malG = GRUPOS.filter(g => estadoGrupo(g.id) === "mal");
     const gr = r && GRUPOS.find(g => g.id === r.g);
     const diaReto = r ? diasEntre(r.ini, hoy()) + 1 : 0;
+    const extra = [gr && `Probando ${gr.n.toLowerCase()}${diaReto > 0 && diaReto <= 3 ? ` · día ${diaReto} de 3` : ""}`,
+      malG.length && `Le sienta mal: ${malG.map(g => g.n.toLowerCase()).join(", ")}`].filter(Boolean);
     return `<section class="qf-fase"><p class="qf-tit">En qué momento está</p>
-      <div class="qf-cab"><span class="qf-emo">${F.e}</span><div><b>${esc(F.n)}</b>${f !== "sin" && dias > 0 ? `<small>Desde hace ${dias} ${dias === 1 ? "día" : "días"}</small>` : ""}</div></div>
-      <p>${esc(fraseFaseFam(f))}</p>
-      ${gr ? `<p>🧪 Ahora está probando <b>${esc(gr.n.toLowerCase())}</b>${diaReto > 0 && diaReto <= 3 ? ` (día ${diaReto} de 3)` : ""}.</p>` : ""}
-      ${malG.length ? `<p>Le sientan mal: <b>${esc(malG.map(g => g.n.toLowerCase()).join(", "))}</b>.</p>` : ""}
-      <button type="button" class="link" data-ir="#/b/nocome">Ver lo que no puede comer ›</button></section>`;
+      <div class="qf-cab"><span class="qf-emo">${F.e}</span><div><b>${esc(F.n)}</b><small>${esc(fraseFaseFam(f))}</small></div></div>
+      ${extra.map(x => `<p class="qf-x">${esc(x)}</p>`).join("")}
+      <button type="button" class="qf-ir" data-ir="#/b/nocome">Qué no puede comer<span class="chev"></span></button></section>`;
   }
   function noComeHtml(plano) {
     const f = faseDat.f, malG = GRUPOS.filter(g => estadoGrupo(g.id) === "mal"), okG = GRUPOS.filter(g => estadoGrupo(g.id) === "ok");
@@ -2327,40 +2374,35 @@
   }
   function etiquetaComido(k, n) {
     const x = comidoInfo(k, n);
-    if (!x) return `<span class="pl-tag nueva">✨ Idea nueva</span>`;
-    const dias = Math.floor((deClaveDia(hoy()) - deClaveDia(claveDia(x.t))) / 864e5);
-    const cuando = dias <= 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`;
-    return `<span class="pl-tag ya">✓ Ya lo ha comido · ${x.n} ${x.n === 1 ? "vez" : "veces"} · última ${cuando}</span>`;
+    return x ? `<small class="pl-est ya">✓ Ya lo ha comido</small>` : `<small class="pl-est nueva">Idea nueva</small>`;
   }
   const subPlan = s => s && s !== "Receta apta" && !/^Le sentó bien/.test(s) ? `<small>${esc(s)}</small>` : "";
   function planHtml() {
     const { dias, plan } = calcularPlan(), hoyK = hoy();
     const comidasHoy = entradas().filter(e => e.tipo === "comida" && claveDia(e.t) === hoyK);
     const nomDia = (k, i) => i === 0 ? "Hoy" : i === 1 ? "Mañana" : mayus(deClaveDia(k).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" }));
+    const ICO_OTRA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg>`;
+    const ICO_ELEGIR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>`;
+    const icoCor = on => `<svg viewBox="0 0 24 24" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>`;
     const slot = (d, m) => {
       const id = d + "|" + m;
       const hecha = d === hoyK && comidasHoy.find(e => e.momento === m);
-      if (hecha) return `<div class="pl-hecha"><p class="pl-hecha-t">✓ ${momPorId[m].n}: ya la ha comido</p>${filaComo(hecha)}</div>`;
+      if (hecha) return `<div class="pl-slot hecha"><p class="pl-m">${momPorId[m].n}</p>${filaComo(hecha)}</div>`;
       const p = plan[id];
-      if (!p) return `<div class="pl-slot"><span class="cm-txt"><small>${momPorId[m].n}</small><b>Sin propuestas</b></span></div>`;
-      const fijo = !!(planDat[id] && planDat[id].fijo), r = p.k.startsWith("r:") && recPorId[p.k.slice(2)];
-      const nombre = `${icoFav(p.k, m)}<span class="cm-txt"><small>${momPorId[m].n}</small><b>${esc(p.n)}</b>${etiquetaComido(p.k, p.n)}${subPlan(p.sub)}</span>`;
-      return `<div class="pl-slot${fijo ? " fijo" : ""}">
+      if (!p) return `<div class="pl-slot"><p class="pl-m">${momPorId[m].n}</p><p class="pl-vacio">Sin ideas por ahora</p></div>`;
+      const r = p.k.startsWith("r:") && recPorId[p.k.slice(2)], fav = esFav(p.k), el = state.plElegir === id;
+      const nombre = `${icoFav(p.k, m)}<span class="cm-txt"><b>${esc(p.n)}</b>${etiquetaComido(p.k, p.n)}</span>`;
+      return `<div class="pl-slot"><p class="pl-m">${momPorId[m].n}</p>
         ${r ? `<button type="button" class="pl-nom" data-ir="#/r/${r.id}">${nombre}</button>` : `<div class="pl-nom">${nombre}</div>`}
         <div class="pl-acc">
-          <button type="button" class="pl-b${fijo ? " on" : ""}" data-plfijo="${id}" aria-pressed="${fijo}">${fijo ? "🔒 Fijada" : "🔓 Fijar"}</button>
-          ${fijo ? "" : `<button type="button" class="pl-b" data-plotra="${id}">🔄 Otra</button>`}
-          <button type="button" class="pl-b${state.plElegir === id ? " on" : ""}" data-plelegir="${id}" aria-expanded="${state.plElegir === id}">☰ Elegir</button>
-          ${botonFav(p.k)}
-        </div>${state.plElegir === id ? eleccionHtml(id, m) : ""}</div>`;
+          <button type="button" class="pl-i" data-plotra="${id}">${ICO_OTRA}Otra</button>
+          <button type="button" class="pl-i${el ? " on" : ""}" data-plelegir="${id}" aria-expanded="${el}">${ICO_ELEGIR}Elegir</button>
+          <button type="button" class="pl-i cor${fav ? " on" : ""}" data-fav="${esc(p.k)}" aria-pressed="${fav}" aria-label="${fav ? "Quitar de favoritas" : "Guardar en favoritas"}">${icoCor(fav)}</button>
+        </div>${el ? eleccionHtml(id, m) : ""}</div>`;
     };
     const ab = state.plDias || (state.plDias = new Set([hoyK]));
-    const resumen = d => PLAN_MOM.map(m => { const h = d === hoyK && comidasHoy.find(e => e.momento === m); const p = plan[d + "|" + m];
-      return h ? "✓ " + nombreComida(h) : p ? p.n : ""; }).filter(Boolean).join(" · ");
-    return `<h2 class="sec">Plan de 7 días<small>ideas para comidas y cenas</small></h2>
-      <p class="sec-desc"><span class="pl-tag ya">✓ Ya lo ha comido</span> sale en su diario; <span class="pl-tag nueva">✨ Idea nueva</span> no lo ha probado aún.</p>
-      ${dias.map((d, i) => `<details class="pl-dia" data-pldia="${d}"${ab.has(d) ? " open" : ""}><summary><span class="pl-d">${nomDia(d, i)}</span>
-        <span class="pl-res">${esc(resumen(d))}</span><span class="chev"></span></summary>${PLAN_MOM.map(m => slot(d, m)).join("")}</details>`).join("")}`;
+    return `<h2 class="sec">Plan de la semana</h2>
+      ${dias.map((d, i) => `<details class="pl-dia" data-pldia="${d}"${ab.has(d) ? " open" : ""}><summary><span class="pl-d">${nomDia(d, i)}</span><span class="chev"></span></summary>${PLAN_MOM.map(m => slot(d, m)).join("")}</details>`).join("")}`;
   }
 
   function vistaAjustes() {
@@ -2904,8 +2946,8 @@
         <div class="cs-semana en-hero">${semana}</div>
       </section>
       <div class="cs-dos">
-        <button type="button" class="cs-cuad" data-ir="#/comido"><span class="cs-cuad-ico">🍽️</span><b>¿Qué ha comido ya?</b><small>${cHoy.length ? `${cHoy.length} hoy · y días anteriores` : "Hoy y días anteriores"}</small></button>
-        <button type="button" class="cs-cuad osc" data-ir="#/evitar"><span class="cs-cuad-ico">🥗</span><b>¿Qué puede comer?</b><small>Plan de 7 días</small></button>
+        <button type="button" class="cs-cuad" data-ir="#/comido"><span class="cs-cuad-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M12 3.5v2"/></svg></span><b>¿Qué ha comido ya?</b></button>
+        <button type="button" class="cs-cuad osc" data-ir="#/evitar"><span class="cs-cuad-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 11c0-2.5 1.5-4.5 4-5M13 11c.5-2 2-3.5 4-3.5"/><path d="M9 20h6"/></svg></span><b>¿Qué puede comer?</b></button>
       </div>`;
   }
   const subCab = (titulo, volver) => `<div class="sub-cab"><button type="button" class="volver-sub" data-ir="${volver}" aria-label="Volver">‹</button><h1>${esc(titulo)}</h1></div>`;
@@ -3029,15 +3071,14 @@
   }
   // Buscar (modo invitado): buscador arriba y botones a cada apartado; cada uno abre su subpágina con «‹» para volver
   function famBuscarHtml() {
-    const nSus = susComidas().length, nNo = nNoCome();
-    const b = (ir, ico, t, n) => `<button type="button" class="bq" data-ir="${ir}"><span class="bq-ico">${ico}</span><b>${t}</b><small>${n}</small></button>`;
+    const b = (ir, ico, t) => `<button type="button" class="bq" data-ir="${ir}"><span class="bq-ico">${ico}</span><b>${t}</b></button>`;
     return `<div class="bq-grid">
-      ${b("#/b/fav", "♥", "Comidas favoritas", favoritas.length ? `${favoritas.length} guardada${favoritas.length === 1 ? "" : "s"}` : "Ninguna aún")}
-      ${b("#/b/sus", "🔁", "Lo que más suele comer", nSus ? `${nSus} plato${nSus === 1 ? "" : "s"}` : "Nada aún")}
-      ${b("#/b/todos", "🥕", "Todos los alimentos", `${items.length} alimentos`)}
-      ${b("#/recetas", "📖", "Recetas", `${R.recetas.length} recetas`)}
+      ${b("#/b/fav", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>`, "Comidas favoritas")}
+      ${b("#/b/sus", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20 5.5l-3 3"/><path d="M4 11V9.5a4 4 0 0 1 4-4h12"/><path d="m7 21.5-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/></svg>`, "Lo que más suele comer")}
+      ${b("#/b/todos", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 9.5 4 20l.5-6.5 7-7c1.6-1.6 4-1.6 5 0s.6 3.4-2 3z"/><path d="M16 6.5c.5-1.5 2-2.5 3.5-2.5M17.5 8c1.5-.5 3 0 3.5 1M8 12l1.5 1.5M6.5 15l1 1"/></svg>`, "Todos los alimentos")}
+      ${b("#/recetas", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>`, "Recetas")}
       </div>
-      <button type="button" class="bq ancho" data-ir="#/b/nocome"><span class="bq-ico">🚫</span><b>No puede comer · No le gusta</b><small>${nNo}</small></button>`;
+      <button type="button" class="bq ancho" data-ir="#/b/nocome"><span class="bq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg></span><b>No puede comer</b><span class="chev"></span></button>`;
   }
   function vistaBsub(sub) {
     if (sub === "fav") return subCab("Comidas favoritas", "#/alimentos") + famFavHtml();
@@ -4905,8 +4946,8 @@
     } else if (rt.tab === "alimentos") {
       $("titulo").textContent = familiar ? "Buscar alimento" : "Comer";
       $("subtitulo").textContent = lactosa ? "Modo sin lactosa activado." : "";
-      $("q").placeholder = rt.cat ? `Busca en ${rt.cat.nombre.toLowerCase()}…` : familiar ? "Buscar alimento: plátano, pollo…" : "Busca: plátano, avena, queso…";
-      $("pie").innerHTML = `<p><span class="dot d-bajo"></span>Bajo: apto en raciones normales ·
+      $("q").placeholder = rt.cat ? `Busca en ${rt.cat.nombre.toLowerCase()}…` : familiar ? "Plátano, pollo, arroz…" : "Busca: plátano, avena, queso…";
+      $("pie").innerHTML = familiar && !rt.cat && !rt.bsub && !state.q ? "" : `<p><span class="dot d-bajo"></span>Bajo: apto en raciones normales ·
         <span class="dot d-poco"></span>Poca cantidad: solo raciones pequeñas ·
         <span class="dot d-alto"></span>Alto: mejor evitar en la fase de eliminación.</p>
         <p>Lista orientativa: la ración manda. No sustituye el consejo de un médico o dietista.

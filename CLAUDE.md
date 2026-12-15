@@ -165,6 +165,11 @@ alimentos** (semáforo verde / amarillo / rojo).
     se despliega), el resto plegado con el resumen (`state.plDias`). **Buscar** (`#/alimentos`, `famBuscarHtml`): título «Buscar
     alimento», buscador y botones a subpáginas con «‹» (`subCab`, `vistaBsub`): `#/b/fav`, `#/b/sus`, `#/b/todos`, `#/recetas`
     (título con ‹) y `#/b/nocome` (`noComeHtml(true)`). En invitado, `#volver` hace `history.back()`.
+  - **v91 «menos es más» (Enrique: mínimo indispensable + las acciones; importa mucho lo visual)**. Reglas de diseño
+    (Apple HIG tipografía, Refactoring UI, Chrome `text-wrap`): jerarquía con peso y color, no con muchos tamaños; quitar
+    textos de relleno; iconos de LÍNEA del mismo estilo (nada de emojis mezclados); todo alineado a la izquierda; títulos con
+    `text-wrap: balance` y párrafos con `pretty`. Plan: cada hueco = momento, plato, «✓ Ya lo ha comido» o «Idea nueva» y tres
+    botones (↻ Otra, ☰ Elegir, ♡); sin «Fijar» (Elegir ya fija). Días plegados solo con el nombre. Sin leyendas ni subtítulos.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 
