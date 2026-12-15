@@ -189,7 +189,12 @@ window.SUSTITUCIONES = {
     "yogur-coco-frutos-rojos": { p: ["Yogur de coco"] },
     "fresas-chocolate": { f: ["Fresa", "Chocolate negro"] },
     "pina-asada": { f: ["Piña (fresca)"] },
-    "tortitas-maiz-nueces": { f: ["Copos de maíz (sin malta de cebada) y tortitas de maíz"], p: ["Nueces"] }
+    "tortitas-maiz-nueces": { f: ["Copos de maíz (sin malta de cebada) y tortitas de maíz"], p: ["Nueces"] },
+    "estofado-ternera-patata": { f: ["Ternera"], p: ["Patatas", "Zanahorias"] },
+    "macarrones-sg-ternera-queso": { f: ["Pasta de maíz"], p: ["Ternera"] },
+    "paella-suave": { f: ["Arroz"], p: ["Pollo"] },
+    "merluza-plancha-zanahoria": { p: ["Pescado blanco (merluza, bacalao, dorada, lubina)", "Zanahorias"] },
+    "pure-calabacin-patata-calabaza": { p: ["Calabacín", "Calabaza (Hokkaido, kabocha)", "Patatas"] }
   },
 
   // Nombre corto para mostrar un sustituto ("En su lugar: …"). Si no está aquí, se quita el paréntesis.

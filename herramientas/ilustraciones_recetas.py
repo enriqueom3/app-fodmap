@@ -423,6 +423,15 @@ RECETAS = {
     "bocadillo-espelta-pavo": tabla() + '<path d="M18 56Q18 44 30 44L86 44Q98 44 98 56Z" fill="#c08a4a"/><path d="M18 58L98 58Q98 66 86 66L30 66Q18 66 18 58Z" fill="#c08a4a"/>'
         + '<path d="M20 56L96 56L96 59L20 59Z" fill="#f2b8b0"/><path d="M22 55Q30 52 38 55Q46 52 54 55Q62 52 70 55Q78 52 86 55Q92 53 96 55" fill="none" stroke="#8cc56a" stroke-width="2"/>'
         + '<g stroke="#9c6a35" stroke-width="1.4" stroke-linecap="round"><line x1="34" y1="47" x2="40" y2="50"/><line x1="54" y1="47" x2="60" y2="50"/><line x1="74" y1="47" x2="80" y2="50"/></g>',
+    "estofado-ternera-patata": cazuela_barro("#b5562e") + dados([(44, 47), (64, 50), (54, 44)], "#7a3b26", 9, 7) + patatas_dados([(38, 52), (72, 46)], "#f2d58a") + rodaja_zanahoria(58, 52, 3.5) + rodaja_zanahoria(48, 44, 3) + hoja(80, 50, 30, "#5c7a3a"),
+    "macarrones-sg-ternera-queso": plato() + tomate_salsa(60, 62, 32, 12) + macarrones([(46, 60, 20), (58, 57, -15), (72, 62, 30), (54, 66, -40), (66, 55, 10)]) + puntos([(50, 58), (62, 62), (70, 58), (56, 64)], "#7a3b26", 2) + puntos([(48, 55), (60, 54), (68, 60), (74, 57)], "#f7e08a", 1.4),
+    "paella-suave": sarten("#3a3733") + '<ellipse cx="54" cy="53" rx="36" ry="18" fill="#f1b642"/>'
+        + "".join(f'<ellipse cx="{x}" cy="{y}" rx="1.8" ry=".9" fill="#f8d47a"/>' for x, y in [(36, 50), (46, 58), (60, 46), (70, 60), (40, 62), (64, 54), (76, 50)])
+        + muslo(46, 50, -20) + muslo(68, 56, 30) + judias([(30, 54, 38, 50), (72, 44, 80, 46), (56, 64, 64, 66)], "#4f9a4a") + romero(82, 58, 20),
+    "merluza-plancha-zanahoria": plato() + pescado_blanco(46, 60, 1) + rodaja_zanahoria(78, 58, 4.5) + rodaja_zanahoria(88, 64, 4.5) + rodaja_zanahoria(76, 68, 4.5) + limon(88, 52) + hoja(70, 62, 30, "#3f9a52"),
+    "pure-calabacin-patata-calabaza": cuenco("#ffffff", "#ebe5d8", "#e7b94a") + '<path d="M46 50Q56 45 66 49Q72 52 78 49" fill="none" stroke="#fbeec0" stroke-width="2.4" stroke-linecap="round"/>'
+        + '<g fill="#5f8a3a"><circle cx="54" cy="47" r="1"/><circle cx="62" cy="52" r="1"/><circle cx="70" cy="47" r="1"/></g>'
+        + '<rect x="92" y="22" width="9" height="22" rx="4.5" fill="#4f8a3a" transform="rotate(30 96 33)"/>',
     "merienda-tortitas-fruta": plato() + tortita_arroz(44, 60) + fresa(74, 54, .8) + rodaja_kiwi(82, 68, 6) + arandano(64, 66) + arandano(68, 70),
 }
 

@@ -172,6 +172,10 @@ alimentos** (semáforo verde / amarillo / rojo).
   receta (lo pidió así: «tortita de maíz con pavo» sí, «tortita de maíz» no).
   Solo si son aptos (ningún ingrediente rojo). Las añade la revisión semanal,
   con ilustración, entrada en sustituciones.js y comprobador sin errores.
+  Enrique (2026-12-15): «mis platos tienes que meterlos como recetas». Revisar el diario y no
+  dejar platos repetidos sin receta. v79 añadió a mano: estofado de ternera con patata y zanahoria,
+  macarrones sin gluten con ternera y queso, paella suave de pollo, merluza con zanahoria y puré de
+  calabacín, patata y calabaza.
 - **Recetas tuyas** (2026-12-02): botón «＋ Nueva receta» y «✎ Editar» en cada
   receta (rutas `#/re/nueva`, `#/re/<id>`). Se guardan en `localStorage`
   `fodmap.misRecetas` y en `recetas.json` del repo privado (`api/recetas.js`,
