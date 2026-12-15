@@ -1183,7 +1183,8 @@
   .bienv-op{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;
     width:100%;min-height:76px;margin:0 0 10px;padding:14px 16px;border:0;border-radius:20px;background:var(--card);box-shadow:var(--sh);
     font:inherit;color:var(--ink);cursor:pointer}
-  .bienv-op span{grid-row:1/3;font-size:1.8rem;text-align:center}
+  .bienv-op .bienv-ico{grid-row:1/3;width:44px;height:44px;border-radius:14px;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center}
+  .bienv-ico svg{width:24px;height:24px}
   .bienv-op b{font-size:1.08rem}
   .bienv-op small{color:var(--muted);line-height:1.35}
   .bienv-op:active{transform:scale(.98)}
@@ -5228,8 +5229,8 @@
       <img src="iconos/icono-192.png" alt="" class="bienv-logo">
       <h2 id="bienv-tit">¿Quién usa este móvil?</h2>
       <p class="sub">Así la app te enseña lo que necesitas.</p>
-      <button type="button" class="bienv-op" data-bienv-modo="persona"><span>🙋</span><b>Paciente</b><small>Hago la dieta: apunto lo que como y cómo me sienta.</small></button>
-      <button type="button" class="bienv-op" data-bienv-modo="familiar"><span>🤝</span><b>Invitado</b><small>Cocino o vivo con quien hace la dieta: quiero ver cómo está y qué puede comer.</small></button>
+      <button type="button" class="bienv-op" data-bienv-modo="persona"><span class="bienv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><b>Paciente</b><small>Hago la dieta: apunto lo que como y cómo me sienta.</small></button>
+      <button type="button" class="bienv-op" data-bienv-modo="familiar"><span class="bienv-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16 13.6c3.1-.4 5.5 2.1 5.5 5.4"/></svg></span><b>Invitado</b><small>Cocino o vivo con quien hace la dieta: quiero ver cómo está y qué puede comer.</small></button>
       <button type="button" class="bienv-salto" data-bienv-saltar>Ahora no</button></div>`;
     else el.innerHTML = `<div class="bienv-caja">
       <h2 id="bienv-tit">Contraseña</h2>
