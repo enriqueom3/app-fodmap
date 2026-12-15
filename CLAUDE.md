@@ -173,6 +173,9 @@ alimentos** (semáforo verde / amarillo / rojo).
   - **v92 iconos elegantes**: en el modo invitado no quedan emojis. Juego propio de iconos de línea `LI` (`L(path)`, trazo 1.6):
     momentos (`MOM_ICO`), caras de hoy (`caraIco(zona)`, color por zona), fases (`FASE_ICO`), nota, Inicio y Buscar. Para un
     icono nuevo, añadirlo a `LI` con el mismo trazo; no usar emojis en el modo invitado.
+  - **v93 Inicio**: tarjeta «Hoy» (etiqueta, cara de línea con su color, «Muy bien» y «N comidas · ninguna le sentó mal») con
+    los últimos 7 días como puntos de color (`.ini-d`, solo se ven, no se tocan). Debajo, dos filas de lado a lado (`.ini-fila`):
+    «¿Qué ha comido ya?» (blanca) y «¿Qué puede comer?» (negra), con flecha. Ya no hay botones cuadrados.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 
