@@ -1295,6 +1295,21 @@
   .cs-cuad.osc .cs-cuad-ico{background:rgba(255,255,255,.12);color:#fff}
   .bq.ancho .bq-ico{width:40px;height:40px;color:var(--alto)}
   @media (prefers-color-scheme: dark){.cs-cuad.osc .cs-cuad-ico{background:rgba(0,0,0,.08);color:var(--bg)}}
+
+  /* v92 Iconos de línea elegantes */
+  .li{width:22px;height:22px;flex:none}
+  .cm-ico{color:var(--ink)}
+  .cm-ico .li{width:21px;height:21px}
+  .cs-cara{font-size:0}
+  .cs-cara .li{width:34px;height:34px}
+  .cs-cara.z-bien,.cs-cara.z-bien1{color:var(--bajo)} .cs-cara.z-reg{color:#9a7420} .cs-cara.z-mal1,.cs-cara.z-mal{color:var(--alto)}
+  .qf-emo{font-size:0;color:var(--ink)}
+  .qf-emo .li{width:24px;height:24px}
+  .fav-gr,.g-nombre.gm{display:flex;align-items:center;gap:8px}
+  .fav-gr .li,.g-nombre.gm .li{width:18px;height:18px;color:var(--muted)}
+  .fav-ir .cm-ico .li{width:26px;height:26px}
+  .cm-card.hueco .cm-ico{filter:none}
+  @media (prefers-color-scheme: dark){.cs-cara.z-reg{color:#e2b75a}}
 </style>
 </head>
 <body>
@@ -2232,7 +2247,7 @@
     const extra = [gr && `Probando ${gr.n.toLowerCase()}${diaReto > 0 && diaReto <= 3 ? ` · día ${diaReto} de 3` : ""}`,
       malG.length && `Le sienta mal: ${malG.map(g => g.n.toLowerCase()).join(", ")}`].filter(Boolean);
     return `<section class="qf-fase"><p class="qf-tit">En qué momento está</p>
-      <div class="qf-cab"><span class="qf-emo">${F.e}</span><div><b>${esc(F.n)}</b><small>${esc(fraseFaseFam(f))}</small></div></div>
+      <div class="qf-cab"><span class="qf-emo">${FASE_ICO[f] || LI.hoja}</span><div><b>${esc(F.n)}</b><small>${esc(fraseFaseFam(f))}</small></div></div>
       ${extra.map(x => `<p class="qf-x">${esc(x)}</p>`).join("")}
       <button type="button" class="qf-ir" data-ir="#/b/nocome">Qué no puede comer<span class="chev"></span></button></section>`;
   }
@@ -2250,16 +2265,16 @@
       rojo.sort((a, b) => sientaMal.has(b) - sientaMal.has(a));
       const id = "qc-" + c.id;
       return `<details class="qc-cat" data-grupo="${id}"${gruposAbiertos.has(id) ? " open" : ""}><summary><img src="${img(c)}" alt=""><span class="g-nombre">${esc(c.nombre)}</span>
-          <span class="qc-n">${rojo.length ? `<i class="r">🚫 ${rojo.length}</i>` : ""}${gris.length ? `<i class="g">😕 ${gris.length}</i>` : ""}</span><span class="chev"></span></summary>
-        <div class="qc-chips">${rojo.map(n => `<span class="r${sientaMal.has(n) ? " suyo" : ""}">🚫 ${esc(corto(n))}</span>`).join("")}${gris.map(n => `<span class="g">😕 ${esc(corto(n))}</span>`).join("")}</div></details>`;
+          <span class="qc-n">${rojo.length ? `<i class="r">${rojo.length}</i>` : ""}${gris.length ? `<i class="g">${gris.length}</i>` : ""}</span><span class="chev"></span></summary>
+        <div class="qc-chips">${rojo.map(n => `<span class="r${sientaMal.has(n) ? " suyo" : ""}">${esc(corto(n))}</span>`).join("")}${gris.map(n => `<span class="g">${esc(corto(n))}</span>`).join("")}</div></details>`;
     }).join("");
     const nTot = noPuede.size + noMeGusta.size, abierto = state.qcAbierto;
     const fraseFase = fraseFaseFam(f);
-    const cuerpo = `<p class="qc-fase">${FASES[f].e} ${esc(fraseFase)}${malG.length ? ` Le sientan mal: <b>${esc(malG.map(g => g.n.toLowerCase()).join(", "))}</b>.` : ""}${f === "personalizacion" && okG.length ? ` Ya tolera: ${esc(okG.map(g => g.n.toLowerCase()).join(", "))}.` : ""}</p>
+    const cuerpo = `<p class="qc-fase">${esc(fraseFase)}${malG.length ? ` Le sientan mal: <b>${esc(malG.map(g => g.n.toLowerCase()).join(", "))}</b>.` : ""}${f === "personalizacion" && okG.length ? ` Ya tolera: ${esc(okG.map(g => g.n.toLowerCase()).join(", "))}.` : ""}</p>
       ${cats}
       <p class="qc-etq"><b>Al comprar, mira la etiqueta:</b> nada con ajo o cebolla (también en polvo), inulina o achicoria, miel, sirope de agave o fructosa, ni polioles (sorbitol, manitol, xilitol, maltitol). Suelen ir en caldos de brik, tomate frito, embutidos, salsas, panes y galletas «sin azúcar».</p>`;
     if (plano) return `<div class="qc-plano">${cuerpo}</div>`;
-    const lista = `<details class="qc-lista"${abierto ? " open" : ""} data-qc="1"><summary><span class="qc-tit">🚫 No puede comer <span>·</span> 😕 No le gusta</span><span class="g-num">${nTot}</span><span class="chev"></span></summary>
+    const lista = `<details class="qc-lista"${abierto ? " open" : ""} data-qc="1"><summary><span class="qc-tit">No puede comer <span>·</span> no le gusta</span><span class="g-num">${nTot}</span><span class="chev"></span></summary>
       ${cuerpo}</details>`;
     return lista;
   }
@@ -2865,7 +2880,25 @@
   }
 
   // ---------- Modo familiar: «Cómo está» (hoy, los últimos días y lo que ha comido) ----------
-  const MOM_ICO = { desayuno: "☕", media: "🍎", comida: "🍽️", merienda: "🍪", cena: "🌙", picoteo: "🥨" };
+  // Iconos de línea propios (trazo 1.6, puntas redondas): mismo estilo en todo el modo invitado, sin emojis
+  const L = d => `<svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const LI = {
+    desayuno: L('<path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 3.5c-.8 1 .8 2 0 3M12.5 3.5c-.8 1 .8 2 0 3"/>'),
+    media: L('<path d="M12 7.5c-1.8-1.6-6-1.4-6.5 3-.4 3.6 2 8.5 4.5 8.5.8 0 1.2-.4 2-.4s1.2.4 2 .4c2.5 0 4.9-4.9 4.5-8.5-.5-4.4-4.7-4.6-6.5-3z"/><path d="M12 7.5c0-2 .8-3.3 2.5-4"/>'),
+    comida: L('<circle cx="12" cy="12" r="5.5"/><path d="M3 4v4.5a1.5 1.5 0 0 0 3 0V4M4.5 9v11"/><path d="M21 20V4c-1.7.8-2.5 3-2.5 6 0 1.4.9 2.5 2.5 2.5"/>'),
+    merienda: L('<circle cx="12" cy="12" r="8"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="14.5" cy="9" r=".6" fill="currentColor"/><circle cx="10" cy="14.5" r=".6" fill="currentColor"/><circle cx="15" cy="14" r=".6" fill="currentColor"/>'),
+    cena: L('<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>'),
+    picoteo: L('<path d="M4 11h16l-1.5 7.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5z"/><path d="M8 11 9.5 6M12 11V5M16 11l-1.5-5"/>'),
+    nota: L('<path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 10h6M9 13.5h6M9 17h3.5"/>'),
+    hoja: L('<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19 13 11"/>'),
+    sin: L('<circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/>'),
+    matraz: L('<path d="M9.5 3.5h5M10 3.5v6L4.8 18a1.7 1.7 0 0 0 1.5 2.5h11.4a1.7 1.7 0 0 0 1.5-2.5L14 9.5v-6"/><path d="M7 15h10"/>'),
+    diana: L('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
+  };
+  const CARA_D = ['<path d="M8 13.5a4.5 4.5 0 0 0 8 0z" fill="currentColor" fill-opacity=".15"/>', '<path d="M8.5 14a4 4 0 0 0 7 0"/>', '<path d="M8.5 15h7"/>', '<path d="M8.5 16a4 4 0 0 1 7 0"/>', '<path d="M8.5 16.5a4 4 0 0 1 7 0"/><path d="M8 8.5l2 1M16 8.5l-2 1"/>'];
+  const caraIco = z => L(`<circle cx="12" cy="12" r="8.5"/><circle cx="9.3" cy="10.3" r=".8" fill="currentColor"/><circle cx="14.7" cy="10.3" r=".8" fill="currentColor"/>${CARA_D[z]}`);
+  const FASE_ICO = { sin: LI.hoja, eliminacion: LI.sin, reintroduccion: LI.matraz, personalizacion: LI.diana };
+  const MOM_ICO = { desayuno: LI.desayuno, media: LI.media, comida: LI.comida, merienda: LI.merienda, cena: LI.cena, picoteo: LI.picoteo };
   const CARA = ["😄", "🙂", "😐", "🙁", "😣"];
   const ZONA_FRASE = ["Muy bien", "Bien", "Regular", "Mal", "Muy mal"];
   // Nombre corto de un plato para verlo de un vistazo («Pavo con pan y 2 más»); el detalle sale al tocarlo.
@@ -2890,7 +2923,7 @@
     const hs = historial(), mal = hs.conSint.has(c.id), ya = hs.yaMal.has(c.id);
     const recs = (c.recetas || []).filter(id => recPorId[id]), r = recs[0] && recPorId[recs[0]];
     const ico = r ? `<span class="cm-ico" style="--tile:${(tipoPorId[r.tipo] || {}).color || "var(--line)"}"><img src="${imgReceta(r)}" alt=""></span>`
-      : `<span class="cm-ico">${MOM_ICO[c.momento] || "🍽️"}</span>`;
+      : `<span class="cm-ico">${MOM_ICO[c.momento] || LI.comida}</span>`;
     let sub = [(momPorId[c.momento] || { n: "" }).n, (lugarTexto[c.lugar] || "").toLowerCase()].filter(Boolean).join(" · ");
     if (mal) {
       const ss = sintDeComida(c).flatMap(x => x.sintomas || []);
@@ -2941,12 +2974,12 @@
       : malHoy.length ? `Le sentó mal: ${malHoy.map(c => nombreComida(c).toLowerCase()).join(", ")}`
       : `${cHoy.length} ${cHoy.length === 1 ? "comida" : "comidas"}, ninguna le ha sentado mal`;
     return `<section class="cs-hero">
-        <div class="cs-cara ${zh == null ? "" : ZONA_CL[zh]}">${zh == null ? "📝" : CARA[zh]}</div>
+        <div class="cs-cara ${zh == null ? "" : ZONA_CL[zh]}">${zh == null ? LI.nota : caraIco(zh)}</div>
         <div><b>${zh == null ? "Hoy, sin datos" : "Hoy está " + ZONA_FRASE[zh].toLowerCase()}</b><span>${esc(subHoy)}</span></div>
         <div class="cs-semana en-hero">${semana}</div>
       </section>
       <div class="cs-dos">
-        <button type="button" class="cs-cuad" data-ir="#/comido"><span class="cs-cuad-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M12 3.5v2"/></svg></span><b>¿Qué ha comido ya?</b></button>
+        <button type="button" class="cs-cuad" data-ir="#/comido"><span class="cs-cuad-ico">${LI.comida}</span><b>¿Qué ha comido ya?</b></button>
         <button type="button" class="cs-cuad osc" data-ir="#/evitar"><span class="cs-cuad-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 11c0-2.5 1.5-4.5 4-5M13 11c.5-2 2-3.5 4-3.5"/><path d="M9 20h6"/></svg></span><b>¿Qué puede comer?</b></button>
       </div>`;
   }
@@ -3039,13 +3072,13 @@
   const icoFav = (k, m) => {
     const r = k.startsWith("r:") && recPorId[k.slice(2)];
     return r ? `<span class="cm-ico" style="--tile:${(tipoPorId[r.tipo] || {}).color || "var(--line)"}"><img src="${imgReceta(r)}" alt=""></span>`
-      : `<span class="cm-ico">${MOM_ICO[m] || "🍽️"}</span>`;
+      : `<span class="cm-ico">${MOM_ICO[m] || LI.comida}</span>`;
   };
   const botonFav = k => `<button type="button" class="fav-btn${esFav(k) ? " on" : ""}" data-fav="${esc(k)}" aria-pressed="${esFav(k)}" aria-label="${esFav(k) ? "Quitar de favoritas" : "Guardar en favoritas"}">${esFav(k) ? "♥" : "♡"}</button>`;
   function famFavHtml() {
     const favHtml = favoritas.length ? GMOM.map(g => {
       const fs = favoritas.filter(f => grupoMom(f.m) === g.id); if (!fs.length) return "";
-      return `<p class="fav-gr">${g.e} ${g.n}</p><div class="fav-fila">${fs.map(f => {
+      return `<p class="fav-gr">${MOM_ICO[g.id] || LI.picoteo}${g.n}</p><div class="fav-fila">${fs.map(f => {
         const r = f.k.startsWith("r:") && recPorId[f.k.slice(2)];
         return `<div class="fav-card">${r ? `<button type="button" class="fav-ir" data-ir="#/r/${r.id}">` : `<div class="fav-ir">`}
           ${icoFav(f.k, f.m)}<span>${esc(f.n)}</span>${r ? "</button>" : "</div>"}${botonFav(f.k)}</div>`;
@@ -3058,7 +3091,7 @@
     const grupos = GMOM.map(g => {
       const l = sus.filter(x => grupoMom(x.m) === g.id).slice(0, 20); if (!l.length) return "";
       const id = "sc-" + g.id;
-      return `<details class="grupo" data-grupo="${id}"${gruposAbiertos.has(id) ? " open" : ""}><summary><span class="g-nombre">${g.e} ${g.n}</span><span class="g-num">${l.length}</span></summary>
+      return `<details class="grupo" data-grupo="${id}"${gruposAbiertos.has(id) ? " open" : ""}><summary><span class="g-nombre gm">${MOM_ICO[g.id] || LI.picoteo}${g.n}</span><span class="g-num">${l.length}</span></summary>
         <div class="sc-lista">${l.map(x => {
           const r = x.k.startsWith("r:") && recPorId[x.k.slice(2)];
           const extra = [...x.extra.values()];
@@ -3075,7 +3108,7 @@
     return `<div class="bq-grid">
       ${b("#/b/fav", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>`, "Comidas favoritas")}
       ${b("#/b/sus", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20 5.5l-3 3"/><path d="M4 11V9.5a4 4 0 0 1 4-4h12"/><path d="m7 21.5-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/></svg>`, "Lo que más suele comer")}
-      ${b("#/b/todos", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 9.5 4 20l.5-6.5 7-7c1.6-1.6 4-1.6 5 0s.6 3.4-2 3z"/><path d="M16 6.5c.5-1.5 2-2.5 3.5-2.5M17.5 8c1.5-.5 3 0 3.5 1M8 12l1.5 1.5M6.5 15l1 1"/></svg>`, "Todos los alimentos")}
+      ${b("#/b/todos", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 8.5c-1.6-1.6-4.2-1.4-5.6.2L3.5 20.5l11.8-6.4c1.7-1.4 1.8-4 .2-5.6z"/><path d="M15.5 8.5 19 5M16 5l-.3 3.5M19 8.5l-3.5-.3"/><path d="M8 13.5l1.5 1.5M10.5 11l1.2 1.2"/></svg>`, "Todos los alimentos")}
       ${b("#/recetas", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>`, "Recetas")}
       </div>
       <button type="button" class="bq ancho" data-ir="#/b/nocome"><span class="bq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg></span><b>No puede comer</b><span class="chev"></span></button>`;
@@ -3083,7 +3116,7 @@
   function vistaBsub(sub) {
     if (sub === "fav") return subCab("Comidas favoritas", "#/alimentos") + famFavHtml();
     if (sub === "sus") return subCab("Lo que más suele comer", "#/alimentos") + famSusHtml();
-    if (sub === "nocome") return subCab("No puede comer · No le gusta", "#/alimentos") + noComeHtml(true);
+    if (sub === "nocome") return subCab("No puede comer", "#/alimentos") + noComeHtml(true);
     return subCab("Todos los alimentos", "#/alimentos") + vistaCategorias();
   }
 

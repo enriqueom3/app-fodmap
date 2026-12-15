@@ -170,6 +170,9 @@ alimentos** (semáforo verde / amarillo / rojo).
     textos de relleno; iconos de LÍNEA del mismo estilo (nada de emojis mezclados); todo alineado a la izquierda; títulos con
     `text-wrap: balance` y párrafos con `pretty`. Plan: cada hueco = momento, plato, «✓ Ya lo ha comido» o «Idea nueva» y tres
     botones (↻ Otra, ☰ Elegir, ♡); sin «Fijar» (Elegir ya fija). Días plegados solo con el nombre. Sin leyendas ni subtítulos.
+  - **v92 iconos elegantes**: en el modo invitado no quedan emojis. Juego propio de iconos de línea `LI` (`L(path)`, trazo 1.6):
+    momentos (`MOM_ICO`), caras de hoy (`caraIco(zona)`, color por zona), fases (`FASE_ICO`), nota, Inicio y Buscar. Para un
+    icono nuevo, añadirlo a `LI` con el mismo trazo; no usar emojis en el modo invitado.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 
