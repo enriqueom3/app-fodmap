@@ -184,6 +184,9 @@ alimentos** (semáforo verde / amarillo / rojo).
     está activo «sin lactosa», es un indicador) y la lupa, que abre el buscador (`state.buscaAbierta`; cerrado, `.sticky`
     no se ve). Secciones en filas de lado a lado (`.ini-fila`, como en Inicio). Botones del plan más bajos (25 px): la
     columna no pasa de la altura del texto.
+  - **v97**: el botón de buscar es una píldora alargada «🔍 Buscar» (`.cb-pill`). Al tocarla, el buscador ocupa toda la
+    pantalla (`body.bq-over`: sin cabecera, sin barra de pestañas ni pie; buscador arriba con «Cancelar» `#bq-cerrar`).
+    Al cambiar de ruta se cierra solo.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

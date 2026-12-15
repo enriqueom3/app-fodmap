@@ -1388,6 +1388,21 @@
   .ini-ico svg{width:24px;height:24px}
   .bq-lista{margin-top:14px}
   .bq-lista .ini-ico{width:44px;height:44px;border-radius:13px}
+
+  /* v97 Botón Buscar alargado y buscador en pantalla superpuesta */
+  .cb-pill{height:44px;display:flex;align-items:center;gap:8px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:var(--sh);font:inherit;font-size:.92rem;font-weight:650;cursor:pointer}
+  .cb-pill svg{width:20px;height:20px}
+  .cb-pill:active{transform:scale(.97)}
+  .bq-cerrar{flex:none;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;padding:0 4px 0 12px;height:44px;cursor:pointer}
+  .busca:has(.bq-cerrar:not([hidden])){display:flex;align-items:center}
+  .busca:has(.bq-cerrar:not([hidden])) .search{flex:1;min-width:0}
+  body.bq-over{background:var(--bg)}
+  body.bq-over .tabbar,body.bq-over #pie{display:none}
+  body.bq-over .sticky{animation:bqEntra .22s ease-out}
+  body.bq-over #vista{animation:bqEntra .26s ease-out;min-height:70vh}
+  @keyframes bqEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){body.bq-over .sticky,body.bq-over #vista{animation:none}}
+  .bq-hint{margin:28px 4px;color:var(--muted);font-size:.95rem;text-align:center}
 </style>
 </head>
 <body>
@@ -1414,6 +1429,7 @@
       <span class="sticky-title" id="sticky-title" hidden></span>
       <input id="q" class="search" type="search"
              autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+      <button type="button" class="bq-cerrar" id="bq-cerrar" hidden>Cancelar</button>
     </div>
     <div class="row" id="niveles" aria-label="Nivel" hidden>
       <button class="chip" data-v="" aria-pressed="true">Todos</button>
@@ -5026,9 +5042,13 @@
     if (famBusca) {
       const leche = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M9.5 3v3L8 9v11.5h8V9l-1.5-3V3"/><path d="M8 13h8"/><path d="m4 4 16 16"/></svg>';
       const lupa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>';
-      $("cab-busca").innerHTML = `${lactosa ? `<span class="cb-c leche" title="Sin lactosa" role="img" aria-label="Sin lactosa">${leche}</span>` : ""}<button type="button" class="cb-c lupa${state.buscaAbierta || state.q ? " on" : ""}" data-abrir-busca aria-label="Buscar">${lupa}</button>`;
+      $("cab-busca").innerHTML = `${lactosa ? `<span class="cb-c leche" title="Sin lactosa" role="img" aria-label="Sin lactosa">${leche}</span>` : ""}<button type="button" class="cb-pill" data-abrir-busca>${lupa}<span>Buscar</span></button>`;
     }
-    document.querySelector(".sticky").hidden = (famBusca && !state.buscaAbierta && !state.q) || !!rt.bsub || ajustes || rt.tab === "informe" || rt.tab === "evitar" || rt.tab === "como" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas || !!rt.guia || !!rt.guias;
+    const over = famBusca && !!state.buscaAbierta;
+    document.body.classList.toggle("bq-over", over);
+    $("bq-cerrar").hidden = !over;
+    if (over) $("cabecera").hidden = true;
+    document.querySelector(".sticky").hidden = (famBusca && !state.buscaAbierta) || !!rt.bsub || ajustes || rt.tab === "informe" || rt.tab === "evitar" || rt.tab === "como" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas || !!rt.guia || !!rt.guias;
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
     if (!rt.form && escuchando) escuchando.stop();
     if (!enDiario || rt.form) { state.estresAbierto = false; state.estresNota = null; }
@@ -5093,7 +5113,8 @@
         $("det-info").textContent = `${n[0]} bajos · ${n[1]} con moderación · ${n[2]} altos` + (rt.cat.tipos ? ` — ${rt.cat.tipos}` : "");
         $("vista").innerHTML = vistaCategoria(rt.cat);
       } else {
-        $("vista").innerHTML = rt.bsub ? vistaBsub(rt.bsub) : state.q ? vistaResultados(items, true) : familiar ? famBuscarHtml() : vistaCategorias();
+        $("vista").innerHTML = rt.bsub ? vistaBsub(rt.bsub) : state.q ? vistaResultados(items, true)
+          : familiar && state.buscaAbierta ? `<p class="bq-hint">Escribe un alimento o una receta.</p>` : familiar ? famBuscarHtml() : vistaCategorias();
       }
     } else {
       if (familiar) $("titulo").innerHTML = `<button type="button" class="volver-sub tit-volver" data-ir="#/alimentos" aria-label="Volver">‹</button>Recetas`;
@@ -5250,7 +5271,6 @@
   });
   $("cab-busca").addEventListener("click", e => {
     if (!e.target.closest("[data-abrir-busca]")) return;
-    if (state.buscaAbierta && !state.q) { state.buscaAbierta = false; render(); return; }
     state.buscaAbierta = true; render(); setTimeout(() => $("q").focus(), 30);
   });
   $("cab-accion").addEventListener("click", () => { state.mesAbierto = !state.mesAbierto; state.mes = state.dia.slice(0, 7); render(); });
@@ -5529,10 +5549,11 @@
   });
   $("vista").addEventListener("click", e => { const b = e.target.closest("[data-gf]"); if (b) { state.gf = b.dataset.gf; render(); } });
   $("q").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+  $("bq-cerrar").addEventListener("click", () => { state.buscaAbierta = false; state.q = ""; $("q").value = ""; window.scrollTo(0, 0); render(); });
   $("q").addEventListener("input", e => { state.q = norm(e.target.value.trim()); render(); });
   window.addEventListener("hashchange", () => {
     // Al cambiar de pantalla se limpia la búsqueda y los filtros
-    state.q = ""; state.nivel = ""; state.tipo = ""; $("q").value = "";
+    state.q = ""; state.nivel = ""; state.tipo = ""; $("q").value = ""; state.buscaAbierta = false;
     document.querySelectorAll(".sticky .row").forEach(r => r.querySelectorAll(".chip").forEach((x, i) => x.setAttribute("aria-pressed", i === 0)));
     window.scrollTo(0, 0); render();
   });
