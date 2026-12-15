@@ -105,4 +105,10 @@ window.EQUIVALENCIAS = {
   // Revisión semanal 2026-12-14: zanahoria cocida (Monash: zanahoria baja); judías verdes con jamón (judías hasta 75 g; jamón curado, el habitual en España)
   "zanahoria cocida": "Zanahorias",
   "judias con jamon salteado": ["Judías verdes", "Jamón curado", "Todos los aceites vegetales"],
+  // Revisión nocturna 2026-12-15: smoothie (plátano maduro = alto; naranja exprimida = poco; resto bajo), pollo, patata industrial, yogur y rooibos sin lactosa
+  "smoothie zumo de naranja, platano, espinoca, menta, piña, kiwi": ["Zumo de naranja (recién exprimido)", "Plátano (maduro)", "Espinacas", "Todas las hierbas aromáticas (frescas y secas)", "Piña (fresca)", "Kiwi"],
+  "pollo plancha": ["Pollo", "Todos los aceites vegetales"],
+  "patata frita (industrial)": ["Patatas", "Todos los aceites vegetales"],
+  "yogurt sin lactosa": "Productos sin lactosa (p. ej. leche, yogur, quark)",
+  "rooibos con leche sin lactosa": ["Té de rooibos", "Productos sin lactosa (p. ej. leche, yogur, quark)"],
 };
