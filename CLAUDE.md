@@ -152,6 +152,9 @@ alimentos** (semáforo verde / amarillo / rojo).
     `fodmap.bienvenida`, pantalla completa `#bienv`: «¿Quién usa este móvil?» Paciente / Invitado (pone `fodmap.modo`) y
     luego la contraseña (usa `conectar`; si ya hay contraseña se salta). «Ahora no» / «Más tarde» la cierran para siempre.
     Para probarla en el navegador: añadir `?bienvenida` a la dirección.
+  - **v87**: iconos de línea (no emojis) en la bienvenida. **v88 (Enrique: «simplificar el inicio»)**: Cómo está = semana +
+    tarjeta de hoy + botón negro **«¿Qué puede comer?»** (`.cs-comer` → `#/evitar`) + comidas de hoy (sin huecos) + días
+    anteriores. «🚫 No puede comer · 😕 No le gusta» (`noComeHtml`) pasa a Comer › Alimentos, arriba; Qué comer = solo el plan.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

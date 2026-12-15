@@ -1190,6 +1190,15 @@
   .bienv-op:active{transform:scale(.98)}
   .bienv-salto{display:block;margin:12px auto 0;min-height:44px;border:0;background:none;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer}
   .bienv .nube-form{margin-top:0}
+
+  /* v88 Cómo está: botón a Qué comer */
+  .cs-comer{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin:14px 0 4px;padding:12px 18px;border:0;border-radius:20px;
+    background:var(--negro,#1d1d1b);color:#fff;font:inherit;font-size:1.06rem;text-align:left;cursor:pointer;box-shadow:var(--sh)}
+  .cs-comer span:first-child{font-size:1.4rem}
+  .cs-comer b{flex:1}
+  .cs-comer .chev{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:.8}
+  .cs-comer:active{transform:scale(.98)}
+  @media (prefers-color-scheme: dark){.cs-comer{background:var(--ink);color:var(--bg)}}
 </style>
 </head>
 <body>
@@ -2095,7 +2104,9 @@
   }
 
   // Modo familiar: «Qué comer» = lo que no puede comer o no le gusta (plegable, por categorías) y plan de 7 días
-  function vistaEvitar() {
+  function vistaEvitar() { return planHtml(); }
+  // Lo que no puede comer y lo que no le gusta: va arriba en Comer › Alimentos (modo invitado)
+  function noComeHtml() {
     const f = faseDat.f, malG = GRUPOS.filter(g => estadoGrupo(g.id) === "mal"), okG = GRUPOS.filter(g => estadoGrupo(g.id) === "ok");
     // No puede: lo que le sienta mal, lo que lleva lactosa (si es intolerante) y, salvo en personalización, lo alto
     const noPuede = new Set([...sientaMal, ...(lactosa ? D.lactosa.con : []), ...(f === "personalizacion" ? [] : items.filter(it => it.niveles.includes("alto") && !it.niveles.includes("bajo")).map(it => it.nombre))]);
@@ -2121,7 +2132,7 @@
       <p class="qc-fase">${FASES[f].e} ${esc(fraseFase)}${malG.length ? ` Le sientan mal: <b>${esc(malG.map(g => g.n.toLowerCase()).join(", "))}</b>.` : ""}${f === "personalizacion" && okG.length ? ` Ya tolera: ${esc(okG.map(g => g.n.toLowerCase()).join(", "))}.` : ""}</p>
       ${cats}
       <p class="qc-etq"><b>Al comprar, mira la etiqueta:</b> nada con ajo o cebolla (también en polvo), inulina o achicoria, miel, sirope de agave o fructosa, ni polioles (sorbitol, manitol, xilitol, maltitol). Suelen ir en caldos de brik, tomate frito, embutidos, salsas, panes y galletas «sin azúcar».</p></details>`;
-    return lista + planHtml();
+    return lista;
   }
 
   // ---------- Plan de 7 días (comida y cena): propuestas con lo que le sienta bien, fijar u otra alternativa ----------
@@ -2787,11 +2798,7 @@
       <div class="cs-barra">${barra}</div>
       <p class="cs-res">Últimos 7 días: ${resumen}</p></div>`;
     // Hoy: las comidas con su hora y, si faltan, los huecos de desayuno, comida y cena
-    const h = new Date().getHours(), hechos = new Set(cHoy.map(c => c.momento));
-    const huecos = ["desayuno", "comida", "cena"].filter(m => !hechos.has(m)).map(m => `<div class="cm-fila"><span class="cm-hora">${dos(HORA_MOMENTO[m])}:00</span>
-      <div class="cm-card hueco"><span class="cm-ico">${MOM_ICO[m]}</span><span class="cm-txt"><b>${momPorId[m].n}</b><small>${h >= HORA_MOMENTO[m] + 2 ? "Sin apuntar" : "Todavía no"}</small></span></div></div>`);
-    const filasHoy = [...cHoy.map(c => [c.t, filaComo(c)]), ...huecos.map((x, i) => [deClaveDia(hoyK).getTime() + HORA_MOMENTO[["desayuno", "comida", "cena"].filter(m => !hechos.has(m))[i]] * 36e5, x])]
-      .sort((a, b) => a[0] - b[0]).map(x => x[1]).join("");
+    const filasHoy = cHoy.map(filaComo).join("");
     // Días anteriores, plegados: una línea con lo que le sentó mal
     const abiertos = state.comoAbiertos || (state.comoAbiertos = new Set());
     const anteriores = dias.slice(1).map((k, i) => {
@@ -2808,8 +2815,8 @@
     }).join("");
     return `<div class="cs-semana">${semana}</div>
       ${hero}
-      <h2 class="sec">Hoy</h2>
-      <div class="cs-hoy">${filasHoy}</div>
+      <button type="button" class="cs-comer" data-ir="#/evitar"><span>🍽️</span><b>¿Qué puede comer?</b><span class="chev"></span></button>
+      ${cHoy.length ? `<h2 class="sec">Hoy</h2><div class="cs-hoy">${filasHoy}</div>` : ""}
       <h2 class="sec">Días anteriores</h2>
       <div class="cs-ants">${anteriores}</div>
       <button type="button" class="btn sec" data-comomas="1" style="width:100%;margin-top:10px">Ver 7 días más</button>`;
@@ -2900,7 +2907,7 @@
           return `<div class="sc-fila">${r ? `<button type="button" class="sc-ir" data-ir="#/r/${r.id}">${cuerpo}</button>` : `<div class="sc-ir">${cuerpo}</div>`}${botonFav(x.k)}</div>`;
         }).join("")}</div></details>`;
     }).join("");
-    return `<h2 class="sec">♥ Favoritas${favoritas.length ? `<small>${favoritas.length}</small>` : ""}</h2>${favHtml}
+    return `${noComeHtml()}<h2 class="sec">♥ Favoritas${favoritas.length ? `<small>${favoritas.length}</small>` : ""}</h2>${favHtml}
       ${sus.length ? `<h2 class="sec">Sus comidas<small>${sus.length}</small></h2><p class="sec-desc">Lo que apunta en su diario, de lo que más repite a lo que menos.</p>${grupos}` : ""}
       <h2 class="sec">Todos los alimentos</h2>`;
   }
