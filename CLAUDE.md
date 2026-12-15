@@ -191,6 +191,9 @@ alimentos** (semáforo verde / amarillo / rojo).
     ya no muestra lo que le sienta mal; muestra en verde los grupos que ya tolera y el botón «Qué sí puede comer» →
     `#/b/sipuede` (`siPuedeHtml`): por categorías plegadas, verde «sin problema» (nivel bajo) y ocre «solo un poco» (solo
     poca cantidad), sin lo que le sienta mal, no le gusta ni (si es intolerante) lleva lactosa. «No puede comer» sigue en Buscar.
+  - **v99 (corrección de Enrique: «que haya sección con que sí y otra que no, una al lado de la otra»)**: la tarjeta de fase
+    lleva dos botones lado a lado (`.qf-dos`): verde «Sí puede comer» → `#/b/sipuede` y rojo «No puede comer» → `#/b/nocome`.
+    Chips: grupos que tolera (✓, verde) y que le sientan mal (✕, rojo).
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

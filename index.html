@@ -1414,6 +1414,15 @@
   .sp-ley{display:flex;gap:8px;margin:0 0 12px}
   .sp-ley span{font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px}
   .sp-ley .v{background:var(--bajo-bg);color:var(--bajo)} .sp-ley .p{background:var(--poco-bg);color:var(--poco)}
+
+  /* v99 Sí puede / No puede, lado a lado */
+  .qf-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .qf-sn{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:88px;padding:12px;border:0;border-radius:16px;font:inherit;text-align:left;cursor:pointer}
+  .qf-sn .li{width:26px;height:26px}
+  .qf-sn b{font-size:.95rem;font-weight:700;line-height:1.2}
+  .qf-sn.si{background:var(--bajo-bg);color:var(--bajo)}
+  .qf-sn.no{background:var(--alto-bg);color:var(--alto)}
+  .qf-sn:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -2348,17 +2357,20 @@
     const f = faseDat.f, F = FASES[f], r = retoActivo();
     const orden = ["sin", "eliminacion", "reintroduccion", "personalizacion"], pos = orden.indexOf(f);
     const dias = f !== "sin" && faseDat.desde ? diasEntre(faseDat.desde, hoy()) + 1 : 0;
-    const okG = GRUPOS.filter(g => estadoGrupo(g.id) === "ok");
+    const okG = GRUPOS.filter(g => estadoGrupo(g.id) === "ok"), malG = GRUPOS.filter(g => estadoGrupo(g.id) === "mal");
     const gr = r && GRUPOS.find(g => g.id === r.g);
     const diaReto = r ? diasEntre(r.ini, hoy()) + 1 : 0;
     const chips = [gr && `<span class="qf-chip">Probando ${esc(gr.n.toLowerCase())}${diaReto > 0 && diaReto <= 3 ? ` · ${diaReto}/3` : ""}</span>`,
-      ...okG.map(g => `<span class="qf-chip ok">✓ ${esc(g.n)}</span>`)].filter(Boolean).join("");
+      ...okG.map(g => `<span class="qf-chip ok">✓ ${esc(g.n)}</span>`), ...malG.map(g => `<span class="qf-chip mal">✕ ${esc(g.n)}</span>`)].filter(Boolean).join("");
     return `<section class="qf-fase">
       <div class="qf-cab"><span class="qf-emo">${FASE_ICO[f] || LI.hoja}</span><div><b>${esc(F.n)}</b>${dias ? `<small>Día ${dias}</small>` : ""}</div></div>
       <div class="qf-pasos" aria-hidden="true">${orden.map((o, k) => `<i class="${k < pos ? "hecho" : k === pos ? "ahora" : ""}"></i>`).join("")}</div>
       <p class="qf-frase">${esc(fraseFaseFam(f))}</p>
       ${chips ? `<div class="qf-chips">${chips}</div>` : ""}
-      <button type="button" class="qf-ir si" data-ir="#/b/sipuede"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>Qué sí puede comer<span class="chev"></span></button></section>`;
+      <div class="qf-dos">
+        <button type="button" class="qf-sn si" data-ir="#/b/sipuede"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg><b>Sí puede comer</b></button>
+        <button type="button" class="qf-sn no" data-ir="#/b/nocome"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg><b>No puede comer</b></button>
+      </div></section>`;
   }
   // Lo que SÍ puede comer: bajo en FODMAP (verde) y, aparte, en poca cantidad (ocre); sin lo que le sienta mal, no le gusta
   // ni (si es intolerante) lo que lleva lactosa. Por categorías, plegado.
