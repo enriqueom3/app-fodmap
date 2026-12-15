@@ -1619,8 +1619,9 @@
   const normClave = c => c.startsWith("p:") ? claveProd("p", c.slice(2)) : c;
   // Lo que Claude leyó en la foto de la etiqueta
   const llevaFoto = clave => { const p = productos[normClave(clave)]; return (p && p.analisis && Array.isArray(p.analisis.lleva)) ? p.analisis.lleva.filter(l => llevaPorId[l]) : []; };
-  const LUGARES = [{ id: "casa", n: "🏠 En casa" }, { id: "fuera", n: "🍴 Fuera / restaurante" }];
-  const lugarTexto = { casa: "En casa", fuera: "Fuera" };
+  const LUGARES = [{ id: "casa", n: "🏠 En casa" }, { id: "comedor", n: "🏢 Comedor de empresa" }, { id: "fuera", n: "🍴 Fuera / restaurante" }];
+  const lugarTexto = { casa: "En casa", comedor: "Comedor", fuera: "Fuera" };
+  const lugarCuando = { casa: "cuando comes en casa", comedor: "cuando comes en el comedor", fuera: "cuando comes fuera" };
   // Hora aproximada de cada momento (el picoteo no tiene: se queda la hora de ahora)
   const HORA_MOMENTO = { desayuno: 9, media: 12, comida: 14, merienda: 17, cena: 21 };
   // Cuándo empezaron los síntomas apuntados junto a una comida (h = horas después, para la línea de tiempo)
@@ -1733,7 +1734,7 @@
     mejor = mejor.filter(y => !y.startsWith("r:"));
     return hs.culpa[clave] = mejor.length ? mejor : null;
   }
-  const nombreClave = k => k.startsWith("x:") ? (llevaPorId[k.slice(2)] || { n: k }).n.toLowerCase() : k === "l:fuera" ? "comer fuera" : k === "l:casa" ? "comer en casa" : k.startsWith("r:") ? (recPorId[k.slice(2)] || {}).nombre || k : k.startsWith("p:") ? k.slice(2) : corto(k).toLowerCase();
+  const nombreClave = k => k.startsWith("x:") ? (llevaPorId[k.slice(2)] || { n: k }).n.toLowerCase() : k === "l:fuera" ? "comer fuera" : k === "l:casa" ? "comer en casa" : k === "l:comedor" ? "comer en el comedor" : k.startsWith("r:") ? (recPorId[k.slice(2)] || {}).nombre || k : k.startsWith("p:") ? k.slice(2) : corto(k).toLowerCase();
   // Lo que se comió de verdad: ingredientes de las recetas (menos los quitados ese día) + sueltos + propios ya clasificados
   // (conPendientes: lo aún sin clasificar entra como "p:texto", para poder señalarlo como posible culpable)
   function alimentosDe(c, conPendientes) {
@@ -1771,7 +1772,7 @@
     const veces = `${h.n} ${h.n === 1 ? "vez" : "veces"}`;
     const comp = vr.nSin >= MIN_VECES ? ` (sin ${receta ? "ella" : "él"}: ${pct(vr.sin)})` : "";
     if (vr.v === "otro") return `<span class="hist">Síntomas solo ${esc(vr.otro.map(k => k.startsWith("l:")
-      ? (k === "l:fuera" ? "cuando comes fuera" : "cuando comes en casa") : "cuando lleva " + nombreClave(k)).join(" o "))} · ${veces}</span>`;
+      ? (lugarCuando[k.slice(2)] || "") : "cuando lleva " + nombreClave(k)).join(" o "))} · ${veces}</span>`;
     if (vr.v === "mal") return `<span class="hist h-mal">⚠ Síntomas ${h.k} de ${h.n} veces${comp}</span>`;
     if (vr.v === "bien") return `<span class="hist h-bien">✓ Te sienta bien · ${veces}</span>`;
     return `<span class="hist">${receta ? "La has comido" : "Comido"} ${veces}${h.k ? ` · ${h.k} con síntomas` : ""}</span>`;
@@ -3097,9 +3098,9 @@
     return cabSub(modo === "semana" ? "Informe semanal" : modo === "mes" ? "Informe del mes" : "Informe del año", true) + vistaSemana(inf, modo);
   }
   function vistaSienta() {
-    const lu = historial().lu, cf = lu.casa, ff = lu.fuera;
-    return cabSub("Qué te sienta", true) + vistaQueMeSienta() + (cf && ff && cf.n >= MIN_VECES && ff.n >= MIN_VECES
-      ? `<h2 class="sec">En casa o fuera</h2><section class="ajuste">${filaBarra("🏠 En casa", cf.k / cf.n, 1, `${pct(cf.k / cf.n)} de ${cf.n}`) + filaBarra("🍴 Fuera", ff.k / ff.n, 1, `${pct(ff.k / ff.n)} de ${ff.n}`)}</section>` : "");
+    const lu = historial().lu, con = LUGARES.filter(l => lu[l.id] && lu[l.id].n >= MIN_VECES);
+    return cabSub("Qué te sienta", true) + vistaQueMeSienta() + (con.length >= 2
+      ? `<h2 class="sec">Dónde comes</h2><section class="ajuste">${con.map(l => { const x = lu[l.id]; return filaBarra(l.n.replace(" / restaurante", ""), x.k / x.n, 1, `${pct(x.k / x.n)} de ${x.n}`); }).join("")}</section>` : "");
   }
   // Cuánto tarda en aparecer un síntoma desde la comida (por tramos de horas)
   const TRAMOS_H = [{ n: "Menos de 1 h", a: 0, b: 1 }, { n: "1 a 2 h", a: 1, b: 2 }, { n: "2 a 4 h", a: 2, b: 4 }, { n: "4 a 6 h", a: 4, b: 6 }, { n: "6 a 8 h", a: 6, b: 8 }, { n: "Más de 8 h", a: 8, b: Infinity }];
@@ -4035,8 +4036,9 @@
   function interpretar(texto) {
     const t = norm(texto);
     const res = { items: [], sint: {}, tras: null, momento: null, lugar: null };
-    if (/restaurante|fuera|bar|menu del dia|para llevar|a domicilio|glovo|just eat|uber eats/.test(t)) res.lugar = "fuera";
-    else if (/en casa|casero|hecho por mi/.test(t)) res.lugar = "casa";
+    if (/\bcomedor\b|cantina|en el trabajo|en la oficina/.test(t)) res.lugar = "comedor";
+    else if (/restaurante|\bfuera\b|\bbar\b|\bmenu del dia\b|para llevar|a domicilio|\bglovo\b|just eat|uber eats/.test(t)) res.lugar = "fuera";
+    else if (/\ben casa\b|casero|hecho por mi/.test(t)) res.lugar = "casa";
     if (/desayun/.test(t)) res.momento = "desayuno";
     else if (/meriend/.test(t)) res.momento = "merienda";
     else if (/\bcen(a|e|o|ado|ando)\b/.test(t)) res.momento = "cena";

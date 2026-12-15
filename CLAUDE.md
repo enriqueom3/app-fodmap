@@ -143,7 +143,7 @@ alimentos** (semáforo verde / amarillo / rojo).
   con arroz, a veces con tomate frito o queso).
 - Cada comida puede llevar momento (al elegirlo se pone su hora aproximada:
   desayuno 9, media mañana 12, comida 14, merienda 17, cena 21; sin momento o
-  picoteo, la hora actual) y lugar (`lugar`: "casa" | "fuera"). El lugar
+  picoteo, la hora actual) y lugar (`lugar`: "casa" | "comedor" | "fuera"; comedor de empresa desde v80, PARA LA RUTINA: compáralo también). El lugar
   entra en el análisis («síntomas solo cuando comes fuera») y en el diario
   sale la comparación casa/fuera a partir de 3 comidas de cada.
 - Historial: una comida cuenta «con síntomas» si se apuntaron con ella o hay
