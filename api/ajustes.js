@@ -34,12 +34,23 @@ const favs = a => Array.isArray(a)
       .map(f => ({ k: f.k, n: f.n, m: MOMENTOS.includes(f.m) ? f.m : "comida" })).slice(0, 300)
   : [];
 
+// Plan de 7 días: { "AAAA-MM-DD|comida|cena": { k, n, fijo } }
+function limpiarPlan(p) {
+  if (!p || typeof p !== "object" || Array.isArray(p)) return {};
+  const r = {};
+  for (const [id, v] of Object.entries(p).slice(0, 60)) {
+    if (!/^\d{4}-\d{2}-\d{2}\|(comida|cena)$/.test(id) || !v || typeof v.k !== "string" || v.k.length > 300 || typeof v.n !== "string" || v.n.length > 200) continue;
+    r[id] = { k: v.k, n: v.n, fijo: v.fijo === true };
+  }
+  return r;
+}
+
 // Solo dejamos pasar datos con la forma esperada (y de tamaño razonable)
 function limpiar(body) {
   if (!body || typeof body !== "object") return null;
   const actualizado = Number.isFinite(body.actualizado) ? body.actualizado : Date.now();
   const fase = limpiarFase(body.fase);
-  return { noMeGusta: nombres(body.noMeGusta), sientaMal: nombres(body.sientaMal), lactosa: body.lactosa === true, favoritas: favs(body.favoritas), ...(fase ? { fase } : {}), actualizado };
+  return { noMeGusta: nombres(body.noMeGusta), sientaMal: nombres(body.sientaMal), lactosa: body.lactosa === true, favoritas: favs(body.favoritas), plan: limpiarPlan(body.plan), ...(fase ? { fase } : {}), actualizado };
 }
 
 export default async function handler(req, res) {

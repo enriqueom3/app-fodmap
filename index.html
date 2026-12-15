@@ -359,7 +359,7 @@
     padding:10px 14px;min-height:52px;cursor:pointer}
   .pl-ico{flex:none;width:22px;text-align:center}
   .pl-tit{flex:none;font-weight:650}
-  .pl-val{flex:1;min-width:0;text-align:right;color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-val{flex:1;min-width:0;text-align:right;color:var(--muted);font-size:.88rem;line-height:1.3}
   .pl-val b{color:var(--ink)}
   .opc{color:var(--muted);font-weight:500}
   .chev{flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 2px;transition:transform .2s}
@@ -515,7 +515,7 @@
   .dias{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
   .semana .flecha{width:28px}
   .dia{min-width:0}
-  .rep-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rep-txt{line-height:1.3}
   .dia b{width:100%;max-width:38px;height:auto;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);box-shadow:var(--sh);font-size:.95rem;font-weight:650}
   .dia.con b{background:var(--ink);color:var(--bg)}
   .dia[aria-pressed="true"]{background:none;color:inherit} .dia[aria-pressed="true"] small{color:var(--ink)}
@@ -537,8 +537,9 @@
   .ent-cab{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:12px 14px;cursor:pointer}
   .ent-cab .ent-tit{display:flex;justify-content:flex-start;gap:6px;align-items:center}
   .ent-mal{color:var(--alto);font-size:.85rem}
-  .ent-res{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ent-res > span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  .ent-res{display:flex;align-items:flex-start;gap:8px;margin-top:2px;font-size:.92rem}
+  .ent-res > span:last-child{min-width:0;flex:1;line-height:1.3}
+  .ent-res .ent-dots{margin-top:5px}
   .ent-cab .ent-cuerpo{display:block;overflow:hidden}
   .ent-dots{flex:none;display:inline-flex;gap:3px}
   .ent-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
@@ -629,7 +630,7 @@
   details.st > summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 16px;cursor:pointer}
   details.st > summary::-webkit-details-marker{display:none}
   details.st > summary b{font-size:1rem}
-  .st-res{margin-left:auto;font-size:.8rem;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .st-res{margin-left:auto;font-size:.8rem;color:var(--muted);text-align:right;min-width:0;line-height:1.3}
   details.st[open] > summary .chev{transform:rotate(-135deg);margin-top:4px}
   .st-cuerpo{padding:0 16px 16px}
   .st-cuerpo .fila-s{box-shadow:none;background:var(--bg)}
@@ -910,7 +911,7 @@
   .tile.rec .art{width:68px;flex:none;aspect-ratio:1;border-radius:15px}
   .tile.rec .art img{width:88%}
   .tile.rec .tile-body{flex:1;min-width:0;padding:0}
-  .tile.rec .tile-name{font-size:.95rem;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tile.rec .tile-name{font-size:.95rem;font-weight:650}
   .tile.rec .tile-meta{margin-top:2px}
   .tile.rec .adapt-tag{margin-top:5px}
   /* Fondo semáforo detrás del dibujo de cada alimento y receta */
@@ -1078,7 +1079,7 @@
     background:color-mix(in srgb,var(--tile,var(--line)) 70%,var(--card))}
   .cm-ico img{width:100%;height:100%;object-fit:cover}
   .cm-txt{flex:1;min-width:0;display:flex;flex-direction:column}
-  .cm-txt b{font-weight:600;font-size:.92rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .cm-txt b{font-weight:600;font-size:.92rem;line-height:1.25}
   .cm-txt small{font-size:.78rem;color:var(--muted);margin-top:1px}
   .cm-card.mal .cm-txt small{color:var(--alto)}
   .cm-est{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem}
@@ -1087,7 +1088,16 @@
   .cs-ant + .cs-ant{border-top:1px solid var(--line)}
   .cs-ant-cab{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;text-align:left;padding:4px 0}
   .cs-ant-cab b{flex:none;width:58px;font-weight:600;font-size:.9rem}
-  .cs-ant-cab span:not(.chev){flex:1;min-width:0;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cs-ant-cab span:not(.chev){flex:1;min-width:0;font-size:.82rem;color:var(--muted);line-height:1.3}
+  .cm-card{cursor:pointer}
+  .cm-fila.abierta{align-items:start} .cm-fila.abierta .cm-hora{padding-top:20px}
+  .cm-det{background:var(--card);border-radius:0 0 16px 16px;margin-top:-10px;padding:16px 14px 10px;box-shadow:var(--sh)}
+  .cs-ant-det .cm-det{background:var(--bg);box-shadow:none}
+  .cm-det ul{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:4px}
+  .cm-det li{background:none;border:0;padding:0;font-size:.88rem;display:block;min-height:0;box-shadow:none}
+  .cm-det small{color:var(--muted)}
+  .cm-nota{margin:0 0 6px;font-size:.8rem;color:var(--muted)}
+  .cm-det .link{display:block;margin:4px 0;font-size:.85rem}
   .cs-ant-cab span.t-mal{color:var(--alto);font-weight:500}
   .cs-ant.abierto .chev{transform:rotate(-135deg);margin-top:4px}
   .cs-pt{flex:none;width:11px;height:11px;border-radius:50%;background:var(--line)}
@@ -1101,7 +1111,7 @@
   .fav-card{position:relative;flex:none;width:112px;background:var(--card);border-radius:16px;box-shadow:var(--sh)}
   .fav-ir{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;width:100%;border:0;background:none;font:inherit;color:var(--ink);text-align:center;cursor:pointer}
   .fav-ir .cm-ico{width:52px;height:52px;border-radius:14px;font-size:1.6rem}
-  .fav-ir span:last-child{font-size:.76rem;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .fav-ir span:last-child{font-size:.76rem;font-weight:600;line-height:1.2}
   .fav-card .fav-btn{position:absolute;top:2px;right:2px}
   .fav-btn{flex:none;width:44px;height:44px;border:0;background:none;border-radius:50%;font-size:1.3rem;color:var(--muted);cursor:pointer;line-height:1}
   .fav-btn.on{color:#c4456b}
@@ -1110,6 +1120,40 @@
   .sc-fila{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
   .sc-ir{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 4px;border:0;background:none;font:inherit;color:var(--ink);text-align:left}
   button.sc-ir{cursor:pointer}
+  /* v82 Qué comer: lista plegable y plan de 7 días */
+  .qc-lista{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-bottom:6px}
+  .qc-lista > summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;min-height:56px;cursor:pointer}
+  .qc-lista > summary::-webkit-details-marker,.qc-cat > summary::-webkit-details-marker{display:none}
+  .qc-tit{flex:1;font-weight:700;font-size:1rem}
+  .qc-tit span{color:var(--muted);font-weight:400}
+  .qc-lista[open] > summary .chev,.qc-cat[open] > summary .chev{transform:rotate(-135deg);margin-top:4px}
+  .qc-fase{margin:0 16px 8px;font-size:.84rem;color:var(--muted)}
+  .qc-cat{border-top:1px solid var(--line);margin:0 8px}
+  .qc-cat > summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px;min-height:52px;cursor:pointer}
+  .qc-cat > summary img{width:36px;height:27px;object-fit:contain}
+  .qc-cat .g-nombre{flex:1;font-weight:600;font-size:.9rem}
+  .qc-n{display:flex;gap:6px}
+  .qc-n i{font-style:normal;font-size:.76rem;font-weight:600;border-radius:999px;padding:3px 8px}
+  .qc-n i.r{background:var(--alto-bg);color:var(--alto)} .qc-n i.g{background:var(--line);color:var(--muted)}
+  .qc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 12px}
+  .qc-chips span{border-radius:999px;padding:6px 11px;font-size:.84rem}
+  .qc-chips .r{background:var(--alto-bg);color:var(--ink)} .qc-chips .r.suyo{box-shadow:inset 0 0 0 1.5px var(--alto);font-weight:600}
+  .qc-chips .g{background:var(--line);color:var(--ink)}
+  .qc-etq{margin:4px 16px 0;padding:12px 0 16px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+  .pl-dia{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:8px 10px 10px;margin-bottom:10px}
+  .pl-d{margin:2px 4px 6px;font-weight:700;font-size:.92rem}
+  .pl-slot{background:var(--bg);border-radius:14px;padding:6px 6px 4px;margin-top:6px}
+  .pl-slot.fijo{box-shadow:inset 0 0 0 1.5px var(--bajo)}
+  .pl-slot.hecha{display:flex;align-items:center;gap:10px;padding:8px}
+  .pl-slot.hecha .cm-ico{background:var(--bajo-bg);color:var(--bajo);font-weight:700}
+  .pl-slot > .cm-txt{padding:6px}
+  .pl-nom{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:4px;font:inherit;color:var(--ink);text-align:left}
+  button.pl-nom{cursor:pointer}
+  .pl-slot .cm-txt small:first-child{font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 1px}
+  .pl-acc{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+  .pl-b{min-height:40px;border:0;border-radius:999px;background:var(--card);padding:0 14px;font:inherit;font-size:.82rem;font-weight:600;color:var(--ink);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+  .pl-b.on{background:var(--bajo-bg);color:var(--bajo);box-shadow:none}
+  .pl-b:active{transform:scale(.95)}
 </style>
 </head>
 <body>
@@ -1161,9 +1205,9 @@
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/><path d="M8.5 12h2l1-2 1.5 4 1-2h1.5"/></svg></span>
     <span class="tab-n">Cómo está</span>
   </button>
-  <button class="tab" data-tab="evitar" aria-label="Qué evitar" hidden>
-    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span>
-    <span class="tab-n">Evitar</span>
+  <button class="tab" data-tab="evitar" aria-label="Qué comer" hidden>
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1-3 3.5-3 7 0 1.7 1.3 3 3 3"/></svg></span>
+    <span class="tab-n">Qué comer</span>
   </button>
   <button class="tab" data-tab="comer" aria-label="Comer">
     <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-1.5-1.6-4.6-1.9-6.3 0-2 2.3-1.5 6.6.6 9.6 1.4 2 3 3.4 4.4 2.9.6-.2.9-.4 1.3-.4s.7.2 1.3.4c1.4.5 3-.9 4.4-2.9 2.1-3 2.6-7.3.6-9.6-1.7-1.9-4.8-1.6-6.3 0Z"/><path d="M12 7c0-1.8.8-3.3 2.5-4"/></svg></span>
@@ -1262,6 +1306,10 @@
   try { favoritas = (JSON.parse(localStorage.getItem(K_FAV) || "[]") || []).filter(f => f && f.k); } catch { favoritas = []; }
   const guardarFavs = () => { try { localStorage.setItem(K_FAV, JSON.stringify(favoritas)); } catch {} };
   const esFav = k => favoritas.some(f => f.k === k);
+  // Plan de 7 días del modo familiar (ver planHtml)
+  const K_PLAN = "fodmap.plan";
+  let planDat;
+  try { planDat = JSON.parse(localStorage.getItem(K_PLAN) || "{}") || {}; } catch { planDat = {}; }
   const nOcultos = () => new Set([...noMeGusta, ...sientaMal]).size;
   const ICO_MAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5"/><path d="M12 17h.01"/></svg>`;
   const ICO_OCULTAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5.5 0 9 5.5 9 7 0 .7-.8 2.2-2.2 3.6M6.3 6.6C4.1 8 3 10.9 3 12c0 1.5 3.5 7 9 7 1.7 0 3.2-.5 4.5-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
@@ -1292,14 +1340,16 @@
   // Petición de revisión a la rutina de Claude (se apunta cuándo se pidió)
   const K_PED = "fodmap.revisionPedida";
   const peticion = { trabajando: false };
-  const datosLocales = () => ({ noMeGusta: [...noMeGusta], sientaMal: [...sientaMal], lactosa, fase: faseDat, favoritas, actualizado: Number(ls.get(K_ACT)) || 0 });
-  const huella = () => JSON.stringify([[...noMeGusta].sort(), [...sientaMal].sort(), lactosa, faseDat, favoritas]);
+  const datosLocales = () => ({ noMeGusta: [...noMeGusta], sientaMal: [...sientaMal], lactosa, fase: faseDat, favoritas, plan: planDat, actualizado: Number(ls.get(K_ACT)) || 0 });
+  const huella = () => JSON.stringify([[...noMeGusta].sort(), [...sientaMal].sort(), lactosa, faseDat, favoritas, planDat]);
   function aplicarRemoto(d) {
     noMeGusta = new Set(d.noMeGusta || []);
     sientaMal = new Set(d.sientaMal || []);
     lactosa = d.lactosa === true;
     favoritas = Array.isArray(d.favoritas) ? d.favoritas.filter(f => f && f.k) : [];
     guardarFavs();
+    planDat = d.plan && typeof d.plan === "object" ? d.plan : {};
+    try { localStorage.setItem(K_PLAN, JSON.stringify(planDat)); } catch {}
     if (d.fase && FASES[d.fase.f]) { faseDat = normFase(d.fase); ls.set(K_FASE, JSON.stringify(faseDat)); }
     ls.set(CLAVE, JSON.stringify([...noMeGusta]));
     ls.set(CLAVE_MAL, JSON.stringify([...sientaMal]));
@@ -1988,26 +2038,121 @@
     }).join("") + aviso;
   }
 
-  // Modo familiar: lo que no hay que comprar ni cocinar para la persona que hace la dieta
+  // Modo familiar: «Qué comer» = lo que no puede comer o no le gusta (plegable, por categorías) y plan de 7 días
   function vistaEvitar() {
-    const chips = (ns, suave, crudo) => `<div class="ev-chips${suave ? " suave" : ""}">${[...ns].sort((a, b) => a.localeCompare(b, "es")).map(n => `<span>${esc(crudo ? n : corto(n))}</span>`).join("")}</div>`;
     const f = faseDat.f, malG = GRUPOS.filter(g => estadoGrupo(g.id) === "mal"), okG = GRUPOS.filter(g => estadoGrupo(g.id) === "ok");
-    const altos = items.filter(it => it.niveles.includes("alto") && !oculto(it.nombre));
-    const sec = (t, n, d, cuerpo) => `<h2 class="sec">${t}${n ? `<small>${n}</small>` : ""}</h2>${d ? `<p class="sec-desc">${d}</p>` : ""}${cuerpo}`;
-    return `
-      <div class="ajuste"><b>${FASES[f].e} Fase: ${esc(FASES[f].n)}</b>
-        <span class="sub">${f === "eliminacion" ? "Ahora mismo no puede tomar nada de lo rojo, ni siquiera en poca cantidad."
-          : f === "reintroduccion" ? "Está probando grupos de alimentos poco a poco. Mientras, mejor sin lo rojo salvo lo que toque probar."
-          : f === "personalizacion" ? "Ya sabe qué le sienta mal: evita eso y come variado con todo lo demás."
-          : "Aún no ha empezado la dieta. Lo de abajo es lo que más suele sentar mal."}</span>
-        <button class="btn" data-ir="#/recetas" style="width:100%;margin-top:10px">Ver recetas ya adaptadas</button></div>
-      ${sientaMal.size ? sec("Le sienta mal", sientaMal.size, "Que no lleve nada de esto, ni en salsas ni en especias.", chips(sientaMal)) : ""}
-      ${noMeGusta.size ? sec("No le gusta", noMeGusta.size, "", chips(noMeGusta, true)) : ""}
-      ${malG.length ? sec("Grupos que le sientan mal", malG.length, "Lo ha comprobado en la reintroducción.", chips(malG.map(g => `${g.n} (${g.ej})`), false, true)) : ""}
-      ${lactosa ? sec("Lactosa", "", "Es intolerante: compra la versión sin lactosa. Lleva lactosa:", chips(D.lactosa.con)) : ""}
-      ${f === "personalizacion" && okG.length ? `<div class="aviso"><span>Ya tolera: ${esc(okG.map(g => g.n.toLowerCase()).join(", "))}.</span></div>` : ""}
-      ${sec("Altos en FODMAP", altos.length, f === "personalizacion" ? "Con moderación: solo los de los grupos que le sientan mal hay que evitarlos del todo." : "Los que más suelen sentar mal. Toca una categoría para verlos.", grupos(altos, "ev-"))}
-      ${sec("Al comprar, mira la etiqueta", "", "", `<div class="ajuste"><span class="sub" style="font-size:.92rem">Evita productos que lleven <b>ajo</b> o <b>cebolla</b> (también en polvo), <b>inulina</b> o achicoria, <b>miel</b>, sirope de agave o fructosa, y <b>polioles</b> (sorbitol, manitol, xilitol, maltitol). Suelen esconderse en caldos de brik, tomate frito, embutidos, salsas, panes y galletas «sin azúcar».</span></div>`)}`;
+    // No puede: lo que le sienta mal, lo que lleva lactosa (si es intolerante) y, salvo en personalización, lo alto
+    const noPuede = new Set([...sientaMal, ...(lactosa ? D.lactosa.con : []), ...(f === "personalizacion" ? [] : items.filter(it => it.niveles.includes("alto") && !it.niveles.includes("bajo")).map(it => it.nombre))]);
+    noMeGusta.forEach(n => noPuede.delete(n));
+    const porNom = new Map(items.map(it => [it.nombre, it]));
+    const cats = D.categorias.map(c => {
+      const rojo = [...noPuede].filter(n => porNom.get(n) && porNom.get(n).cat === c).sort((a, b) => a.localeCompare(b, "es"));
+      const gris = [...noMeGusta].filter(n => porNom.get(n) && porNom.get(n).cat === c).sort((a, b) => a.localeCompare(b, "es"));
+      if (!rojo.length && !gris.length) return "";
+      // Primero lo que le sienta mal a él (más importante que lo alto en general)
+      rojo.sort((a, b) => sientaMal.has(b) - sientaMal.has(a));
+      const id = "qc-" + c.id;
+      return `<details class="qc-cat" data-grupo="${id}"${gruposAbiertos.has(id) ? " open" : ""}><summary><img src="${img(c)}" alt=""><span class="g-nombre">${esc(c.nombre)}</span>
+          <span class="qc-n">${rojo.length ? `<i class="r">🚫 ${rojo.length}</i>` : ""}${gris.length ? `<i class="g">😕 ${gris.length}</i>` : ""}</span><span class="chev"></span></summary>
+        <div class="qc-chips">${rojo.map(n => `<span class="r${sientaMal.has(n) ? " suyo" : ""}">🚫 ${esc(corto(n))}</span>`).join("")}${gris.map(n => `<span class="g">😕 ${esc(corto(n))}</span>`).join("")}</div></details>`;
+    }).join("");
+    const nTot = noPuede.size + noMeGusta.size, abierto = state.qcAbierto;
+    const fraseFase = f === "eliminacion" ? "Fase de eliminación: nada de lo rojo, ni en poca cantidad."
+      : f === "reintroduccion" ? "Reintroducción: sin lo rojo salvo lo que toque probar."
+      : f === "personalizacion" ? "Ya sabe qué le sienta mal: evita eso y come variado con lo demás."
+      : "Aún no ha empezado la dieta: lo rojo es lo que más suele sentar mal.";
+    const lista = `<details class="qc-lista"${abierto ? " open" : ""} data-qc="1"><summary><span class="qc-tit">🚫 No puede comer <span>·</span> 😕 No le gusta</span><span class="g-num">${nTot}</span><span class="chev"></span></summary>
+      <p class="qc-fase">${FASES[f].e} ${esc(fraseFase)}${malG.length ? ` Le sientan mal: <b>${esc(malG.map(g => g.n.toLowerCase()).join(", "))}</b>.` : ""}${f === "personalizacion" && okG.length ? ` Ya tolera: ${esc(okG.map(g => g.n.toLowerCase()).join(", "))}.` : ""}</p>
+      ${cats}
+      <p class="qc-etq"><b>Al comprar, mira la etiqueta:</b> nada con ajo o cebolla (también en polvo), inulina o achicoria, miel, sirope de agave o fructosa, ni polioles (sorbitol, manitol, xilitol, maltitol). Suelen ir en caldos de brik, tomate frito, embutidos, salsas, panes y galletas «sin azúcar».</p></details>`;
+    return lista + planHtml();
+  }
+
+  // ---------- Plan de 7 días (comida y cena): propuestas con lo que le sienta bien, fijar u otra alternativa ----------
+  // planDat = { "AAAA-MM-DD|comida": { k, n, fijo } } (se guarda en ajustes.json; lo no tocado se calcula)
+  const PLAN_MOM = ["comida", "cena"];
+  const hashTxt = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const recetaApta = r => !adaptar(r).oculta && !r.ingredientes.some(i => i.a && (nivelIng({ a: i.a }) === "alto" || oculto(i.a) || conLactosa(i.a)));
+  // Candidatas para un momento: favoritas, luego lo que le ha sentado bien (lo que más repite primero), luego recetas aptas
+  function candidatas(m) {
+    const vistas = new Set(), l = [];
+    const mete = (k, n, sub) => { if (!vistas.has(k)) { vistas.add(k); l.push({ k, n, sub }); } };
+    const sus = susComidas(), deSus = new Map(sus.map(x => [x.k, x]));
+    const okSus = x => !x.mal && ![...alimentosDe(x.e)].some(n => excluido(n));
+    for (const fv of favoritas) if (grupoMom(fv.m) === m) {
+      const r = fv.k.startsWith("r:") && recPorId[fv.k.slice(2)], s = deSus.get(fv.k);
+      if (r ? recetaApta(r) : !s || okSus(s)) mete(fv.k, fv.n, "♥ Favorita");
+    }
+    for (const x of sus) if (grupoMom(x.m) === m && okSus(x)) mete(x.k, x.nombre, `Le sentó bien ${x.n === 1 ? "la vez que la comió" : `las ${x.n} veces`}`);
+    const recs = R.recetas.filter(r => r.tipo === "plato" && recetaApta(r));
+    recs.sort((a, b) => hashTxt(m + a.id) - hashTxt(m + b.id));
+    for (const r of recs) mete("r:" + r.id, r.nombre, "Receta apta");
+    return l;
+  }
+  function guardarPlan() {
+    const hoyK = hoy();
+    for (const k of Object.keys(planDat)) if (k.slice(0, 10) < hoyK) delete planDat[k]; // lo pasado sobra
+    try { localStorage.setItem(K_PLAN, JSON.stringify(planDat)); } catch {}
+    cambioLocal();
+  }
+  // Rellena los 7 días sin repetir plato: lo fijado o elegido manda; el resto, la primera candidata libre
+  function calcularPlan() {
+    const hoyK = hoy(), dias = [];
+    for (let i = 0; i < 7; i++) { const d = deClaveDia(hoyK); d.setDate(d.getDate() + i); dias.push(claveDia(d)); }
+    const cand = Object.fromEntries(PLAN_MOM.map(m => [m, candidatas(m)]));
+    const usadas = new Set(Object.entries(planDat).filter(([k]) => k.slice(0, 10) >= hoyK).map(([, v]) => v.k));
+    const plan = {};
+    for (const d of dias) for (const m of PLAN_MOM) {
+      const id = d + "|" + m;
+      if (planDat[id]) { plan[id] = { ...planDat[id], sub: planDat[id].fijo ? "Fijada" : "Elegida" }; continue; }
+      // Primero favoritas y lo que le sienta bien; las recetas solo rellenan lo que falta (sin repetir en la semana)
+      const l = cand[m];
+      const c = l.find(x => !usadas.has(x.k)) || null;
+      if (c) { usadas.add(c.k); plan[id] = { k: c.k, n: c.n, sub: c.sub }; }
+    }
+    return { dias, plan, cand };
+  }
+  function otraPlan(id) {
+    const { plan, cand } = calcularPlan(), m = id.split("|")[1], act = plan[id];
+    const usadas = new Set(Object.values(plan).map(x => x.k));
+    const l = cand[m]; if (!l.length) return;
+    const i = act ? l.findIndex(x => x.k === act.k) : -1;
+    let c = null;
+    for (let j = 1; j <= l.length && !c; j++) { const x = l[(i + j + l.length) % l.length]; if (!usadas.has(x.k)) c = x; }
+    if (!c) c = l[(i + 1) % l.length];
+    planDat[id] = { k: c.k, n: c.n, fijo: false };
+    guardarPlan(); render();
+  }
+  function fijarPlan(id) {
+    const { plan } = calcularPlan(), act = plan[id]; if (!act) return;
+    const antes = planDat[id] ? { ...planDat[id] } : null;
+    planDat[id] = { k: act.k, n: act.n, fijo: !(planDat[id] && planDat[id].fijo) };
+    guardarPlan(); render();
+    if (planDat[id].fijo) avisar("Fijada en el plan", () => { if (antes) planDat[id] = antes; else delete planDat[id]; guardarPlan(); render(); });
+  }
+  function planHtml() {
+    const { dias, plan } = calcularPlan(), hoyK = hoy();
+    const comidasHoy = entradas().filter(e => e.tipo === "comida" && claveDia(e.t) === hoyK);
+    const nomDia = (k, i) => i === 0 ? "Hoy" : i === 1 ? "Mañana" : mayus(deClaveDia(k).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" }));
+    const slot = (d, m) => {
+      const id = d + "|" + m;
+      const hecha = d === hoyK && comidasHoy.find(e => e.momento === m);
+      if (hecha) return `<div class="pl-slot hecha"><span class="cm-ico">✓</span><span class="cm-txt"><small>${momPorId[m].n}</small><b>${esc(nombreComida(hecha))}</b><small>Ya la ha comido</small></span></div>`;
+      const p = plan[id];
+      if (!p) return `<div class="pl-slot"><span class="cm-txt"><small>${momPorId[m].n}</small><b>Sin propuestas</b></span></div>`;
+      const fijo = !!(planDat[id] && planDat[id].fijo), r = p.k.startsWith("r:") && recPorId[p.k.slice(2)];
+      const nombre = `${icoFav(p.k, m)}<span class="cm-txt"><small>${momPorId[m].n}</small><b>${esc(p.n)}</b><small>${esc(p.sub || "")}</small></span>`;
+      return `<div class="pl-slot${fijo ? " fijo" : ""}">
+        ${r ? `<button type="button" class="pl-nom" data-ir="#/r/${r.id}">${nombre}</button>` : `<div class="pl-nom">${nombre}</div>`}
+        <div class="pl-acc">
+          <button type="button" class="pl-b${fijo ? " on" : ""}" data-plfijo="${id}" aria-pressed="${fijo}">${fijo ? "🔒 Fijada" : "🔓 Fijar"}</button>
+          ${fijo ? "" : `<button type="button" class="pl-b" data-plotra="${id}">🔄 Otra</button>`}
+          ${botonFav(p.k)}
+        </div></div>`;
+    };
+    return `<h2 class="sec">Plan de 7 días<small>comida y cena</small></h2>
+      <p class="sec-desc">Ideas con lo que le sienta bien. Fija lo que te vale y pide otra para lo demás.</p>
+      ${dias.map((d, i) => `<div class="pl-dia"><p class="pl-d">${nomDia(d, i)}</p>${PLAN_MOM.map(m => slot(d, m)).join("")}</div>`).join("")}`;
   }
 
   function vistaAjustes() {
@@ -2456,7 +2601,19 @@
   const MOM_ICO = { desayuno: "☕", media: "🍎", comida: "🍽️", merienda: "🍪", cena: "🌙", picoteo: "🥨" };
   const CARA = ["😄", "🙂", "😐", "🙁", "😣"];
   const ZONA_FRASE = ["Muy bien", "Bien", "Regular", "Mal", "Muy mal"];
-  const nombreComida = e => itemsDeEntrada(e).map(nombreItem).join(", ") || "Comida";
+  // Nombre corto de un plato para verlo de un vistazo («Pavo con pan y 2 más»); el detalle sale al tocarlo.
+  // Si la revisión de Claude ha puesto un nombre resumido (informe.json → platos[firma]), manda ese
+  function nombreComida(e) {
+    const inf = leerInforme(), pl = inf && inf.platos;
+    if (pl) { const f = firmaComida(e); if (f && typeof pl[f] === "string" && pl[f]) return pl[f]; }
+    const its = itemsDeEntrada(e);
+    if (!its.length) return "Comida";
+    const recs = its.filter(x => x.k === "r").map(nombreItem), resto = its.filter(x => x.k !== "r").map(x => nombreItem(x).toLowerCase());
+    const mas = n => `${n} ${n === 1 ? "cosa" : "cosas"} más`;
+    if (recs.length) return recs.join(" y ") + (!resto.length ? "" : resto.length === 1 && recs.length === 1 ? " con " + resto[0] : " + " + mas(resto.length));
+    const [a, ...o] = its.map(nombreItem), os = o.map(x => x.toLowerCase());
+    return !os.length ? a : os.length <= 2 ? `${a} con ${os.join(" y ")}` : `${a} con ${os[0]} y ${mas(os.length - 1)}`;
+  }
   // Síntomas de una comida: los apuntados con ella o, si no hay, los de las 8 h siguientes
   function sintDeComida(c) {
     const ss = entradas().filter(x => x.tipo === "sintoma");
@@ -2476,10 +2633,24 @@
     } else if (ya) sub += " · ya venía mal";
     const est = mal ? `<span class="cm-est mal" title="Le sentó mal">⚡</span>` : ya ? `<span class="cm-est ya" title="Ya venía con molestias">–</span>` : `<span class="cm-est ok" title="Le sentó bien">✓</span>`;
     const dentro = `${ico}<span class="cm-txt"><b>${esc(nombreComida(c))}</b><small>${esc(mayus(sub))}</small></span>${est}`;
-    const solo = recs.length === 1 && !(c.alimentos || []).length && !(c.propios || []).length;
-    return `<div class="cm-fila"><span class="cm-hora">${hora(c.t)}</span>${solo
-      ? `<button type="button" class="cm-card${mal ? " mal" : ""}" data-ir="#/r/${recs[0]}">${dentro}</button>`
-      : `<div class="cm-card${mal ? " mal" : ""}">${dentro}</div>`}</div>`;
+    const ab = state.entAbiertas.has(c.id);
+    let det = "";
+    if (ab) {
+      const sinR = new Set(c.sin || []);
+      const lineas = [
+        ...recs.map(id => { const rr = recPorId[id], quit = rr.ingredientes.filter(i => i.a && sinR.has(id + "|" + i.a)).map(i => corto(i.a).toLowerCase());
+          return `<li><b>${esc(rr.nombre)}</b>${quit.length ? ` <small>(sin ${esc(quit.join(", "))})</small>` : ""}</li>`; }),
+        ...(c.alimentos || []).map(n => `<li>${esc(corto(n))}</li>`),
+        ...(c.propios || []).map(p => `<li>${esc(mayus(p))}</li>`)
+      ].join("");
+      const ss = mal ? sintDeComida(c) : [];
+      const sint = ss.map(x => `<li class="t-mal">⚡ ${esc(mayus(textoSintomas(x.sintomas || [])))} <small>· ${Math.max(0, Math.round((x.t - c.t) / 36e5))} h después</small></li>`).join("");
+      det = `<div class="cm-det"><ul>${lineas}</ul>${sint ? `<ul>${sint}</ul>` : ""}
+        ${ya ? `<p class="cm-nota">Ya venía con molestias antes de comer: no cuenta en contra de lo que comió.</p>` : ""}
+        ${recs.map(id => `<button type="button" class="link" data-ir="#/r/${id}">Ver receta: ${esc(recPorId[id].nombre)} ›</button>`).join("")}</div>`;
+    }
+    return `<div class="cm-fila${ab ? " abierta" : ""}"><span class="cm-hora">${hora(c.t)}</span>
+      <div><button type="button" class="cm-card${mal ? " mal" : ""}" data-plegar="${c.id}" aria-expanded="${ab}">${dentro}</button>${det}</div></div>`;
   }
   function vistaComo() {
     const porDia = {};
@@ -2562,10 +2733,22 @@
       x.n++; if (hs.conSint.has(e.id)) x.mal++;
       if (e.momento) x.mom[e.momento] = (x.mom[e.momento] || 0) + 1;
     }
-    const l = [...g.values()].map(x => {
+    const variantes = [...g.values()].map(x => {
       const top = Object.entries(x.mom).sort((a, b) => b[1] - a[1])[0];
-      return { ...x, nombre: nombreComida(x.e), m: top ? top[0] : "comida" };
+      const nombres = new Map(itemsDeEntrada(x.e).map(it => [norm(nombreItem(it)), nombreItem(it)]));
+      return { ...x, nombre: nombreComida(x.e), m: top ? top[0] : "comida", set: nombres };
     }).sort((a, b) => b.n - a.n);
+    // Casi iguales (el desayuno de cada día con algo más o algo menos) van juntas: la que más se repite es la base
+    // y lo que cambia sale como «a veces también…». Se parecen si comparten al menos la mitad de lo que llevan.
+    const parecido = (a, b) => { let c = 0; a.forEach((_, k) => { if (b.has(k)) c++; }); return c / (a.size + b.size - c); };
+    const l = [];
+    for (const v of variantes) {
+      const base = l.find(x => grupoMom(x.m) === grupoMom(v.m) && parecido(x.set, v.set) >= .5);
+      if (!base) { l.push({ ...v, variantes: 1, extra: new Map() }); continue; }
+      base.n += v.n; base.mal += v.mal; base.variantes++;
+      v.set.forEach((n, k) => { if (!base.set.has(k)) base.extra.set(k, n.toLowerCase()); });
+    }
+    l.sort((a, b) => b.n - a.n);
     cacheSus = { v: verDiario, l };
     return l;
   }
@@ -2605,7 +2788,8 @@
       return `<details class="grupo" data-grupo="${id}"${gruposAbiertos.has(id) ? " open" : ""}><summary><span class="g-nombre">${g.e} ${g.n}</span><span class="g-num">${l.length}</span></summary>
         <div class="sc-lista">${l.map(x => {
           const r = x.k.startsWith("r:") && recPorId[x.k.slice(2)];
-          const meta = `${x.n} ${x.n === 1 ? "vez" : "veces"}${x.mal ? ` · <span class="t-mal">⚡ ${x.mal} con molestias</span>` : ""}`;
+          const extra = [...x.extra.values()];
+          const meta = `${x.variantes > 1 ? "Casi siempre así · " : ""}${x.n} ${x.n === 1 ? "vez" : "veces"}${x.mal ? ` · <span class="t-mal">⚡ ${x.mal} con molestias</span>` : ""}${extra.length ? `<br>A veces también: ${esc(extra.slice(0, 4).join(", "))}${extra.length > 4 ? ` y ${extra.length - 4} más` : ""}` : ""}`;
           const cuerpo = `${icoFav(x.k, x.m)}<span class="cm-txt"><b>${esc(x.nombre)}</b><small>${meta}</small></span>`;
           return `<div class="sc-fila">${r ? `<button type="button" class="sc-ir" data-ir="#/r/${r.id}">${cuerpo}</button>` : `<div class="sc-ir">${cuerpo}</div>`}${botonFav(x.k)}</div>`;
         }).join("")}</div></details>`;
@@ -4462,9 +4646,9 @@
       $("pie").innerHTML = `<p>Una comida le sentó mal si apuntó síntomas con ella o en las 8 horas siguientes. Si ya venía con molestias al comer, sale en gris: no cuenta en contra de lo que comió.</p>`;
       $("vista").innerHTML = vistaComo();
     } else if (rt.tab === "evitar") {
-      $("titulo").textContent = "Evitar";
+      $("titulo").textContent = "Qué comer";
       $("subtitulo").textContent = "";
-      $("pie").innerHTML = `<p>Lista orientativa: la ración manda. No sustituye el consejo de un médico o dietista.</p>`;
+      $("pie").innerHTML = `<p>Lista orientativa: la ración manda. Las propuestas salen de su diario (lo que le ha sentado bien) y de recetas sin nada rojo ni nada que le siente mal o no le guste. No sustituye el consejo de un médico o dietista.</p>`;
       $("vista").innerHTML = vistaEvitar();
     } else if (ajustes) {
       $("titulo").textContent = "Ajustes";
@@ -4528,7 +4712,9 @@
   $("vista").addEventListener("toggle", e => {
     const st = e.target.closest && e.target.closest("details.st");
     if (st && st.dataset.st) { st.open ? state.stAbiertas.add(st.dataset.st) : state.stAbiertas.delete(st.dataset.st); return; }
-    const d = e.target.closest && e.target.closest("details.grupo");
+    const q = e.target.closest && e.target.closest("details.qc-lista");
+    if (q && e.target === q) { state.qcAbierto = q.open; return; }
+    const d = e.target.closest && e.target.closest("details.grupo, details.qc-cat");
     if (d) d.open ? gruposAbiertos.add(d.dataset.grupo) : gruposAbiertos.delete(d.dataset.grupo);
   }, true);
   $("vista").addEventListener("change", e => {
@@ -4632,6 +4818,8 @@
     if (d.dia) { state.dia = d.dia; state.mesAbierto = false; cerrarEstres(); render(); return; }
     if (d.atras != null) { if (history.length > 1) history.back(); else location.hash = "#/informe"; return; }
     if (d.fav) { cambiarFav(d.fav); return; }
+    if (d.plotra) { otraPlan(d.plotra); return; }
+    if (d.plfijo) { fijarPlan(d.plfijo); return; }
     if (d.comodia) { const a = state.comoAbiertos || (state.comoAbiertos = new Set()); a.has(d.comodia) ? a.delete(d.comodia) : a.add(d.comodia);
       if (d.comodia === hoy()) a.delete(d.comodia); render();
       if (a.has(d.comodia)) { const el = document.querySelector(`.cs-ant-cab[data-comodia="${d.comodia}"]`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }

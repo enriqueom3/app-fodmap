@@ -107,9 +107,22 @@ alimentos** (semáforo verde / amarillo / rojo).
   o `c:<firmaComida>`): ♡ en «Sus comidas» y en cada receta (solo modo familiar). En Comer › Alimentos, arriba:
   Favoritas y **Sus comidas** (`susComidas`: comidas del diario agrupadas por `firmaComida`, por momento en `GMOM`:
   desayunos, comidas, cenas, meriendas y picoteo; veces y cuántas con molestias).
-- **Siguiente (v82):** pestaña «Qué comer» en lugar de Evitar: «No puede comer · No le gusta» juntos y plegables por
-  categoría (🚫 / 😕) y plan de 7 días (comida y cena) con 🔒 fijar, 🔄 otra alternativa y ♡; propuestas a partir de
-  lo que le sienta bien y de recetas aptas. Plan guardado en GitHub para todos los dispositivos.
+- **v82 (2026-12-15) — Qué comer y plan de 7 días.** La pestaña Evitar (`#/evitar`, `vistaEvitar`) pasa a llamarse
+  **Qué comer**: arriba, «🚫 No puede comer · 😕 No le gusta» en un solo plegable (`state.qcAbierto`) con una fila por
+  categoría (`details.qc-cat`): rojo = le sienta mal (con borde), lactosa si es intolerante y, salvo en
+  personalización, lo alto que no tiene versión baja; gris = no le gusta. Debajo, **plan de 7 días** (`planHtml`):
+  comida y cena de hoy a +6; si hoy ya apuntó ese momento sale «Ya la ha comido». Candidatas (`candidatas`):
+  favoritas → sus comidas sin molestias y sin nada excluido → recetas «plato» aptas (`recetaApta`), sin repetir en la
+  semana. 🔓 Fijar / 🔄 Otra / ♡. `planDat` (`fodmap.plan`) guarda solo lo tocado (`{ "AAAA-MM-DD|comida": {k, n,
+  fijo} }`), se sincroniza en `ajustes.json` → `plan` (validado en `api/ajustes.js`) y se borra lo pasado.
+- **Nombres de platos sin cortar (v82):** `nombreComida` resume («Pollo con arroz blanco y 3 cosas más»; receta +
+  extras) y, si existe, usa `informe.json → platos[firmaComida]` (nombre resumido por la rutina de Claude). En
+  Cómo está, tocar una comida despliega el detalle (ingredientes, síntomas y cuántas horas después, «Ver receta»).
+  Quitados los recortes con «…» de `.ent-res`, `.pl-val`, `.st-res`, `.rep-txt`, tarjetas de receta y favoritas:
+  el texto pasa a la línea siguiente.
+- **Platos casi iguales juntos (v82):** en `susComidas`, las variantes del mismo grupo de momento que comparten al
+  menos la mitad de lo que llevan (Jaccard ≥ 0,5) se juntan en la que más se repite: «Casi siempre así · N veces» y
+  «A veces también: kiwi, zumo…». Enrique lo pidió porque el desayuno es casi igual cada día.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 
