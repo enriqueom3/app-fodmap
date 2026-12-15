@@ -1835,7 +1835,7 @@
       <span class="sem-ico n-${["alto", "poco", "bajo"].find(l => it.niveles.includes(l)) || "bajo"}" aria-hidden="true">${emojiAlimento(it.nombre) ? `<span class="emo">${emojiAlimento(it.nombre)}</span>` : `<img src="${img(it.cat)}" alt="">`}</span>
       <div>
         <div class="al-top"><button type="button" class="name link-item" data-ir="${irItem("a", it.nombre)}">${esc(it.nombre)}</button>
-          <div class="badges">${it.niveles.length > 1 ? NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("") : ""}${badgeLac(it.nombre)}</div></div>
+          <div class="badges">${it.niveles.length > 1 ? NIVELES.filter(n => it.niveles.includes(n)).map(n => `<span class="badge b-${n}">${ETIQ[n]}</span>`).join("") : ""}${badgeLac(it.nombre)}${familiar && oculto(it.nombre) ? `<span class="badge b-alto">${sientaMal.has(it.nombre) ? "Le sienta mal" : "No le gusta"}</span>` : ""}</div></div>
         ${meta ? `<div class="meta">${meta}</div>` : ""}
         ${nota ? `<div class="note">${esc(nota)}</div>` : ""}${D.aeg && D.aeg[it.nombre] ? `<div class="note n-aeg"><b>Guía AEG</b> ${esc(D.aeg[it.nombre])}</div>` : ""}${doble}${hist}
       </div>
@@ -1867,7 +1867,7 @@
 
   function filtrarAlimentos(lista) {
     const palabras = state.q.split(/\s+/).filter(Boolean);
-    let res = lista.filter(it => !oculto(it.nombre) && (!state.nivel || it.niveles.includes(state.nivel)) && palabras.every(p => it.q.includes(p)));
+    let res = lista.filter(it => (familiar || !oculto(it.nombre)) && (!state.nivel || it.niveles.includes(state.nivel)) && palabras.every(p => it.q.includes(p)));
     if (palabras.length) res.sort((a, b) => (b.q.startsWith(palabras[0]) - a.q.startsWith(palabras[0])) || a.nombre.localeCompare(b.nombre, "es"));
     return res;
   }
@@ -1889,7 +1889,7 @@
 
   function vistaCategoria(c) {
     const todos = items.filter(it => it.cat === c);
-    const deCat = todos.filter(it => !oculto(it.nombre));
+    const deCat = todos.filter(it => familiar || !oculto(it.nombre));
     const ocultos = todos.length - deCat.length;
     const aviso = avisoOcultos(ocultos, `${ocultos} alimento${ocultos === 1 ? "" : "s"} oculto${ocultos === 1 ? "" : "s"} porque no te gusta${ocultos === 1 ? "" : "n"} o no te sienta${ocultos === 1 ? "" : "n"} bien.`);
     const tuyos = Object.entries(productos).filter(([, p]) => catProd(p) === c && (!state.nivel || p.analisis.nivel === state.nivel)
@@ -1921,9 +1921,9 @@
           : "Aún no ha empezado la dieta. Lo de abajo es lo que más suele sentar mal."}</span>
         <button class="btn" data-ir="#/recetas" style="width:100%;margin-top:10px">Ver recetas ya adaptadas</button></div>
       ${sientaMal.size ? sec("Le sienta mal", sientaMal.size, "Que no lleve nada de esto, ni en salsas ni en especias.", chips(sientaMal)) : ""}
+      ${noMeGusta.size ? sec("No le gusta", noMeGusta.size, "", chips(noMeGusta, true)) : ""}
       ${malG.length ? sec("Grupos que le sientan mal", malG.length, "Lo ha comprobado en la reintroducción.", chips(malG.map(g => `${g.n} (${g.ej})`), false, true)) : ""}
       ${lactosa ? sec("Lactosa", "", "Es intolerante: compra la versión sin lactosa. Lleva lactosa:", chips(D.lactosa.con)) : ""}
-      ${noMeGusta.size ? sec("No le gusta", noMeGusta.size, "", chips(noMeGusta, true)) : ""}
       ${f === "personalizacion" && okG.length ? `<div class="aviso"><span>Ya tolera: ${esc(okG.map(g => g.n.toLowerCase()).join(", "))}.</span></div>` : ""}
       ${sec("Altos en FODMAP", altos.length, f === "personalizacion" ? "Con moderación: solo los de los grupos que le sientan mal hay que evitarlos del todo." : "Los que más suelen sentar mal. Toca una categoría para verlos.", grupos(altos, "ev-"))}
       ${sec("Al comprar, mira la etiqueta", "", "", `<div class="ajuste"><span class="sub" style="font-size:.92rem">Evita productos que lleven <b>ajo</b> o <b>cebolla</b> (también en polvo), <b>inulina</b> o achicoria, <b>miel</b>, sirope de agave o fructosa, y <b>polioles</b> (sorbitol, manitol, xilitol, maltitol). Suelen esconderse en caldos de brik, tomate frito, embutidos, salsas, panes y galletas «sin azúcar».</span></div>`)}`;

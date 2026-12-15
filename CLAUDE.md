@@ -95,7 +95,8 @@ alimentos** (semáforo verde / amarillo / rojo).
   de un alimento o receta). Sin ojo/triángulo, sin «La he comido», «Editar» ni «Nueva receta»: el familiar
   no cambia los datos de la persona.
 - Evitar: fase, «Le sienta mal», grupos con reto «mal», lactosa, no le gusta, altos por categoría y qué mirar
-  en la etiqueta. Pendiente si hace falta: lista de la compra.
+  en la etiqueta. En Comer el familiar SÍ ve lo oculto, con etiqueta «Le sienta mal» o «No le gusta» (v78).
+  Pendiente si hace falta: lista de la compra.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 
