@@ -116,13 +116,31 @@ alimentos** (semáforo verde / amarillo / rojo).
   semana. 🔓 Fijar / 🔄 Otra / ♡. `planDat` (`fodmap.plan`) guarda solo lo tocado (`{ "AAAA-MM-DD|comida": {k, n,
   fijo} }`), se sincroniza en `ajustes.json` → `plan` (validado en `api/ajustes.js`) y se borra lo pasado.
 - **Nombres de platos sin cortar (v82):** `nombreComida` resume («Pollo con arroz blanco y 3 cosas más»; receta +
-  extras) y, si existe, usa `informe.json → platos[firmaComida]` (nombre resumido por la rutina de Claude). En
+  extras) y, si existe, usa `platos.json → platos[id de la comida]` (nombre resumido por la rutina nocturna; v83). En
   Cómo está, tocar una comida despliega el detalle (ingredientes, síntomas y cuántas horas después, «Ver receta»).
   Quitados los recortes con «…» de `.ent-res`, `.pl-val`, `.st-res`, `.rep-txt`, tarjetas de receta y favoritas:
   el texto pasa a la línea siguiente.
 - **Platos casi iguales juntos (v82):** en `susComidas`, las variantes del mismo grupo de momento que comparten al
   menos la mitad de lo que llevan (Jaccard ≥ 0,5) se juntan en la que más se repite: «Casi siempre así · N veces» y
   «A veces también: kiwi, zumo…». Enrique lo pidió porque el desayuno es casi igual cada día.
+
+- **v83 (2026-12-15) — Invitado, rutinas separadas, plan que aprende.**
+  - El modo familiar se llama ahora **«Invitado»** en la app (internamente sigue siendo `familiar` / `fodmap.modo = "familiar"`).
+  - **Dos rutinas en la nube** (decidido por Enrique: la gestión con Sonnet, el análisis con Opus):
+    - **Revisión nocturna** (Sonnet, cada día 04:00 Madrid, `trig_01835G4n2Ro3rfr99jMeCAoB`, la del disparador «Pedir revisión
+      ahora»): fotos de etiquetas, clasificar, recetas «De tu diario», síntomas a mano, unificar comidas, Notion y además
+      **`platos.json`** en el repo PRIVADO: `{ actualizado, platos: { idComida: "Nombre corto" }, sugerir: { comida: [...],
+      cena: [...] } }`. Los platos que en el fondo son el mismo comparten el nombre base (lo que va antes de « + »).
+      `sugerir` = lo que aprende a recomendar (le sienta bien, favoritas, lo fijado en el plan, el último informe):
+      `{ id: idComida | receta: idReceta, por: "motivo" }`, recalculado cada noche.
+    - **Análisis semanal** (Opus, lunes 07:00 Madrid, `trig_015rE5L6SFY582zDrf3tFXEa`, sin conectores): solo escribe
+      `informe.json` e `informes/`.
+  - `api/informe.js` devuelve también `platos` y `sugerir` (lee `platos.json`); la app lo guarda en `fodmap.platos`.
+  - Plan (`candidatas`): favoritas → `sugerir` de la rutina (subtítulo «✨ motivo») → sus comidas → recetas aptas; sin
+    repetir el mismo nombre base. Botón **☰ Elegir** en cada hueco: lista con buscador de todo lo apto; elegir = fijar.
+  - `susComidas` junta también las variantes con el mismo nombre base.
+  - Ajustes: **«Compartir la app»** (`navigator.share`, si no copia el enlace de Vercel; la contraseña NO va en el mensaje).
+  - Modo noche: tarjetas más claras que el fondo y borde sutil para que las secciones se distingan.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

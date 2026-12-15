@@ -1154,6 +1154,23 @@
   .pl-b{min-height:40px;border:0;border-radius:999px;background:var(--card);padding:0 14px;font:inherit;font-size:.82rem;font-weight:600;color:var(--ink);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
   .pl-b.on{background:var(--bajo-bg);color:var(--bajo);box-shadow:none}
   .pl-b:active{transform:scale(.95)}
+
+  /* v83 Elegir en el plan */
+  .pl-elegir{margin:8px 2px 4px;padding:8px;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line)}
+  .pl-busca{width:100%;min-height:42px;border:0;border-radius:999px;padding:0 16px;font:inherit;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .pl-lista{max-height:320px;overflow:auto;margin-top:6px;display:grid;gap:4px}
+  .pl-op{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;border-radius:12px;background:transparent;padding:6px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .pl-op:active,.pl-op:hover{background:var(--bg)}
+  .pl-op[hidden]{display:none}
+  .pl-op .cm-txt b{font-weight:600}
+  /* v83 Modo noche: secciones que se distinguen del fondo */
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#121210; --card:#252420; --line:#3a382f; --muted:#a39d8b;
+      --sh:0 0 0 1px rgba(255,255,255,.07),0 8px 24px rgba(0,0,0,.5)}
+    h2.sec{color:#f3eee1}
+    details.st,details.grupo,details.qc-lista,details.qc-cat,.ajuste,.pl-dia,.cs-hero,.cm-card{box-shadow:var(--sh)}
+    .pl-slot,.cs-ant,.pl-busca{background:#1a1916}
+  }
 </style>
 </head>
 <body>
@@ -1422,6 +1439,13 @@
   // Informe semanal (lo escribe la rutina de Claude cada lunes en el repo privado)
   const K_INF = "fodmap.informe";
   let ultimoInforme = 0;
+  // Nombres cortos de los platos (platos.json del repo privado, los pone la rutina de Claude cada noche)
+  const K_PLATOS = "fodmap.platos";
+  let platosCortos = null;
+  // platos.json → { platos: { idComida: nombre }, sugerir: { comida: [...], cena: [...] } } (lo que la rutina aprende a recomendar)
+  const leerPlatos = () => { if (!platosCortos) { try { const d = JSON.parse(ls.get(K_PLATOS) || "{}") || {}; platosCortos = d.platos ? d : { platos: d, sugerir: {} }; } catch { platosCortos = { platos: {}, sugerir: {} }; } } return platosCortos; };
+  const platoCorto = id => { const n = leerPlatos().platos[id]; return typeof n === "string" && n.trim() ? n.trim().slice(0, 60) : ""; };
+  const sugeridos = m => { const l = leerPlatos().sugerir[m]; return Array.isArray(l) ? l.slice(0, 40) : []; };
   async function traerInforme(forzar) {
     if (!nube.clave || !navigator.onLine || (!forzar && Date.now() - ultimoInforme < 10 * 60e3)) return;
     ultimoInforme = Date.now();
@@ -1429,7 +1453,11 @@
       const r = await llamarApi("GET", null, nube.clave, "informe");
       if (r.status !== 200) return;
       const nuevo = r.data ? JSON.stringify(r.data) : null;
-      if (nuevo !== ls.get(K_INF)) { ls.set(K_INF, nuevo); repintar(); }
+      const obj = v => v && typeof v === "object" ? v : {};
+      const pl = JSON.stringify({ platos: obj(r.platos), sugerir: obj(r.sugerir) });
+      const cambia = nuevo !== ls.get(K_INF) || pl !== ls.get(K_PLATOS);
+      ls.set(K_INF, nuevo); ls.set(K_PLATOS, pl);
+      if (cambia) { platosCortos = null; repintar(); }
     } catch {}
   }
   // Productos con foto de la etiqueta (productos.json del repo privado; Claude escribe el análisis)
@@ -2076,12 +2104,22 @@
   // Candidatas para un momento: favoritas, luego lo que le ha sentado bien (lo que más repite primero), luego recetas aptas
   function candidatas(m) {
     const vistas = new Set(), l = [];
-    const mete = (k, n, sub) => { if (!vistas.has(k)) { vistas.add(k); l.push({ k, n, sub }); } };
+    const mete = (k, n, sub) => { const b = "n:" + baseNombre(n); if (!vistas.has(k) && !vistas.has(b)) { vistas.add(k); vistas.add(b); l.push({ k, n, sub }); } };
     const sus = susComidas(), deSus = new Map(sus.map(x => [x.k, x]));
     const okSus = x => !x.mal && ![...alimentosDe(x.e)].some(n => excluido(n));
     for (const fv of favoritas) if (grupoMom(fv.m) === m) {
       const r = fv.k.startsWith("r:") && recPorId[fv.k.slice(2)], s = deSus.get(fv.k);
       if (r ? recetaApta(r) : !s || okSus(s)) mete(fv.k, fv.n, "♥ Favorita");
+    }
+    // Lo que la rutina nocturna ha aprendido a recomendar (le sienta bien, lo repite, lo fijas en el plan)
+    const porId = new Map(entradas().map(e => [e.id, e]));
+    for (const sg of sugeridos(m)) {
+      if (!sg || typeof sg !== "object") continue;
+      const r = sg.receta && recPorId[sg.receta];
+      if (r) { if (recetaApta(r)) mete("r:" + r.id, r.nombre, "✨ " + String(sg.por || "Recomendada").slice(0, 80)); continue; }
+      const e = sg.id && porId.get(sg.id); if (!e || e.tipo !== "comida") continue;
+      const f = firmaComida(e), s = f && sus.find(x => x.k === claveComida(e, f));
+      if (s ? okSus(s) : ![...alimentosDe(e)].some(n => excluido(n))) mete(claveComida(e, f), nombreComida(e), "✨ " + String(sg.por || "Le sienta bien").slice(0, 80));
     }
     for (const x of sus) if (grupoMom(x.m) === m && okSus(x)) mete(x.k, x.nombre, `Le sentó bien ${x.n === 1 ? "la vez que la comió" : `las ${x.n} veces`}`);
     const recs = R.recetas.filter(r => r.tipo === "plato" && recetaApta(r));
@@ -2130,6 +2168,22 @@
     guardarPlan(); render();
     if (planDat[id].fijo) avisar("Fijada en el plan", () => { if (antes) planDat[id] = antes; else delete planDat[id]; guardarPlan(); render(); });
   }
+  // Elegir libremente: todo lo que puede comer en ese momento (sus platos y recetas aptas), con buscador
+  function eleccionHtml(id, m) {
+    const l = candidatas(m);
+    return `<div class="pl-elegir">
+      <input type="search" class="pl-busca" data-plbusca placeholder="Buscar plato o receta…" aria-label="Buscar plato o receta">
+      <div class="pl-lista">${l.map((c, i) => `<button type="button" class="pl-op" data-plpon="${esc(id)}" data-i="${i}" data-q="${esc(norm(c.n))}">
+        ${icoFav(c.k, m)}<span class="cm-txt"><b>${esc(c.n)}</b><small>${esc(c.sub || "")}</small></span></button>`).join("")
+        || `<p class="sub">No hay platos que encajen.</p>`}</div></div>`;
+  }
+  function ponerPlan(id, i) {
+    const c = candidatas(id.split("|")[1])[i]; if (!c) return;
+    const antes = planDat[id] ? { ...planDat[id] } : null;
+    planDat[id] = { k: c.k, n: c.n, fijo: true };
+    state.plElegir = null; guardarPlan(); render();
+    avisar("Elegida y fijada", () => { if (antes) planDat[id] = antes; else delete planDat[id]; guardarPlan(); render(); });
+  }
   function planHtml() {
     const { dias, plan } = calcularPlan(), hoyK = hoy();
     const comidasHoy = entradas().filter(e => e.tipo === "comida" && claveDia(e.t) === hoyK);
@@ -2147,11 +2201,12 @@
         <div class="pl-acc">
           <button type="button" class="pl-b${fijo ? " on" : ""}" data-plfijo="${id}" aria-pressed="${fijo}">${fijo ? "🔒 Fijada" : "🔓 Fijar"}</button>
           ${fijo ? "" : `<button type="button" class="pl-b" data-plotra="${id}">🔄 Otra</button>`}
+          <button type="button" class="pl-b${state.plElegir === id ? " on" : ""}" data-plelegir="${id}" aria-expanded="${state.plElegir === id}">☰ Elegir</button>
           ${botonFav(p.k)}
-        </div></div>`;
+        </div>${state.plElegir === id ? eleccionHtml(id, m) : ""}</div>`;
     };
     return `<h2 class="sec">Plan de 7 días<small>comida y cena</small></h2>
-      <p class="sec-desc">Ideas con lo que le sienta bien. Fija lo que te vale y pide otra para lo demás.</p>
+      <p class="sec-desc">Ideas con lo que le sienta bien. Fija lo que te vale, pide otra o elige tú de la lista.</p>
       ${dias.map((d, i) => `<div class="pl-dia"><p class="pl-d">${nomDia(d, i)}</p>${PLAN_MOM.map(m => slot(d, m)).join("")}</div>`).join("")}`;
   }
 
@@ -2165,11 +2220,11 @@
       <div class="ajuste">
         <div class="seg seg-modo" role="group" aria-label="Quién usa este móvil">
           <button data-modo="persona" aria-pressed="${!familiar}">Hago la dieta</button>
-          <button data-modo="familiar" aria-pressed="${familiar}">Familiar o conviviente</button>
+          <button data-modo="familiar" aria-pressed="${familiar}">Invitado</button>
         </div>
         <span class="sub">${familiar
-          ? "Ves solo lo necesario para comprar y cocinar: Comer y Qué evitar, con sus recetas ya adaptadas. No cambia nada de sus datos."
-          : "Si quien usa este móvil es un familiar o alguien con quien vives, elige «Familiar»: verá qué comprar y qué cocinar, sin el diario ni los análisis."}</span>
+          ? "Modo invitado: ves cómo está, qué puede comer y sus comidas, para comprar y cocinar. No cambia nada de sus datos."
+          : "Si quien usa este móvil es otra persona (familia, pareja, quien cocina), elige «Invitado»: verá cómo estás y qué cocinar, sin el diario ni los análisis."}</span>
       </div>`;
     const arriba = `
       <h2 class="sec">Intolerancias</h2>
@@ -2221,8 +2276,14 @@
           </form>
           ${nube.error ? `<div class="nube-error">${esc(nube.error)}</div>` : ""}`}
       </div>`;
-    if (familiar) return modoHtml + nubeHtml;
-    return modoHtml + arriba + `
+    const compartirHtml = `
+      <h2 class="sec">Compartir la app</h2>
+      <div class="ajuste">
+        <button type="button" class="btn" data-compartir style="width:100%">📤 Compartir por WhatsApp, correo…</button>
+        <span class="sub">Envía el enlace. Para que vea tus datos, en Ajustes elige «Invitado» y pon la contraseña (dísela tú aparte, no va en el mensaje).</span>
+      </div>`;
+    if (familiar) return modoHtml + nubeHtml + compartirHtml;
+    return modoHtml + compartirHtml + arriba + `
       ${listaMal.length ? `<h2 class="sec">No te sienta bien<small>${listaMal.length}</small></h2>
         <p class="sec-desc">Lo que marcaste con el triángulo en Alimentos o desde tu historial del diario. Se oculta y las recetas se rehacen sin ello, igual que lo que no te gusta. Toca el ojo para recuperarlo.</p>
         ${grupos(listaMal, "mal-")}` : ""}
@@ -2602,10 +2663,9 @@
   const CARA = ["😄", "🙂", "😐", "🙁", "😣"];
   const ZONA_FRASE = ["Muy bien", "Bien", "Regular", "Mal", "Muy mal"];
   // Nombre corto de un plato para verlo de un vistazo («Pavo con pan y 2 más»); el detalle sale al tocarlo.
-  // Si la revisión de Claude ha puesto un nombre resumido (informe.json → platos[firma]), manda ese
+  // Si la rutina de Claude ha puesto un nombre resumido (platos.json → platos[id de la comida]), manda ese
   function nombreComida(e) {
-    const inf = leerInforme(), pl = inf && inf.platos;
-    if (pl) { const f = firmaComida(e); if (f && typeof pl[f] === "string" && pl[f]) return pl[f]; }
+    const corto = platoCorto(e.id); if (corto) return corto;
     const its = itemsDeEntrada(e);
     if (!its.length) return "Comida";
     const recs = its.filter(x => x.k === "r").map(nombreItem), resto = its.filter(x => x.k !== "r").map(x => nombreItem(x).toLowerCase());
@@ -2723,6 +2783,8 @@
     return items.length === 1 && items[0].k === "r" ? "r:" + items[0].v : "c:" + firma;
   }
   let cacheSus = null;
+  // «Tostada con pavo y café + kiwi» → «tostada con pavo y cafe»: la rutina nombra así las variantes del mismo plato
+  const baseNombre = n => norm(String(n || "").split(" + ")[0]).trim();
   function susComidas() {
     if (cacheSus && cacheSus.v === verDiario) return cacheSus.l;
     const hs = historial(), g = new Map();
@@ -2743,7 +2805,7 @@
     const parecido = (a, b) => { let c = 0; a.forEach((_, k) => { if (b.has(k)) c++; }); return c / (a.size + b.size - c); };
     const l = [];
     for (const v of variantes) {
-      const base = l.find(x => grupoMom(x.m) === grupoMom(v.m) && parecido(x.set, v.set) >= .5);
+      const base = l.find(x => grupoMom(x.m) === grupoMom(v.m) && (parecido(x.set, v.set) >= .5 || baseNombre(x.nombre) === baseNombre(v.nombre)));
       if (!base) { l.push({ ...v, variantes: 1, extra: new Map() }); continue; }
       base.n += v.n; base.mal += v.mal; base.variantes++;
       v.set.forEach((n, k) => { if (!base.set.has(k)) base.extra.set(k, n.toLowerCase()); });
@@ -4775,6 +4837,20 @@
   $("vista").addEventListener("keydown", e => { if (e.target.id === "e-q" && e.key === "Enter") e.target.blur(); });
 
   // ---------- Eventos del diario ----------
+  $("vista").addEventListener("input", e => {
+    if (!e.target.matches("[data-plbusca]")) return;
+    const q = norm(e.target.value.trim());
+    e.target.closest(".pl-elegir").querySelectorAll(".pl-op").forEach(b => { b.hidden = !!q && !b.dataset.q.includes(q); });
+  });
+  async function compartirApp() {
+    const url = "https://app-fodmap.vercel.app/";
+    const datos = { title: "App FODMAP", text: "Mi app de la dieta FODMAP: cómo estoy, qué puedo comer y recetas.", url };
+    try {
+      if (navigator.share) { await navigator.share(datos); return; }
+      await navigator.clipboard.writeText(datos.text + " " + url);
+      avisar("Enlace copiado: pégalo en WhatsApp o en un correo", null);
+    } catch (err) { if (err && err.name !== "AbortError") avisar("No se pudo compartir. Enlace: " + url, null); }
+  }
   $("vista").addEventListener("input", e => { if (e.target.id === "estres-nota") state.estresNota = e.target.value; });
   $("vista").addEventListener("input", e => {
     if (!borrador) return;
@@ -4819,6 +4895,9 @@
     if (d.atras != null) { if (history.length > 1) history.back(); else location.hash = "#/informe"; return; }
     if (d.fav) { cambiarFav(d.fav); return; }
     if (d.plotra) { otraPlan(d.plotra); return; }
+    if (d.plelegir) { state.plElegir = state.plElegir === d.plelegir ? null : d.plelegir; render(); return; }
+    if (d.plpon) { ponerPlan(d.plpon, +d.i); return; }
+    if ("compartir" in d) { compartirApp(); return; }
     if (d.plfijo) { fijarPlan(d.plfijo); return; }
     if (d.comodia) { const a = state.comoAbiertos || (state.comoAbiertos = new Set()); a.has(d.comodia) ? a.delete(d.comodia) : a.add(d.comodia);
       if (d.comodia === hoy()) a.delete(d.comodia); render();
@@ -5035,7 +5114,7 @@
     const nuevo = b.dataset.modo === "familiar";
     if (nuevo === familiar) return;
     familiar = nuevo; ls.set(K_MODO, familiar ? "familiar" : null); aplicarModo(); render();
-    avisar(familiar ? "Modo familiar: Comer y Qué evitar" : "Modo de la persona que hace la dieta", null);
+    avisar(familiar ? "Modo invitado: Cómo está, Qué comer y Comer" : "Modo de la persona que hace la dieta", null);
   });
   $("toast-deshacer").addEventListener("click", () => { if (ultimo) ultimo(); $("toast").hidden = true; });
   $("vista").addEventListener("click", e => {

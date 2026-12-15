@@ -1,7 +1,9 @@
 // Función de servidor en Vercel: lee el último informe semanal (informe.json del repo PRIVADO).
 // Lo escribe cada lunes la rutina de Claude en la nube; la app solo lo lee.
 //
-// GET /api/informe   cabecera x-clave → { data: { ...informe } | null }
+// También devuelve los nombres cortos de los platos (platos.json, los escribe la rutina cada noche).
+//
+// GET /api/informe   cabecera x-clave → { data: { ...informe } | null, platos: { idComida: nombre }, sugerir: { comida|cena: [{ id | receta, por }] } }
 
 import { preparar, leer } from "./_github.js";
 
@@ -14,8 +16,13 @@ export default async function handler(req, res) {
     return;
   }
   try {
-    const { data } = await leer(gh);
-    res.status(200).json({ data });
+    const [{ data }, pl] = await Promise.all([
+      leer(gh),
+      leer({ ...gh, url: gh.url.replace(/informe\.json$/, "platos.json") }).catch(() => ({ data: null }))
+    ]);
+    const obj = v => v && typeof v === "object" ? v : {};
+    const platos = obj(pl.data && pl.data.platos), sugerir = obj(pl.data && pl.data.sugerir);
+    res.status(200).json({ data, platos, sugerir });
   } catch (e) {
     res.status(502).json({ error: "No se pudo hablar con GitHub." });
   }
