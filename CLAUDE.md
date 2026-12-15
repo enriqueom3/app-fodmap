@@ -180,6 +180,10 @@ alimentos** (semáforo verde / amarillo / rojo).
     Elegir, Guardar); la lista de Elegir ocupa todo el ancho debajo. Lo ya comido lleva etiqueta junto al momento
     (`.pl-hecho`: «✓ Ya comido · le sentó bien», «… le sentó mal» o «ya venía mal»). Fase: icono, nombre, «Día N», barra de
     4 pasos (sin dieta → personalización), una frase y chips (reto en marcha, grupos que le sientan mal).
+  - **v96 Buscar (invitado)**: título «Buscar»; arriba a la derecha (`#cab-busca`) un círculo con la leche tachada (solo si
+    está activo «sin lactosa», es un indicador) y la lupa, que abre el buscador (`state.buscaAbierta`; cerrado, `.sticky`
+    no se ve). Secciones en filas de lado a lado (`.ini-fila`, como en Inicio). Botones del plan más bajos (25 px): la
+    columna no pasa de la altura del texto.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

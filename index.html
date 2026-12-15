@@ -1370,6 +1370,24 @@
   .qf-ir{gap:10px}
   .qf-ir .li{width:20px;height:20px;color:var(--alto)}
   @media (prefers-color-scheme: dark){.pl-c{background:#1a1916}}
+
+  /* v96 Buscar con filas, leche tachada y lupa; plan más bajo */
+  .cab-busca{position:absolute;top:0;right:0;display:flex;gap:8px;align-items:center}
+  #cabecera{position:relative}
+  .cb-c{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+  .cb-c svg{width:22px;height:22px}
+  .cb-c.leche{color:var(--alto)}
+  .cb-c.lupa{cursor:pointer}
+  .cb-c.lupa.on{background:var(--negro,var(--ink));color:#fff}
+  .bq-lista .ini-fila{min-height:64px}
+  .ini-fila.no .ini-ico{color:var(--alto)}
+  .pl-col{gap:3px}
+  .pl-c{height:25px;padding:0 9px 0 7px;border-radius:8px;font-size:.72rem;min-width:84px;gap:5px}
+  .pl-c svg{width:14px;height:14px}
+  .pl-prop{padding:10px 0}
+  .ini-ico svg{width:24px;height:24px}
+  .bq-lista{margin-top:14px}
+  .bq-lista .ini-ico{width:44px;height:44px;border-radius:13px}
 </style>
 </head>
 <body>
@@ -1378,6 +1396,7 @@
     <h1 id="titulo"></h1>
     <div class="cab-seg" id="cab-seg" hidden></div>
     <div class="cab-btns" id="cab-btns" hidden><button type="button" class="cab-accion cab-estres" id="cab-estres" aria-label="Estrés del día" aria-expanded="false"></button><div class="cab-pild"><button type="button" class="cab-accion cab-hoy" id="cab-hoy" aria-label="Volver a hoy"></button><button type="button" class="cab-accion" id="cab-accion" aria-label="Elegir mes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></div></div>
+    <div class="cab-busca" id="cab-busca" hidden></div>
     <p id="subtitulo"></p>
     <p class="ocultos-link" id="ocultos-link" hidden></p>
   </header>
@@ -3171,14 +3190,14 @@
   }
   // Buscar (modo invitado): buscador arriba y botones a cada apartado; cada uno abre su subpágina con «‹» para volver
   function famBuscarHtml() {
-    const b = (ir, ico, t) => `<button type="button" class="bq" data-ir="${ir}"><span class="bq-ico">${ico}</span><b>${t}</b></button>`;
-    return `<div class="bq-grid">
+    const b = (ir, ico, t) => `<button type="button" class="ini-fila" data-ir="${ir}"><span class="ini-ico">${ico}</span><b>${t}</b><span class="chev"></span></button>`;
+    return `<div class="bq-lista">
       ${b("#/b/fav", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>`, "Comidas favoritas")}
       ${b("#/b/sus", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5 20 5.5l-3 3"/><path d="M4 11V9.5a4 4 0 0 1 4-4h12"/><path d="m7 21.5-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/></svg>`, "Lo que más suele comer")}
       ${b("#/b/todos", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 8.5c-1.6-1.6-4.2-1.4-5.6.2L3.5 20.5l11.8-6.4c1.7-1.4 1.8-4 .2-5.6z"/><path d="M15.5 8.5 19 5M16 5l-.3 3.5M19 8.5l-3.5-.3"/><path d="M8 13.5l1.5 1.5M10.5 11l1.2 1.2"/></svg>`, "Todos los alimentos")}
       ${b("#/recetas", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>`, "Recetas")}
       </div>
-      <button type="button" class="bq ancho" data-ir="#/b/nocome"><span class="bq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg></span><b>No puede comer</b><span class="chev"></span></button>`;
+      <button type="button" class="ini-fila no" data-ir="#/b/nocome"><span class="ini-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg></span><b>No puede comer</b><span class="chev"></span></button>`;
   }
   function vistaBsub(sub) {
     if (sub === "fav") return subCab("Comidas favoritas", "#/alimentos") + famFavHtml();
@@ -5002,7 +5021,14 @@
     $("sticky-title").hidden = !rt.rec && !rt.form && !rt.editor;
     if (rt.editor) $("cabecera-det").hidden = true;
     $("niveles").hidden = !(rt.tab === "alimentos" && (rt.cat || state.q));
-    document.querySelector(".sticky").hidden = !!rt.bsub || ajustes || rt.tab === "informe" || rt.tab === "evitar" || rt.tab === "como" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas || !!rt.guia || !!rt.guias;
+    const famBusca = familiar && rt.tab === "alimentos" && !rt.cat && !rt.bsub && !det;
+    $("cab-busca").hidden = !famBusca;
+    if (famBusca) {
+      const leche = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M9.5 3v3L8 9v11.5h8V9l-1.5-3V3"/><path d="M8 13h8"/><path d="m4 4 16 16"/></svg>';
+      const lupa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>';
+      $("cab-busca").innerHTML = `${lactosa ? `<span class="cb-c leche" title="Sin lactosa" role="img" aria-label="Sin lactosa">${leche}</span>` : ""}<button type="button" class="cb-c lupa${state.buscaAbierta || state.q ? " on" : ""}" data-abrir-busca aria-label="Buscar">${lupa}</button>`;
+    }
+    document.querySelector(".sticky").hidden = (famBusca && !state.buscaAbierta && !state.q) || !!rt.bsub || ajustes || rt.tab === "informe" || rt.tab === "evitar" || rt.tab === "como" || (enDiario && !rt.form) || !!rt.prods || !!rt.prod || !!rt.ficha || !!rt.fichas || !!rt.guia || !!rt.guias;
     $("tipos").hidden = !(rt.tab === "recetas" && !rt.rec);
     if (!rt.form && escuchando) escuchando.stop();
     if (!enDiario || rt.form) { state.estresAbierto = false; state.estresNota = null; }
@@ -5044,8 +5070,8 @@
       $("pie").innerHTML = `<p>Datos de lactosa orientativos: tabla de quesos de Lactofree/Arla y J Transl Med 2020. La tolerancia de cada persona varía; ante la duda, consulta a tu médico o dietista.</p>`;
       $("vista").innerHTML = vistaAjustes();
     } else if (rt.tab === "alimentos") {
-      $("titulo").textContent = familiar ? "Buscar alimento" : "Comer";
-      $("subtitulo").textContent = lactosa ? "Modo sin lactosa activado." : "";
+      $("titulo").textContent = familiar ? "Buscar" : "Comer";
+      $("subtitulo").textContent = lactosa && !familiar ? "Modo sin lactosa activado." : "";
       $("q").placeholder = rt.cat ? `Busca en ${rt.cat.nombre.toLowerCase()}…` : familiar ? "Plátano, pollo, arroz…" : "Busca: plátano, avena, queso…";
       $("pie").innerHTML = familiar && !rt.cat && !rt.bsub && !state.q ? "" : `<p><span class="dot d-bajo"></span>Bajo: apto en raciones normales ·
         <span class="dot d-poco"></span>Poca cantidad: solo raciones pequeñas ·
@@ -5221,6 +5247,11 @@
   $("cab-estres").addEventListener("click", () => {
     const ab = !state.estresAbierto; state.estresAbierto = ab; state.estresNota = null; render();
     if (ab) window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("cab-busca").addEventListener("click", e => {
+    if (!e.target.closest("[data-abrir-busca]")) return;
+    if (state.buscaAbierta && !state.q) { state.buscaAbierta = false; render(); return; }
+    state.buscaAbierta = true; render(); setTimeout(() => $("q").focus(), 30);
   });
   $("cab-accion").addEventListener("click", () => { state.mesAbierto = !state.mesAbierto; state.mes = state.dia.slice(0, 7); render(); });
   $("vista").addEventListener("click", e => {
