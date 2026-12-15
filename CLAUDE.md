@@ -148,6 +148,10 @@ alimentos** (semáforo verde / amarillo / rojo).
     «Añadir a pantalla de inicio»; Apple no deja instalar con un botón directo). El plan **aprende de «🔄 Otra»**:
     `descartes` (`fodmap.descartes`, en `ajustes.json` → `descartes: [{ n, m, t }]`, 200 últimos, validado en
     `api/ajustes.js`); en `candidatas` lo descartado en 60 días baja (más veces, más abajo) y la rutina nocturna lo resta.
+  - **v86 Bienvenida**: la primera vez que se abre INSTALADA (`display-mode: standalone` o `navigator.standalone`) y sin
+    `fodmap.bienvenida`, pantalla completa `#bienv`: «¿Quién usa este móvil?» Paciente / Invitado (pone `fodmap.modo`) y
+    luego la contraseña (usa `conectar`; si ya hay contraseña se salta). «Ahora no» / «Más tarde» la cierran para siempre.
+    Para probarla en el navegador: añadir `?bienvenida` a la dirección.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

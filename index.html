@@ -1171,6 +1171,24 @@
     details.st,details.grupo,details.qc-lista,details.qc-cat,.ajuste,.pl-dia,.cs-hero,.cm-card{box-shadow:var(--sh)}
     .pl-slot,.cs-ant,.pl-busca{background:#1a1916}
   }
+
+  /* v86 Bienvenida */
+  .bienv{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;
+    padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);overflow:auto}
+  .bienv[hidden]{display:none}
+  .bienv-caja{width:100%;max-width:420px;text-align:center}
+  .bienv-logo{width:72px;height:72px;border-radius:18px;box-shadow:var(--sh);margin-bottom:10px}
+  .bienv h2{font-size:1.45rem;margin:4px 0}
+  .bienv .sub{display:block;margin:0 0 16px}
+  .bienv-op{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;
+    width:100%;min-height:76px;margin:0 0 10px;padding:14px 16px;border:0;border-radius:20px;background:var(--card);box-shadow:var(--sh);
+    font:inherit;color:var(--ink);cursor:pointer}
+  .bienv-op span{grid-row:1/3;font-size:1.8rem;text-align:center}
+  .bienv-op b{font-size:1.08rem}
+  .bienv-op small{color:var(--muted);line-height:1.35}
+  .bienv-op:active{transform:scale(.98)}
+  .bienv-salto{display:block;margin:12px auto 0;min-height:44px;border:0;background:none;font:inherit;color:var(--muted);text-decoration:underline;cursor:pointer}
+  .bienv .nube-form{margin-top:0}
 </style>
 </head>
 <body>
@@ -1211,6 +1229,7 @@
   <footer id="pie"></footer>
 </div>
 
+<div class="bienv" id="bienv" role="dialog" aria-modal="true" aria-labelledby="bienv-tit" hidden></div>
 <div class="toast" id="toast" role="status" hidden><span id="toast-txt"></span><button id="toast-deshacer">Deshacer</button></div>
 
 <nav class="tabbar" aria-label="Secciones">
@@ -5200,6 +5219,54 @@
 
   state.dia = hoy();
   montarRecetas();
+  // ---------- Bienvenida: la primera vez que se abre instalada, ¿paciente o invitado? y contraseña ----------
+  const K_BIENV = "fodmap.bienvenida";
+  const bienv = { paso: 1, modo: null, error: "", trabajando: false };
+  function pintarBienvenida() {
+    const el = $("bienv");
+    if (bienv.paso === 1) el.innerHTML = `<div class="bienv-caja">
+      <img src="iconos/icono-192.png" alt="" class="bienv-logo">
+      <h2 id="bienv-tit">¿Quién usa este móvil?</h2>
+      <p class="sub">Así la app te enseña lo que necesitas.</p>
+      <button type="button" class="bienv-op" data-bienv-modo="persona"><span>🙋</span><b>Paciente</b><small>Hago la dieta: apunto lo que como y cómo me sienta.</small></button>
+      <button type="button" class="bienv-op" data-bienv-modo="familiar"><span>🤝</span><b>Invitado</b><small>Cocino o vivo con quien hace la dieta: quiero ver cómo está y qué puede comer.</small></button>
+      <button type="button" class="bienv-salto" data-bienv-saltar>Ahora no</button></div>`;
+    else el.innerHTML = `<div class="bienv-caja">
+      <h2 id="bienv-tit">Contraseña</h2>
+      <p class="sub">${bienv.modo === "familiar" ? "Pídesela a quien hace la dieta. Con ella ves sus datos en este móvil." : "La de tu app, para traer tu diario y guardarlo en este móvil."}</p>
+      <form id="bienv-form" class="nube-form">
+        <input type="password" id="bienv-clave" placeholder="Contraseña" autocomplete="current-password" required>
+        <button class="btn" type="submit" ${bienv.trabajando ? "disabled" : ""}>${bienv.trabajando ? "…" : "Entrar"}</button>
+      </form>
+      ${bienv.error ? `<div class="nube-error">${esc(bienv.error)}</div>` : ""}
+      <button type="button" class="bienv-salto" data-bienv-atras>‹ Atrás</button>
+      <button type="button" class="bienv-salto" data-bienv-saltar>Más tarde (Ajustes › Guardar en GitHub)</button></div>`;
+    el.hidden = false;
+    const i = $("bienv-clave"); if (i) i.focus();
+  }
+  function cerrarBienvenida() { ls.set(K_BIENV, "1"); $("bienv").hidden = true; $("bienv").innerHTML = ""; render(); }
+  $("bienv").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.bienvModo) {
+      bienv.modo = b.dataset.bienvModo;
+      familiar = bienv.modo === "familiar"; ls.set(K_MODO, familiar ? "familiar" : null); aplicarModo();
+      if (familiar) location.hash = "#/como";
+      if (nube.clave) return cerrarBienvenida();
+      bienv.paso = 2; pintarBienvenida();
+    }
+    if ("bienvAtras" in b.dataset) { bienv.paso = 1; bienv.error = ""; pintarBienvenida(); }
+    if ("bienvSaltar" in b.dataset) cerrarBienvenida();
+  });
+  $("bienv").addEventListener("submit", async e => {
+    e.preventDefault();
+    const clave = $("bienv-clave").value; if (!clave) return;
+    bienv.trabajando = true; bienv.error = ""; pintarBienvenida();
+    await conectar(clave);
+    bienv.trabajando = false;
+    if (nube.clave) cerrarBienvenida(); else { bienv.error = nube.error || "No se pudo entrar."; pintarBienvenida(); }
+  });
+  if (location.search.includes("bienvenida") || ((matchMedia("(display-mode: standalone)").matches || navigator.standalone) && !ls.get(K_BIENV))) pintarBienvenida();
+
   render();
   sincronizar();
 
