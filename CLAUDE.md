@@ -155,6 +155,8 @@ alimentos** (semáforo verde / amarillo / rojo).
   - **v87**: iconos de línea (no emojis) en la bienvenida. **v88 (Enrique: «simplificar el inicio»)**: Cómo está = semana +
     tarjeta de hoy + botón negro **«¿Qué puede comer?»** (`.cs-comer` → `#/evitar`) + comidas de hoy (sin huecos) + días
     anteriores. «🚫 No puede comer · 😕 No le gusta» (`noComeHtml`) pasa a Comer › Alimentos, arriba; Qué comer = solo el plan.
+  - **v89**: en el plan y en «☰ Elegir», cada propuesta lleva etiqueta: verde **«✓ Ya lo ha comido · N veces · última hace X
+    días»** (`comidoInfo`: por clave de plato o receta del diario, o por nombre base) u ocre **«✨ Idea nueva»** (nunca apuntado).
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

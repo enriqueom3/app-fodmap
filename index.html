@@ -1199,6 +1199,13 @@
   .cs-comer .chev{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);opacity:.8}
   .cs-comer:active{transform:scale(.98)}
   @media (prefers-color-scheme: dark){.cs-comer{background:var(--ink);color:var(--bg)}}
+
+  /* v89 Plan: ya comido frente a idea nueva */
+  .pl-tag{display:inline-block;width:fit-content;margin:3px 0 1px;padding:2px 9px;border-radius:10px;font-size:.76rem;font-weight:600;line-height:1.5;font-style:normal}
+  .pl-tag.ya{background:color-mix(in srgb,var(--bajo) 16%,transparent);color:var(--bajo)}
+  .pl-tag.nueva{background:color-mix(in srgb,var(--poco) 20%,transparent);color:#8a6418}
+  .cm-txt .pl-tag{display:block}
+  @media (prefers-color-scheme: dark){.pl-tag.nueva{color:#e2b75a}.pl-tag.ya{color:#a9bf73}}
 </style>
 </head>
 <body>
@@ -2218,7 +2225,7 @@
     return `<div class="pl-elegir">
       <input type="search" class="pl-busca" data-plbusca placeholder="Buscar plato o receta…" aria-label="Buscar plato o receta">
       <div class="pl-lista">${l.map((c, i) => `<button type="button" class="pl-op" data-plpon="${esc(id)}" data-i="${i}" data-q="${esc(norm(c.n))}">
-        ${icoFav(c.k, m)}<span class="cm-txt"><b>${esc(c.n)}</b><small>${esc(c.sub || "")}</small></span></button>`).join("")
+        ${icoFav(c.k, m)}<span class="cm-txt"><b>${esc(c.n)}</b>${etiquetaComido(c.k, c.n)}</span></button>`).join("")
         || `<p class="sub">No hay platos que encajen.</p>`}</div></div>`;
   }
   function ponerPlan(id, i) {
@@ -2228,6 +2235,29 @@
     state.plElegir = null; guardarPlan(); render();
     avisar("Elegida y fijada", () => { if (antes) planDat[id] = antes; else delete planDat[id]; guardarPlan(); render(); });
   }
+  // ¿Ya lo ha comido? Por clave (plato del diario o receta) y por nombre base; veces y última vez
+  let cacheComido = null;
+  function comidoInfo(k, n) {
+    if (!cacheComido || cacheComido.v !== verDiario) {
+      const m = new Map(), sube = (key, t) => { const x = m.get(key) || { n: 0, t: 0 }; x.n++; x.t = Math.max(x.t, t); m.set(key, x); };
+      for (const e of entradas()) if (e.tipo === "comida") {
+        const f = firmaComida(e); if (!f) continue;
+        const ks = new Set([claveComida(e, f), "n:" + baseNombre(nombreComida(e))]);
+        for (const it of itemsDeEntrada(e)) if (it.k === "r") ks.add("r:" + it.v);
+        ks.forEach(key => sube(key, e.t));
+      }
+      cacheComido = { v: verDiario, m };
+    }
+    return cacheComido.m.get(k) || (n && cacheComido.m.get("n:" + baseNombre(n))) || null;
+  }
+  function etiquetaComido(k, n) {
+    const x = comidoInfo(k, n);
+    if (!x) return `<span class="pl-tag nueva">✨ Idea nueva</span>`;
+    const dias = Math.floor((deClaveDia(hoy()) - deClaveDia(claveDia(x.t))) / 864e5);
+    const cuando = dias <= 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`;
+    return `<span class="pl-tag ya">✓ Ya lo ha comido · ${x.n} ${x.n === 1 ? "vez" : "veces"} · última ${cuando}</span>`;
+  }
+  const subPlan = s => s && s !== "Receta apta" && !/^Le sentó bien/.test(s) ? `<small>${esc(s)}</small>` : "";
   function planHtml() {
     const { dias, plan } = calcularPlan(), hoyK = hoy();
     const comidasHoy = entradas().filter(e => e.tipo === "comida" && claveDia(e.t) === hoyK);
@@ -2239,7 +2269,7 @@
       const p = plan[id];
       if (!p) return `<div class="pl-slot"><span class="cm-txt"><small>${momPorId[m].n}</small><b>Sin propuestas</b></span></div>`;
       const fijo = !!(planDat[id] && planDat[id].fijo), r = p.k.startsWith("r:") && recPorId[p.k.slice(2)];
-      const nombre = `${icoFav(p.k, m)}<span class="cm-txt"><small>${momPorId[m].n}</small><b>${esc(p.n)}</b><small>${esc(p.sub || "")}</small></span>`;
+      const nombre = `${icoFav(p.k, m)}<span class="cm-txt"><small>${momPorId[m].n}</small><b>${esc(p.n)}</b>${etiquetaComido(p.k, p.n)}${subPlan(p.sub)}</span>`;
       return `<div class="pl-slot${fijo ? " fijo" : ""}">
         ${r ? `<button type="button" class="pl-nom" data-ir="#/r/${r.id}">${nombre}</button>` : `<div class="pl-nom">${nombre}</div>`}
         <div class="pl-acc">
@@ -2250,7 +2280,7 @@
         </div>${state.plElegir === id ? eleccionHtml(id, m) : ""}</div>`;
     };
     return `<h2 class="sec">Plan de 7 días<small>comida y cena</small></h2>
-      <p class="sec-desc">Ideas con lo que le sienta bien. Fija lo que te vale, pide otra o elige tú de la lista.</p>
+      <p class="sec-desc">Ideas con lo que le sienta bien. <span class="pl-tag ya">✓ Ya lo ha comido</span> sale en su diario; <span class="pl-tag nueva">✨ Idea nueva</span> no lo ha probado aún.</p>
       ${dias.map((d, i) => `<div class="pl-dia"><p class="pl-d">${nomDia(d, i)}</p>${PLAN_MOM.map(m => slot(d, m)).join("")}</div>`).join("")}`;
   }
 
