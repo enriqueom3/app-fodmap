@@ -355,6 +355,7 @@ RECETAS = {
     "_tuya-picoteo": cuenco("#ffffff", "#ebe5d8", "#f4e6c4") + "".join(aceituna(x, y, c) for x, y, c in [(48, 46, "#556b2f"), (58, 44, "#2b2b22"), (68, 47, "#556b2f"), (62, 50, "#2b2b22")]),
     "_tuya-postre": cuenco("#f6efe2", "#e8dcc6", "#fbfaf6") + fresa(52, 44, .8) + arandano(64, 47) + arandano(70, 45) + '<ellipse cx="60" cy="48" rx="5" ry="2" fill="#f3e6c0"/>',
     # De tu diario
+    "macarrones-ternera-sin-gluten": plato() + macarrones([(44, 60, -20), (54, 56, 30), (66, 58, -10), (76, 62, 20), (50, 66, 10), (64, 66, -30), (80, 56, 60)]) + albondiga(56, 58, 4) + albondiga(70, 62, 4) + queso_cuna(86, 52, 0.6) + hoja(34, 58, -30, "#3f9a52"),
     "tortitas-maiz-nueces": plato() + tortita_arroz(44, 60, 17, 7.5) + tortita_arroz(76, 56, 17, 7.5) + nuez(40, 56) + nuez(50, 59) + nuez(72, 52) + nuez(82, 55) + nuez(60, 70),
     "tortitas-maiz-pavo": plato() + tortita_arroz(44, 60, 17, 7.5) + tortita_arroz(76, 56, 17, 7.5)
         + '<path d="M32 57Q38 50 46 54Q54 50 56 57Q50 62 42 61Q35 62 32 57Z" fill="#f2b8b0"/><path d="M64 53Q70 46 78 50Q86 46 88 53Q82 58 74 57Q67 58 64 53Z" fill="#f2b8b0"/>'

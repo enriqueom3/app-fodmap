@@ -81,6 +81,23 @@
       ],
       consejos: "Mira la etiqueta de las tortitas: que solo lleven maíz, sin trigo ni inulina. Las nueces, mejor sin sal ni aderezos."
     },
+    {
+      id: "macarrones-ternera-sin-gluten", tipo: "plato", nombre: "Macarrones sin gluten con ternera y queso sin lactosa",
+      raciones: 1, tiempo: "20 min",
+      ingredientes: [
+        { t: "Macarrones de maíz, 80 g en crudo", a: "Pasta de maíz" },
+        { t: "Ternera picada o en dados, 120 g", a: "Ternera" },
+        { t: "Queso sin lactosa rallado, 2 cucharadas", a: SIN_LACTOSA, nota: "Mira que sea sin lactosa y sin ajo ni cebolla en polvo" },
+        { t: "Aceite de oliva, 1 cucharada", a: ACEITE }
+      ],
+      pasos: [
+        "Cuece los macarrones en agua con sal el tiempo que diga el paquete (la pasta de maíz se pasa pronto: vigílala). Escúrrelos.",
+        "Dora la ternera en una sartén con el aceite hasta que esté hecha por dentro.",
+        "Mezcla la pasta con la carne y espolvorea el queso sin lactosa por encima.",
+        "Tapa un minuto para que el queso se funda y sirve caliente."
+      ],
+      consejos: "Si añades salsa de tomate, que sea casera o sin ajo ni cebolla: la comercial suele llevarlos. En el queso, mira que ponga «sin lactosa»."
+    },
   ];
 
   for (const r of delDiario) r.origen = "diario";
