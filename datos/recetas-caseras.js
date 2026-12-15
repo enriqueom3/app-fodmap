@@ -252,7 +252,8 @@
         { t: "Pechuga o contramuslo de pollo en dados, 600 g", a: POLLO },
         { t: "Leche de coco light, 200 ml", a: "Leche de coco light (en lata)", nota: "La light es baja; la normal, solo en poca cantidad" },
         { t: "Tomate troceado en conserva, 200 g", a: "Tomate en conserva (entero o troceado)" },
-        { t: "Cúrcuma, comino, cilantro molido y jengibre, 1 cucharadita de cada", a: ESPECIAS, nota: "No uses curry en polvo de mezcla: suele llevar ajo o cebolla" },
+        { t: "Cúrcuma, cilantro molido y jengibre, 1 cucharadita de cada", a: ESPECIAS, nota: "No uses curry en polvo de mezcla: suele llevar ajo o cebolla" },
+        { t: "Comino, 1 cucharadita", a: "Comino" },
         { t: "Espinacas, 2 puñados", a: "Espinacas" },
         { t: "Aceite con ajo, 2 cucharadas", a: AJO },
         { t: "Arroz basmati, 300 g en crudo", a: "Arroz" },
@@ -295,7 +296,7 @@
         { t: "Patata, 1 grande", a: "Patatas" },
         { t: "Parte verde de 1 puerro", a: "Puerro (solo la parte verde)" },
         { t: "Aceite de oliva, 2 cucharadas", a: ACEITE },
-        { t: "Comino, ½ cucharadita", a: ESPECIAS },
+        { t: "Comino, ½ cucharadita", a: "Comino" },
         { ...CALDO, t: "Caldo casero sin ajo ni cebolla o agua, 1 litro" },
         { t: "Sal" }
       ],

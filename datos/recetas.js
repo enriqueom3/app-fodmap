@@ -270,7 +270,8 @@ window.RECETAS = {
         { t: "Zanahorias en trozos, 800 g", a: "Zanahorias" },
         { t: "Aceite de oliva, 2 cucharadas", a: "Todos los aceites vegetales" },
         { t: "Aceite con ajo, 2 cucharadas", a: "Aceite aromatizado con ajo o cebolla (sin trozos)" },
-        { t: "Semillas de mostaza, cilantro, comino, cúrcuma y cardamomo molidos", a: "Todas las especias puras (excepto ajo y cebolla en polvo)" },
+        { t: "Semillas de mostaza, cilantro, cúrcuma y cardamomo molidos", a: "Todas las especias puras (excepto ajo y cebolla en polvo)" },
+        { t: "Comino molido", a: "Comino" },
         { t: "Guindilla en polvo, una pizca (opcional)", a: "Guindilla" },
         { t: "Caldo casero sin ajo ni cebolla, 1 litro", n: "bajo", nota: "El caldo de brik suele llevar ajo o cebolla" },
         { t: "Agua, 500 ml" }
@@ -340,7 +341,7 @@ window.RECETAS = {
       ingredientes: [
         { t: "Zanahorias peladas, 500 g", a: "Zanahorias" },
         { t: "Aceite con ajo, 1½ cucharadas", a: "Aceite aromatizado con ajo o cebolla (sin trozos)" },
-        { t: "Comino, 1 cucharadita", a: "Todas las especias puras (excepto ajo y cebolla en polvo)" },
+        { t: "Comino, 1 cucharadita", a: "Comino" },
         { t: "Sal y pimienta" }
       ],
       pasos: [

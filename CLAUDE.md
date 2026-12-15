@@ -80,6 +80,10 @@ alimentos** (semáforo verde / amarillo / rojo).
 - **Cada receta nueva necesita su entrada en `sustituciones.js`** (f/p y, si
   hace falta, cambios propios); el comprobador avisa si falta.
 - Ojo: lo oculto en Safari y en la app instalada en iPhone no se comparte.
+- **«Me sienta mal» a mano (v76)**: triángulo junto al ojo en cada alimento → `sientaMal` (mismo efecto que
+  «no me gusta»: se oculta y las recetas se rehacen). Antes solo se podía desde el informe del diario.
+  Para que funcione con especias concretas, las recetas con comino usan `a: "Comino"` (no «Todas las especias»).
+- **Filtro «Tuyas» en Recetas (v76)**: chip y tarjeta «Tus recetas» (`state.tipo = "_tuyas"`): las `tuya` y `version`.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

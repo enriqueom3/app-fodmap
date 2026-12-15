@@ -317,7 +317,7 @@ window.ALIMENTOS = {
       nombre: "Hierbas, especias y condimentos",
       emoji: "🌿",
       tipos: "Fructanos (ajo, cebolla)",
-      bajo: ["Aceitunas","Agar-agar","Alcaparras (en vinagre)","Alga kombu","Cebolleta (parte verde)","Concentrado de tomate","Espirulina","Guindilla","Hierba limón (citronela)","Jalapeños (encurtidos)","Jengibre","Levadura nutricional","Mayonesa","Miso","Mostaza","Pepinillo en vinagre","Rábano picante","Salsa de ostras","Salsa de pescado","Salsa de soja","Salsa Worcestershire","Todas las especias puras (excepto ajo y cebolla en polvo)","Todas las hierbas aromáticas (frescas y secas)","Vinagre de arroz","Vinagre de manzana","Vinagre de vino","Wasabi en polvo"],
+      bajo: ["Aceitunas","Agar-agar","Alcaparras (en vinagre)","Alga kombu","Cebolleta (parte verde)","Comino","Concentrado de tomate","Espirulina","Guindilla","Hierba limón (citronela)","Jalapeños (encurtidos)","Jengibre","Levadura nutricional","Mayonesa","Miso","Mostaza","Pepinillo en vinagre","Pimienta blanca","Rábano picante","Salsa de ostras","Salsa de pescado","Salsa de soja","Salsa Worcestershire","Todas las especias puras (excepto ajo y cebolla en polvo)","Todas las hierbas aromáticas (frescas y secas)","Vinagre de arroz","Vinagre de manzana","Vinagre de vino","Wasabi en polvo"],
       poco: ["Kétchup (una cucharada)","Tomate seco","Vinagre balsámico"],
       alto: ["Ajo","Alioli","Bechamel","Caldo de verduras (con ajo o cebolla)","Cebolla","Cebolleta (parte blanca)","Chalota","Mezclas de especias y adobos (con ajo, chalota, cebolla o setas secas)","Pasta de wasabi","Salsa agridulce","Salsa barbacoa","Tomate frito comercial","Tzatziki (salsa griega de yogur)"]
     },

@@ -140,6 +140,8 @@
   .gusto svg{width:21px;height:21px}
   .gusto:active{background:var(--line)}
   .gusto.mostrar{color:var(--bajo)}
+  .gustos{display:flex;flex:none;gap:2px}
+  .gustos .gusto+.gusto{margin-left:0}
   .aviso{display:flex;align-items:center;gap:10px;background:var(--card);border:1px dashed var(--line);
     border-radius:12px;padding:10px 14px;margin:14px 0 4px;color:var(--muted);font-size:.88rem}
   .aviso a,.link{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
@@ -1175,6 +1177,7 @@
   } catch {} };
   const oculto = n => noMeGusta.has(n) || sientaMal.has(n);
   const nOcultos = () => new Set([...noMeGusta, ...sientaMal]).size;
+  const ICO_MAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5"/><path d="M12 17h.01"/></svg>`;
   const ICO_OCULTAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5.5 0 9 5.5 9 7 0 .7-.8 2.2-2.2 3.6M6.3 6.6C4.1 8 3 10.9 3 12c0 1.5 3.5 7 9 7 1.7 0 3.2-.5 4.5-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
   const ICO_MOSTRAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c0-1.5 3.5-7 9-7s9 5.5 9 7-3.5 7-9 7-9-5.5-9-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
   // ---------- Intolerancia a la lactosa (se guarda en este móvil) ----------
@@ -1811,7 +1814,7 @@
       </div>
       ${oculto(it.nombre)
         ? `<button class="gusto mostrar" data-mostrar="${esc(it.nombre)}" aria-label="Volver a mostrar ${esc(it.nombre)}">${ICO_MOSTRAR}</button>`
-        : `<button class="gusto" data-ocultar="${esc(it.nombre)}" aria-label="No me gusta: ocultar ${esc(it.nombre)}">${ICO_OCULTAR}</button>`}
+        : `<span class="gustos"><button class="gusto" data-sientamal="${esc(it.nombre)}" aria-label="Me sienta mal: evitar ${esc(it.nombre)}" title="Me sienta mal">${ICO_MAL}</button><button class="gusto" data-ocultar="${esc(it.nombre)}" aria-label="No me gusta: ocultar ${esc(it.nombre)}" title="No me gusta">${ICO_OCULTAR}</button></span>`}
     </li>`;
   }
 
@@ -1932,7 +1935,7 @@
       </div>
 
       ${listaMal.length ? `<h2 class="sec">No te sienta bien<small>${listaMal.length}</small></h2>
-        <p class="sec-desc">Lo marcaste desde tu historial del diario. Se oculta y las recetas se rehacen sin ello, igual que lo que no te gusta. Toca el ojo para recuperarlo.</p>
+        <p class="sec-desc">Lo que marcaste con el triángulo en Alimentos o desde tu historial del diario. Se oculta y las recetas se rehacen sin ello, igual que lo que no te gusta. Toca el ojo para recuperarlo.</p>
         ${grupos(listaMal, "mal-")}` : ""}
 
       <h2 class="sec">Lo que no te gusta<small>${lista.length}</small></h2>
@@ -1987,7 +1990,7 @@
   function vistaRecetas() { return vistaRecetasLista(); }
   function vistaRecetasLista() {
     const palabras = state.q.split(/\s+/).filter(Boolean);
-    const candidatas = R.recetas.filter(r => (!state.tipo || r.tipo === state.tipo) && palabras.every(p => r.q.includes(p)));
+    const candidatas = R.recetas.filter(r => (!state.tipo || (state.tipo === "_tuyas" ? !!TUYAS[r.origen] : r.tipo === state.tipo)) && palabras.every(p => r.q.includes(p)));
     const res = candidatas.filter(r => !recetaOculta(r));
     const nOc = candidatas.length - res.length;
     const aviso = avisoOcultos(nOc, `${nOc} receta${nOc === 1 ? "" : "s"} oculta${nOc === 1 ? "" : "s"} porque su base no te gusta${sientaMal.size ? ", no te sienta bien" : ""}${lactosa ? " o lleva lactosa" : ""}.`);
@@ -2009,7 +2012,12 @@
     // Sin filtros: agrupadas por tipo. Con filtro o búsqueda: rejilla única.
     if (!state.tipo && !palabras.length) {
       // Como las categorías de alimentos: una tarjeta ancha por tipo; al tocarla, se ven sus recetas
-      return nueva + `<div class="grid cats rec-tipos">${R.tipos.map(t => {
+      const nMias = res.filter(r => TUYAS[r.origen]).length;
+      const mias = nMias ? `<button class="tile cat" data-rtipo="_tuyas" style="--tile:#e6dfcc" aria-label="Tus recetas: ${nMias}">
+          <div class="tile-body"><div class="tile-name">Tus recetas</div>
+            <div class="counts"><span><b class="n-bajo">${nMias}</b> receta${nMias === 1 ? "" : "s"} que has metido tú</span></div></div>
+          <div class="art"><img src="img/recetas/_tuya-${(res.find(r => TUYAS[r.origen]) || {}).tipo || R.tipos[0].id}.svg" alt=""></div></button>` : "";
+      return nueva + `<div class="grid cats rec-tipos">${mias}${R.tipos.map(t => {
         const del = res.filter(r => r.tipo === t.id);
         if (!del.length) return "";
         const tuyas = del.filter(r => TUYAS[r.origen] || r.origen === "diario").length;
@@ -4466,7 +4474,7 @@
   setInterval(() => { if (document.visibilityState === "visible") sincronizar(); }, 20000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sincronizar(); });
 
-  $("tipos").innerHTML = `<button class="chip" data-v="" aria-pressed="true">Todas</button>` +
+  $("tipos").innerHTML = `<button class="chip" data-v="" aria-pressed="true">Todas</button>` + `<button class="chip" data-v="_tuyas" aria-pressed="false">Tuyas</button>` +
     R.tipos.map(t => `<button class="chip" data-v="${t.id}" aria-pressed="false">${esc(t.nombre)}</button>`).join("");
 
   function filtroChips(rowId, clave) {
