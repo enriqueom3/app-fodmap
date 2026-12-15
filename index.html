@@ -1301,6 +1301,7 @@
     return s.has("bajo") ? "bajo" : s.has("poco") ? "poco" : "alto";
   };
 
+  let avisoInstalar = null; // aviso de «Instalar» del navegador (Ajustes › Añadir a la pantalla de inicio)
   const state = { q: "", nivel: "", tipo: "", periodo: 28, statsPer: 30, mesAbierto: false, mes: "", entAbiertas: new Set(), stAbiertas: new Set(), estresAbierto: false, estresNota: null };
   const gruposAbiertos = new Set(); // desplegables abiertos en Ajustes → Lo que no te gusta
 
@@ -2282,8 +2283,18 @@
         <button type="button" class="btn" data-compartir style="width:100%">📤 Compartir por WhatsApp, correo…</button>
         <span class="sub">Envía el enlace. Para que vea tus datos, en Ajustes elige «Invitado» y pon la contraseña (dísela tú aparte, no va en el mensaje).</span>
       </div>`;
-    if (familiar) return modoHtml + nubeHtml + compartirHtml;
-    return modoHtml + compartirHtml + arriba + `
+    const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const instalarHtml = instalada ? "" : `
+      <h2 class="sec">Añadir a la pantalla de inicio</h2>
+      <div class="ajuste">
+        ${avisoInstalar ? `<button type="button" class="btn" data-instalar style="width:100%">📲 Añadir al inicio del móvil</button>
+          <span class="sub">Se abre como una app, a pantalla completa y sin la barra del navegador.</span>`
+        : ios ? `<span class="sub"><b>En iPhone:</b> abre esta página en Safari, toca el botón Compartir (el cuadrado con la flecha hacia arriba) y elige «Añadir a pantalla de inicio».</span>`
+        : `<span class="sub">En el menú del navegador (⋮), elige «Añadir a pantalla de inicio» o «Instalar aplicación».</span>`}
+      </div>`;
+    if (familiar) return modoHtml + nubeHtml + compartirHtml + instalarHtml;
+    return modoHtml + compartirHtml + instalarHtml + arriba + `
       ${listaMal.length ? `<h2 class="sec">No te sienta bien<small>${listaMal.length}</small></h2>
         <p class="sec-desc">Lo que marcaste con el triángulo en Alimentos o desde tu historial del diario. Se oculta y las recetas se rehacen sin ello, igual que lo que no te gusta. Toca el ojo para recuperarlo.</p>
         ${grupos(listaMal, "mal-")}` : ""}
@@ -2305,7 +2316,7 @@
         <b>${nPend ? `⏳ ${nPend} pendiente${nPend === 1 ? "" : "s"} de clasificar` : "✓ Nada pendiente de clasificar"}</b>
         ${pend.length ? `<p class="rev-lista"><b>Comidas:</b> ${esc(pend.join(", "))}.</p>` : ""}
         ${pendS.length ? `<p class="rev-lista"><b>Síntomas:</b> ${esc(pendS.map(mayus).join(", "))}.</p>` : ""}
-        <span class="sub">Claude repasa tu diario cada lunes: clasifica lo nuevo y escribe tus informes de la semana, el mes y el año. Si no quieres esperar, pídeselo ahora (tarda unos minutos).</span>
+        <span class="sub">Cada noche Claude clasifica lo nuevo, resume el nombre de tus platos y aprende qué recomendar; los lunes escribe tus informes de la semana, el mes y el año. Si no quieres esperar, pídeselo ahora (tarda unos minutos).</span>
         ${nube.clave ? `<button class="btn" id="pedir-rev" ${peticion.trabajando || reciente ? "disabled" : ""}>${peticion.trabajando ? "Pidiendo…" : "Pedir revisión ahora"}</button>
           <div class="nube-estado"><span class="dot ${enMarcha ? "d-poco" : "d-bajo"}"></span>${enMarcha
             ? `Pedida ${haceCuanto(pedida)}. El informe nuevo saldrá en Stats.`
@@ -4842,6 +4853,15 @@
     const q = norm(e.target.value.trim());
     e.target.closest(".pl-elegir").querySelectorAll(".pl-op").forEach(b => { b.hidden = !!q && !b.dataset.q.includes(q); });
   });
+  // Añadir al inicio: Chrome/Android avisa con beforeinstallprompt; en iPhone solo se puede explicar cómo
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); avisoInstalar = e; if (location.hash.startsWith("#/ajustes")) render(); });
+  addEventListener("appinstalled", () => { avisoInstalar = null; avisar("Añadida a la pantalla de inicio", null); render(); });
+  async function instalarApp() {
+    if (!avisoInstalar) return;
+    avisoInstalar.prompt();
+    try { await avisoInstalar.userChoice; } catch {}
+    avisoInstalar = null; render();
+  }
   async function compartirApp() {
     const url = "https://app-fodmap.vercel.app/";
     const datos = { title: "App FODMAP", text: "Mi app de la dieta FODMAP: cómo estoy, qué puedo comer y recetas.", url };
@@ -4898,6 +4918,7 @@
     if (d.plelegir) { state.plElegir = state.plElegir === d.plelegir ? null : d.plelegir; render(); return; }
     if (d.plpon) { ponerPlan(d.plpon, +d.i); return; }
     if ("compartir" in d) { compartirApp(); return; }
+    if ("instalar" in d) { instalarApp(); return; }
     if (d.plfijo) { fijarPlan(d.plfijo); return; }
     if (d.comodia) { const a = state.comoAbiertos || (state.comoAbiertos = new Set()); a.has(d.comodia) ? a.delete(d.comodia) : a.add(d.comodia);
       if (d.comodia === hoy()) a.delete(d.comodia); render();

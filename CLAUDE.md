@@ -141,6 +141,9 @@ alimentos** (semáforo verde / amarillo / rojo).
   - `susComidas` junta también las variantes con el mismo nombre base.
   - Ajustes: **«Compartir la app»** (`navigator.share`, si no copia el enlace de Vercel; la contraseña NO va en el mensaje).
   - Modo noche: tarjetas más claras que el fondo y borde sutil para que las secciones se distingan.
+  - **v84**: Ajustes › «Añadir a la pantalla de inicio»: botón con `beforeinstallprompt` (Chrome/Android); en iPhone,
+    instrucciones de Safari; oculto si ya está instalada. «Pedir revisión ahora» lanza las DOS rutinas (las dos tienen el
+    disparador de GitHub: push que toca `peticiones/**` en app-fodmap-datos).
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 
