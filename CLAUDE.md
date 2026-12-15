@@ -97,6 +97,19 @@ alimentos** (semáforo verde / amarillo / rojo).
 - Evitar: fase, «Le sienta mal», grupos con reto «mal», lactosa, no le gusta, altos por categoría y qué mirar
   en la etiqueta. En Comer el familiar SÍ ve lo oculto, con etiqueta «Le sienta mal» o «No le gusta» (v78).
   Pendiente si hace falta: lista de la compra.
+- **v81 (2026-12-15) — rediseño del modo familiar, parte 1.** Pestañas: **Cómo está** (`#/como`, `vistaComo`;
+  `ruta()` lleva ahí el Diario) · Evitar · Comer · Ajustes. Cómo está: semana de 7 días teñida (`zonaDeEs`, misma
+  escala que el Diario; sin apuntes = sin color), tarjeta de hoy con cara y barra de 7 días (bien / regular / mal /
+  sin apuntar), comidas de hoy con hora (✓ bien, ⚡ con los síntomas, «–» ya venía mal; huecos de desayuno, comida y
+  cena si faltan) y días anteriores plegables (`state.comoAbiertos`, «Ver 7 días más» → `state.comoDias`). Nada de
+  heces, medicación, estrés, deporte ni notas.
+- **Favoritas** (`fodmap.favoritas`, sincronizadas en `ajustes.json` → `favoritas: [{k, n, m}]`; `k` = `r:<receta>`
+  o `c:<firmaComida>`): ♡ en «Sus comidas» y en cada receta (solo modo familiar). En Comer › Alimentos, arriba:
+  Favoritas y **Sus comidas** (`susComidas`: comidas del diario agrupadas por `firmaComida`, por momento en `GMOM`:
+  desayunos, comidas, cenas, meriendas y picoteo; veces y cuántas con molestias).
+- **Siguiente (v82):** pestaña «Qué comer» en lugar de Evitar: «No puede comer · No le gusta» juntos y plegables por
+  categoría (🚫 / 😕) y plan de 7 días (comida y cena) con 🔒 fijar, 🔄 otra alternativa y ♡; propuestas a partir de
+  lo que le sienta bien y de recetas aptas. Plan guardado en GitHub para todos los dispositivos.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

@@ -7,7 +7,7 @@
 //   DATOS_REPO    (opcional) "dueño/repo" de los datos; por defecto enriqueom3/app-fodmap-datos
 //
 // GET  /api/ajustes   cabecera x-clave → { data: {...} | null }
-// PUT  /api/ajustes   cabecera x-clave, cuerpo { noMeGusta: [...], sientaMal: [...], lactosa: bool, actualizado: número }
+// PUT  /api/ajustes   cabecera x-clave, cuerpo { noMeGusta: [...], sientaMal: [...], lactosa: bool, fase, favoritas: [...], actualizado: número }
 
 import { preparar, leer, escribir, cuerpo } from "./_github.js";
 
@@ -27,12 +27,19 @@ function limpiarFase(f) {
   return { f: f.f, desde: dia(f.desde), retos };
 }
 
+// Favoritas: [{ k, n, m }] (clave de receta o de comida, nombre y momento)
+const MOMENTOS = ["desayuno", "media", "comida", "merienda", "cena", "picoteo"];
+const favs = a => Array.isArray(a)
+  ? a.filter(f => f && typeof f.k === "string" && f.k.length <= 300 && typeof f.n === "string" && f.n.length <= 200)
+      .map(f => ({ k: f.k, n: f.n, m: MOMENTOS.includes(f.m) ? f.m : "comida" })).slice(0, 300)
+  : [];
+
 // Solo dejamos pasar datos con la forma esperada (y de tamaño razonable)
 function limpiar(body) {
   if (!body || typeof body !== "object") return null;
   const actualizado = Number.isFinite(body.actualizado) ? body.actualizado : Date.now();
   const fase = limpiarFase(body.fase);
-  return { noMeGusta: nombres(body.noMeGusta), sientaMal: nombres(body.sientaMal), lactosa: body.lactosa === true, ...(fase ? { fase } : {}), actualizado };
+  return { noMeGusta: nombres(body.noMeGusta), sientaMal: nombres(body.sientaMal), lactosa: body.lactosa === true, favoritas: favs(body.favoritas), ...(fase ? { fase } : {}), actualizado };
 }
 
 export default async function handler(req, res) {
