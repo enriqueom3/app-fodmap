@@ -157,6 +157,14 @@ alimentos** (semáforo verde / amarillo / rojo).
     anteriores. «🚫 No puede comer · 😕 No le gusta» (`noComeHtml`) pasa a Comer › Alimentos, arriba; Qué comer = solo el plan.
   - **v89**: en el plan y en «☰ Elegir», cada propuesta lleva etiqueta: verde **«✓ Ya lo ha comido · N veces · última hace X
     días»** (`comidoInfo`: por clave de plato o receta del diario, o por nombre base) u ocre **«✨ Idea nueva»** (nunca apuntado).
+  - **v90 (Enrique: «muy sencillita»)**: pestañas de invitado **Inicio · Qué comer · Buscar (lupa) · Ajustes** (la de Comer se
+    rebautiza en `aplicarModo`). **Inicio** (`vistaComo`): una tarjeta con la cara de hoy y la semana dentro (tocar un día →
+    `#/comido` con ese día abierto) y dos botones cuadrados: «¿Qué ha comido ya?» (`#/comido`, `vistaComido`: hoy y días
+    anteriores) y «¿Qué puede comer?» (`#/evitar`). **Qué comer**: arriba «En qué momento está» (`faseFamHtml`: fase, reto en
+    marcha, grupos que le sientan mal) y el plan con un `details.pl-dia` por día: hoy abierto (lo ya comido sale con `filaComo` y
+    se despliega), el resto plegado con el resumen (`state.plDias`). **Buscar** (`#/alimentos`, `famBuscarHtml`): título «Buscar
+    alimento», buscador y botones a subpáginas con «‹» (`subCab`, `vistaBsub`): `#/b/fav`, `#/b/sus`, `#/b/todos`, `#/recetas`
+    (título con ‹) y `#/b/nocome` (`noComeHtml(true)`). En invitado, `#volver` hace `history.back()`.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 
