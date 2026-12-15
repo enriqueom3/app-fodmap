@@ -144,6 +144,10 @@ alimentos** (semáforo verde / amarillo / rojo).
   - **v84**: Ajustes › «Añadir a la pantalla de inicio»: botón con `beforeinstallprompt` (Chrome/Android); en iPhone,
     instrucciones de Safari; oculto si ya está instalada. «Pedir revisión ahora» lanza las DOS rutinas (las dos tienen el
     disparador de GitHub: push que toca `peticiones/**` en app-fodmap-datos).
+  - **v85**: en iPhone también hay botón «Añadir al inicio» (abre la hoja de Compartir con `navigator.share`; ahí se elige
+    «Añadir a pantalla de inicio»; Apple no deja instalar con un botón directo). El plan **aprende de «🔄 Otra»**:
+    `descartes` (`fodmap.descartes`, en `ajustes.json` → `descartes: [{ n, m, t }]`, 200 últimos, validado en
+    `api/ajustes.js`); en `candidatas` lo descartado en 60 días baja (más veces, más abajo) y la rutina nocturna lo resta.
 
 ## Ajustes, lactosa y tipos de carne (2026-12-01)
 

@@ -45,12 +45,18 @@ function limpiarPlan(p) {
   return r;
 }
 
+// Lo descartado con «Otra» en el plan: [{ n, m, t }] (nombre del plato, comida|cena, cuándo); los 200 últimos
+const descartes = a => Array.isArray(a)
+  ? a.filter(d => d && typeof d.n === "string" && d.n.length <= 200 && Number.isFinite(d.t))
+      .map(d => ({ n: d.n, m: d.m === "cena" ? "cena" : "comida", t: d.t })).slice(-200)
+  : [];
+
 // Solo dejamos pasar datos con la forma esperada (y de tamaño razonable)
 function limpiar(body) {
   if (!body || typeof body !== "object") return null;
   const actualizado = Number.isFinite(body.actualizado) ? body.actualizado : Date.now();
   const fase = limpiarFase(body.fase);
-  return { noMeGusta: nombres(body.noMeGusta), sientaMal: nombres(body.sientaMal), lactosa: body.lactosa === true, favoritas: favs(body.favoritas), plan: limpiarPlan(body.plan), ...(fase ? { fase } : {}), actualizado };
+  return { noMeGusta: nombres(body.noMeGusta), sientaMal: nombres(body.sientaMal), lactosa: body.lactosa === true, favoritas: favs(body.favoritas), plan: limpiarPlan(body.plan), descartes: descartes(body.descartes), ...(fase ? { fase } : {}), actualizado };
 }
 
 export default async function handler(req, res) {

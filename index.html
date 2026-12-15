@@ -1328,6 +1328,11 @@
   const K_PLAN = "fodmap.plan";
   let planDat;
   try { planDat = JSON.parse(localStorage.getItem(K_PLAN) || "{}") || {}; } catch { planDat = {}; }
+  // Lo que se descarta con «🔄 Otra» (se aprende: baja en las propuestas; la rutina nocturna también lo usa)
+  const K_DESC = "fodmap.descartes";
+  let descartes;
+  try { descartes = JSON.parse(localStorage.getItem(K_DESC) || "[]") || []; } catch { descartes = []; }
+  const guardarDescartes = () => { descartes = descartes.filter(d => Date.now() - d.t < 90 * 864e5).slice(-200); try { localStorage.setItem(K_DESC, JSON.stringify(descartes)); } catch {} };
   const nOcultos = () => new Set([...noMeGusta, ...sientaMal]).size;
   const ICO_MAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5"/><path d="M12 17h.01"/></svg>`;
   const ICO_OCULTAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5.5 0 9 5.5 9 7 0 .7-.8 2.2-2.2 3.6M6.3 6.6C4.1 8 3 10.9 3 12c0 1.5 3.5 7 9 7 1.7 0 3.2-.5 4.5-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
@@ -1358,8 +1363,8 @@
   // Petición de revisión a la rutina de Claude (se apunta cuándo se pidió)
   const K_PED = "fodmap.revisionPedida";
   const peticion = { trabajando: false };
-  const datosLocales = () => ({ noMeGusta: [...noMeGusta], sientaMal: [...sientaMal], lactosa, fase: faseDat, favoritas, plan: planDat, actualizado: Number(ls.get(K_ACT)) || 0 });
-  const huella = () => JSON.stringify([[...noMeGusta].sort(), [...sientaMal].sort(), lactosa, faseDat, favoritas, planDat]);
+  const datosLocales = () => ({ noMeGusta: [...noMeGusta], sientaMal: [...sientaMal], lactosa, fase: faseDat, favoritas, plan: planDat, descartes, actualizado: Number(ls.get(K_ACT)) || 0 });
+  const huella = () => JSON.stringify([[...noMeGusta].sort(), [...sientaMal].sort(), lactosa, faseDat, favoritas, planDat, descartes]);
   function aplicarRemoto(d) {
     noMeGusta = new Set(d.noMeGusta || []);
     sientaMal = new Set(d.sientaMal || []);
@@ -1368,6 +1373,8 @@
     guardarFavs();
     planDat = d.plan && typeof d.plan === "object" ? d.plan : {};
     try { localStorage.setItem(K_PLAN, JSON.stringify(planDat)); } catch {}
+    descartes = Array.isArray(d.descartes) ? d.descartes.filter(x => x && x.n && x.t) : [];
+    try { localStorage.setItem(K_DESC, JSON.stringify(descartes)); } catch {}
     if (d.fase && FASES[d.fase.f]) { faseDat = normFase(d.fase); ls.set(K_FASE, JSON.stringify(faseDat)); }
     ls.set(CLAVE, JSON.stringify([...noMeGusta]));
     ls.set(CLAVE_MAL, JSON.stringify([...sientaMal]));
@@ -2126,7 +2133,11 @@
     const recs = R.recetas.filter(r => r.tipo === "plato" && recetaApta(r));
     recs.sort((a, b) => hashTxt(m + a.id) - hashTxt(m + b.id));
     for (const r of recs) mete("r:" + r.id, r.nombre, "Receta apta");
-    return l;
+    // Lo descartado con «Otra» en los últimos 60 días baja (más veces, más abajo); no desaparece
+    const veces = new Map();
+    for (const d of descartes) if (d.m === m && Date.now() - d.t < 60 * 864e5) { const b = baseNombre(d.n); veces.set(b, (veces.get(b) || 0) + 1); }
+    if (!veces.size) return l;
+    return l.map((c, i) => ({ c, i, p: veces.get(baseNombre(c.n)) || 0 })).sort((a, b) => a.p - b.p || a.i - b.i).map(x => x.c);
   }
   function guardarPlan() {
     const hoyK = hoy();
@@ -2159,6 +2170,7 @@
     let c = null;
     for (let j = 1; j <= l.length && !c; j++) { const x = l[(i + j + l.length) % l.length]; if (!usadas.has(x.k)) c = x; }
     if (!c) c = l[(i + 1) % l.length];
+    if (act) { descartes.push({ n: act.n, m, t: Date.now() }); guardarDescartes(); }
     planDat[id] = { k: c.k, n: c.n, fijo: false };
     guardarPlan(); render();
   }
@@ -2290,7 +2302,8 @@
       <div class="ajuste">
         ${avisoInstalar ? `<button type="button" class="btn" data-instalar style="width:100%">📲 Añadir al inicio del móvil</button>
           <span class="sub">Se abre como una app, a pantalla completa y sin la barra del navegador.</span>`
-        : ios ? `<span class="sub"><b>En iPhone:</b> abre esta página en Safari, toca el botón Compartir (el cuadrado con la flecha hacia arriba) y elige «Añadir a pantalla de inicio».</span>`
+        : ios ? `<button type="button" class="btn" data-instalar-ios style="width:100%">📲 Añadir al inicio del móvil</button>
+          <span class="sub"><b>En iPhone</b> se abre la hoja de Compartir: baja y toca «Añadir a pantalla de inicio». Si no sale, ábrela en Safari y usa su botón Compartir (el cuadrado con la flecha).</span>`
         : `<span class="sub">En el menú del navegador (⋮), elige «Añadir a pantalla de inicio» o «Instalar aplicación».</span>`}
       </div>`;
     if (familiar) return modoHtml + nubeHtml + compartirHtml + instalarHtml;
@@ -4862,6 +4875,10 @@
     try { await avisoInstalar.userChoice; } catch {}
     avisoInstalar = null; render();
   }
+  async function instalarIos() {
+    avisar("Baja en la lista y toca «Añadir a pantalla de inicio»", null);
+    try { await navigator.share({ title: "App FODMAP", url: location.origin + location.pathname }); } catch {}
+  }
   async function compartirApp() {
     const url = "https://app-fodmap.vercel.app/";
     const datos = { title: "App FODMAP", text: "Mi app de la dieta FODMAP: cómo estoy, qué puedo comer y recetas.", url };
@@ -4919,6 +4936,7 @@
     if (d.plpon) { ponerPlan(d.plpon, +d.i); return; }
     if ("compartir" in d) { compartirApp(); return; }
     if ("instalar" in d) { instalarApp(); return; }
+    if ("instalarIos" in d) { instalarIos(); return; }
     if (d.plfijo) { fijarPlan(d.plfijo); return; }
     if (d.comodia) { const a = state.comoAbiertos || (state.comoAbiertos = new Set()); a.has(d.comodia) ? a.delete(d.comodia) : a.add(d.comodia);
       if (d.comodia === hoy()) a.delete(d.comodia); render();
