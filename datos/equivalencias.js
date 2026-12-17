@@ -112,4 +112,9 @@ window.EQUIVALENCIAS = {
   "patata frita (industrial)": ["Patatas", "Todos los aceites vegetales"],
   "yogurt sin lactosa": "Productos sin lactosa (p. ej. leche, yogur, quark)",
   "rooibos con leche sin lactosa": ["Té de rooibos", "Productos sin lactosa (p. ej. leche, yogur, quark)"],
+  // Revisión nocturna 2026-12-17: platos escritos a mano (ingredientes de la lista; atún = pescado azul; bistec = ternera; orégano = hierbas)
+  "ensalada tomate, lechuga, tomate, zanahoria y atun": ["Tomate", "Lechugas y hojas de ensalada", "Zanahorias", "Pescado azul (salmón, atún, sardina, caballa)"],
+  "bistec de ternera con arroz": ["Ternera", "Arroz"],
+  "yogur sin lactosa con trozos de fresa": ["Productos sin lactosa (p. ej. leche, yogur, quark)", "Fresa"],
+  "salteado berenjena, pimiento verde y pollo con oregano": ["Berenjena", "Pimiento verde", "Pollo", "Todas las hierbas aromáticas (frescas y secas)"],
 };
