@@ -117,4 +117,6 @@ window.EQUIVALENCIAS = {
   "bistec de ternera con arroz": ["Ternera", "Arroz"],
   "yogur sin lactosa con trozos de fresa": ["Productos sin lactosa (p. ej. leche, yogur, quark)", "Fresa"],
   "salteado berenjena, pimiento verde y pollo con oregano": ["Berenjena", "Pimiento verde", "Pollo", "Todas las hierbas aromáticas (frescas y secas)"],
+  // Revisión nocturna 2026-12-18: gallineta (pescado blanco magro, bajo en FODMAP)
+  "gallineta a la plancha": ["Pescado blanco (merluza, bacalao, dorada, lubina)", "Todos los aceites vegetales"],
 };
