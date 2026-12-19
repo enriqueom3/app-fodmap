@@ -117,4 +117,9 @@ window.EQUIVALENCIAS = {
   "bistec de ternera con arroz": ["Ternera", "Arroz"],
   "yogur sin lactosa con trozos de fresa": ["Productos sin lactosa (p. ej. leche, yogur, quark)", "Fresa"],
   "salteado berenjena, pimiento verde y pollo con oregano": ["Berenjena", "Pimiento verde", "Pollo", "Todas las hierbas aromáticas (frescas y secas)"],
+  // Revisión nocturna 2026-12-19: platos escritos a mano (gallineta = pescado blanco; emperador/pez espada = pescado azul; cebollino = hierbas aromáticas; pimienta = especia pura)
+  "gallineta a la plancha": ["Pescado blanco (merluza, bacalao, dorada, lubina)", "Todos los aceites vegetales"],
+  "emperador plancha con pimienta negra": ["Pescado azul (salmón, atún, sardina, caballa)", "Todas las especias puras (excepto ajo y cebolla en polvo)", "Todos los aceites vegetales"],
+  "pollo plancha con cebollino": ["Pollo", "Todas las hierbas aromáticas (frescas y secas)", "Todos los aceites vegetales"],
+  "tortilla de jamon": ["Huevos", "Jamón cocido", "Todos los aceites vegetales"],
 };
