@@ -122,4 +122,7 @@ window.EQUIVALENCIAS = {
   "emperador plancha con pimienta negra": ["Pescado azul (salmón, atún, sardina, caballa)", "Todas las especias puras (excepto ajo y cebolla en polvo)", "Todos los aceites vegetales"],
   "pollo plancha con cebollino": ["Pollo", "Todas las hierbas aromáticas (frescas y secas)", "Todos los aceites vegetales"],
   "tortilla de jamon": ["Huevos", "Jamón cocido", "Todos los aceites vegetales"],
+  // Revisión nocturna 2026-12-20: platos escritos a mano (limón = Limones; guisado con aceite)
+  "ternera guisada con zanahoria": ["Ternera", "Zanahorias", "Todos los aceites vegetales"],
+  "pollo plancha oregano y limon": ["Pollo", "Todas las hierbas aromáticas (frescas y secas)", "Limones", "Todos los aceites vegetales"],
 };
