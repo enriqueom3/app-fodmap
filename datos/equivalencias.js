@@ -125,4 +125,8 @@ window.EQUIVALENCIAS = {
   // Revisión nocturna 2026-12-20: platos escritos a mano (limón = Limones; guisado con aceite)
   "ternera guisada con zanahoria": ["Ternera", "Zanahorias", "Todos los aceites vegetales"],
   "pollo plancha oregano y limon": ["Pollo", "Todas las hierbas aromáticas (frescas y secas)", "Limones", "Todos los aceites vegetales"],
+  // Revisión nocturna 2026-12-22: platos escritos a mano (la ensalada lleva manzana = alta)
+  "ensalada zanahoria manzana lechuga nueces": ["Zanahorias", "Manzana", "Lechugas y hojas de ensalada", "Nueces"],
+  "huevos fritos con patatas en airfryer": ["Huevos", "Patatas", "Todos los aceites vegetales"],
+  "judias verdes atun y cherry": ["Judías verdes", "Pescado azul (salmón, atún, sardina, caballa)", "Tomates cherry"],
 };
