@@ -125,4 +125,11 @@ window.EQUIVALENCIAS = {
   // Revisión nocturna 2026-12-20: platos escritos a mano (limón = Limones; guisado con aceite)
   "ternera guisada con zanahoria": ["Ternera", "Zanahorias", "Todos los aceites vegetales"],
   "pollo plancha oregano y limon": ["Pollo", "Todas las hierbas aromáticas (frescas y secas)", "Limones", "Todos los aceites vegetales"],
+  // Revisión nocturna 2026-12-23: platos escritos a mano (atún = pescado azul; filete/bistec de ternera = Ternera; manzana y guisantes y champiñón fresco son altos en FODMAP)
+  "judias verdes atun y cherry": ["Judías verdes", "Pescado azul (salmón, atún, sardina, caballa)", "Tomates cherry"],
+  "huevos fritos con patatas en airfryer": ["Huevos", "Patatas", "Todos los aceites vegetales"],
+  "ensalada zanahoria manzana lechuga nueces": ["Zanahorias", "Manzana", "Lechugas y hojas de ensalada", "Nueces"],
+  "menestra guisantes zanahoria champiñon judias y jamon": ["Guisantes", "Zanahorias", "Champiñón (fresco)", "Judías verdes", "Jamón cocido"],
+  "filete de ternera": "Ternera",
+  "bistec ternera": "Ternera",
 };
