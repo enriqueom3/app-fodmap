@@ -35,6 +35,7 @@ window.EQUIVALENCIAS = {
   "queso ideazabal": "Queso curado (p. ej. parmesano, Gruyère)",
   "picos de pan sin gluten": "Pan sin gluten (sin inulina, harina de soja o de guisantes)",
   "patata asada": "Patatas",
+  "pollo asado con patata asada": ["Pollo", "Patatas"],
   "patatas fritas caseras": ["Patatas", "Todos los aceites vegetales"],
   "chuleton de ternera": "Ternera",
   "tarta de queso": ["Quesos frescos (p. ej. queso cottage, Philadelphia)", "Huevos", "Azúcar blanco, moreno y de caña", "Nata"],
